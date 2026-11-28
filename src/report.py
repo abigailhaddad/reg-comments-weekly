@@ -34,6 +34,7 @@ SURGE_FACTOR = _SEL["surge_factor"]
 BULK_SHARE = _SEL["bulk_share"]
 BULK_MIN = _SEL["bulk_min"]
 CLOSING_DAYS = _SEL["closing_days"]
+T = CONFIG["text"]   # every word the digest shows (config/reg-comments-weekly.yaml)
 
 
 def agency_names() -> dict[str, str]:
@@ -68,24 +69,22 @@ def annotate(data: dict) -> list[dict]:
 def note(r: dict) -> str:
     bits = []
     if r["new"]:
-        bits.append(f"new (first comment {r['first_posted']})")
+        bits.append(T["note_new"].format(day=r['first_posted']))
     if r["jump"]:
-        bits.append(f"{r['factor']:.0f}x its recent weekly average")
+        bits.append(T["note_jump"].format(factor=f"{r['factor']:.0f}"))
     if r["bulk"]:
-        bits.append(f"{r['bulk_share']:.0%} of the week's posts came on {r['bulk_day']}, so likely a batch")
+        bits.append(T["note_bulk"].format(share=f"{r['bulk_share']:.0%}", day=r['bulk_day']))
     return "; ".join(bits)
 
 
 def table(rows: list[dict], names: dict[str, str], compact: bool = False) -> list[str]:
     """compact (the story style): titles cut at 50 characters and no week-before column (it is in the CSV)."""
-    if compact:
-        out = ["| Docket | Agency | About | Posted | All time | Comments close | Note |", "|---|---|---|---:|---:|---|---|"]
-    else:
-        out = ["| Docket | Agency | About | Posted | Week before | All time | Comments close | Note |",
-               "|---|---|---|---:|---:|---:|---|---|"]
+    cols = ["docket", "agency", "about", "posted"] + ([] if compact else ["week_before"]) + ["all_time", "closes", "note"]
+    out = ["| " + " | ".join(T[f"col_{c}"] for c in cols) + " |",
+           "|---|---|---|---:|---:|---|---|" if compact else "|---|---|---|---:|---:|---:|---|---|"]
     limit = 50 if compact else 90
     for r in rows:
-        title = " ".join((r["title"] or "(no title)").split()).replace("|", "/")
+        title = " ".join((r["title"] or T["no_title"]).split()).replace("|", "/")
         title = title if len(title) <= limit else title[:limit - 3] + "..."
         agency = names.get(r["agency"], r["agency"] or "")
         prior = "" if compact else f" | {r['prior_week']:,}"
@@ -102,39 +101,35 @@ def fmt_week(ws: date, we: date) -> str:
 
 def sample_section(samples: list[dict], data: dict) -> list[str]:
     """What a random sample of comments says, for the top dockets. Counts are by script from model labels."""
-    L = ["", "## What commenters are saying", "",
-         "A small random sample from each docket, not a poll. A model labeled each comment and wrote the summary; "
-         "stance counts and the form-letter check are computed by script, and a second model labeled stance again as a check. "
-         "Theme counts are the model's own grouping and are approximate."]
+    L = ["", f"## {T['samples_heading']}", "", T["samples_intro"]]
     for r in samples:
         d = r["docket_id"]
         title = " ".join((data["info"].get(d, {}).get("title") or "").split()).replace("|", "/")
         L += ["", f"### {d}" + (f": {title if len(title) <= 90 else title[:87] + '...'}" if title else "")]
         if r.get("error"):
-            L.append(f"Not summarized: {r['error']}.")
+            L.append(T["samples_error"].format(error=r['error']))
             continue
         n = len(r["readable_ids"])
         none = len(r["no_text"])
-        detail = f"{n} had text to summarize" + (f"; {none} had none, such as attachment-only comments" if none else "")
-        L.append(f"A random sample of {r['sample_size']} of the {r['total_posted']:,} comments posted this week ({detail}).")
+        detail = T["samples_detail"].format(n=n) + (T["samples_detail_none"].format(n=none) if none else "")
+        L.append(T["samples_drawn"].format(size=r['sample_size'], total=f"{r['total_posted']:,}", detail=detail))
         stances = ", ".join(f"{s} {c}" for s, c in sorted(r["stances"].items(), key=lambda kv: -kv[1]) if c)
-        L.append(f"Stance (model labels): {stances}. The second model agreed on {r['check_agree']} of {r['check_n']}.")
+        L.append(T["samples_stance"].format(stances=stances, agree=r['check_agree'], n=r['check_n']))
         dup = sum(len(g) for g in r["duplicate_groups"])
-        L.append(f"Near-identical text (by script): {dup} of {n} sampled comments fall in {len(r['duplicate_groups'])} groups "
-                 "of near-copies, which suggests form letters." if dup else "Near-identical text (by script): none found in the sample.")
+        L.append(T["samples_dups"].format(dup=dup, n=n, groups=len(r['duplicate_groups'])) if dup else T["samples_no_dups"])
         L += ["", r["summary"]]
         if r["themes"]:
-            L += [""] + [f"- {t['label']} ({len(t['indices'])} of {n})" for t in r["themes"]]
+            L += [""] + [T["samples_theme"].format(label=t['label'], k=len(t['indices']), n=n) for t in r["themes"]]
     return L
 
 
 def plain_list(items: list[str]) -> str:
     items = [i for i in items if i]
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + T["list_and"] + items[-1] if items else ""
 
 
 def short_title(title: str, limit: int = 110) -> str:
-    t = " ".join((title or "(no title)").split()).replace("|", "/")
+    t = " ".join((title or T["no_title"]).split()).replace("|", "/")
     return t if len(t) <= limit else t[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
@@ -150,18 +145,16 @@ def delta_phrase(this: int, prior: int) -> str:
     return f"up from {prior:,}" if this > prior else f"down from {prior:,}" if this < prior else "the same as the week before"
 
 
-STANCE_WORDS = {"oppose": "opposed", "support": "supported", "mixed": "were mixed", "unclear": "were unclear",
-                "off_topic": "were off topic"}
+STANCE_WORDS = T["stance_words"]
 
 
 def sample_sentence(r: dict) -> str:
     n = len(r["readable_ids"])
     counts = [(s, c) for s, c in sorted(r["stances"].items(), key=lambda kv: -kv[1]) if c]
-    parts = [f"all {c} {STANCE_WORDS[s]}" if c == n else f"{c} {STANCE_WORDS[s]}" for s, c in counts]
+    parts = [T["sample_all" if c == n else "sample_some"].format(n=c, stance=STANCE_WORDS[s]) for s, c in counts]
     dup = sum(len(g) for g in r["duplicate_groups"])
-    copies = (f"{dup} of them were near-copies of other comments in the sample, which points to form letters"
-              if dup else "a script found no near-copies among them")
-    return f"In a random sample of {n}, {plain_list(parts)}; {copies}."
+    copies = T["sample_copies"].format(n=dup) if dup else T["sample_no_copies"]
+    return T["sample_in_n"].format(n=n, parts=plain_list(parts), copies=copies)
 
 
 def first_sentence(text: str, limit: int = 400) -> str:
@@ -190,7 +183,7 @@ def story_dockets(data: dict, rows: list[dict]) -> list[str]:
 
 def through(data: dict) -> str:
     """The as-of date for the intro sentence (2026-11-28): "Counts through Nov 25. " (the mirror's data_through)."""
-    return f"Counts through {nice_day(data['data_through'])}. " if data.get("data_through") else "Counts through: unknown. "
+    return T["through"].format(day=nice_day(data['data_through'])) if data.get("data_through") else T["through_unknown"]
 
 
 def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: list[dict], top_n: int = 3,
@@ -206,23 +199,20 @@ def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: l
         out += [opening["text"], ""]
         in_opening = {src.get("docket") for src in opening.get("sources") or []}
     # the week-over-week change and the top dockets' share are in the table below, not in the prose
-    out.append(f"{t['this_week']:,} comments were posted across {t['dockets']:,} dockets this week. "
-               + through(data) +
-               "\"Posted\" means the day the agency made a comment public, not the day it was submitted, "
-               "and agencies often post in batches, so a big week can be a backlog being released.")
+    out.append(T["story_intro"].format(comments=f"{t['this_week']:,}", dockets=f"{t['dockets']:,}")
+               + through(data) + T["story_posted"])
     for r in lead:
         agency = names.get(r["agency"], r["agency"] or "")
         para = [f"### {short_title(r['title'])}", ""]
         if r.get("abstract") and len(r["abstract"]) >= 40 and r["docket_id"] not in in_opening:
-            para += [f"From the docket's abstract: “{first_sentence(r['abstract'])}”", ""]
-        para += [f"{agency}. {r['this_week']:,} comments were posted this week, {r['total']:,} in all."]
+            para += [T["abstract"].format(sentence=first_sentence(r['abstract'])), ""]
+        para += [T["lead_counts"].format(agency=agency, posted=f"{r['this_week']:,}", total=f"{r['total']:,}")]
         if r["closes"]:
-            para[-1] += (f" The comment period ended {nice_day(r['closes'])}." if r["closes"] < today.isoformat()
-                         else f" Comments are open until {nice_day(r['closes'])}.")
+            para[-1] += T["lead_closed" if r["closes"] < today.isoformat() else "lead_open"].format(day=nice_day(r['closes']))
         if r["bulk"]:
-            para[-1] += f" {r['bulk_share']:.0%} of the week's posts came on {nice_day(r['bulk_day'])}, so this looks like a batch release."
+            para[-1] += T["lead_bulk"].format(share=f"{r['bulk_share']:.0%}", day=nice_day(r['bulk_day']))
         if r["new"]:
-            para[-1] += f" The first comment was posted {nice_day(r['first_posted'])}."
+            para[-1] += T["lead_first"].format(day=nice_day(r['first_posted']))
         sm = sample_by.get(r["docket_id"])
         if sm and not sm.get("error"):
             para += ["", sample_sentence(sm), "", sm["summary"]]
@@ -230,12 +220,11 @@ def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: l
 
     listed, left = also_moving(data, rows, top_n)
     if listed:
-        out += ["", "## Also moving", ""]
+        out += ["", f"## {T['also_heading']}", ""]
         for r in listed:
             out += [also_line(r, names), ""]
         if left:
-            out += [f"{left} more {'docket' if left == 1 else 'dockets'} new, jumping or closing soon "
-                    f"{'is' if left == 1 else 'are'} in the table below or this week's CSV.", ""]
+            out += [T["also_left_one" if left == 1 else "also_left_many"].format(n=left), ""]
     return out
 
 
@@ -259,13 +248,14 @@ def also_line(r: dict, names: dict[str, str]) -> str:
     """One line per docket, with every flag it has (a docket both new and closing soon is listed once)."""
     bits = []
     if r["new"]:
-        bits.append(f"new, first comment posted {nice_day(r['first_posted'])}")
+        bits.append(T["also_new"].format(day=nice_day(r['first_posted'])))
     if r["jump"]:
-        bits.append(f"{r['factor']:.0f}x its recent weekly average")
-    bits.append(f"{r['this_week']:,} comments this week")
+        bits.append(T["note_jump"].format(factor=f"{r['factor']:.0f}"))
+    bits.append(T["also_posted"].format(n=f"{r['this_week']:,}"))
     if r["closing"]:
-        bits.append(f"closes {nice_day(r['closes'])}")
-    return f"**{short_title(r['title'], 80)}** ({names.get(r['agency'], r['agency'])}): " + "; ".join(bits) + "."
+        bits.append(T["also_closes"].format(day=nice_day(r['closes'])))
+    return T["also_line"].format(title=short_title(r['title'], 80), agency=names.get(r['agency'], r['agency']),
+                                 bits="; ".join(bits))
 
 
 def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] | None = None,
@@ -274,41 +264,34 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
     ws, we, t = data["week_start"], data["week_end"], data["totals"]
     rows = annotate(data)
     by_week = {r["docket_id"]: r for r in rows}
-    L = [f"# Regulations.gov comments, {fmt_week(ws, we)}", ""]
+    L = ["# " + T["heading"].format(name=T["name"], week=fmt_week(ws, we)), ""]
     if style == "story":
         L += story(data, names, samples, rows, opening=opening)
         top_n = STORY_TABLE_N
         if data["data_through"] and data["data_through"] < we.isoformat():
-            L += ["", f"⚠️ The mirror only has posts through {data['data_through']}, before the end of this week, "
-                      "so the last days are missing and these counts are low."]
+            L += ["", T["mirror_short"].format(date=data['data_through'])]
         top = [by_week[c["docket_id"]] for c in data["counts"][:top_n] if c["docket_id"] in by_week]
         if top:
-            L += ["", "## The numbers", "", f"The {len(top)} dockets with the most comments posted. Every docket, with the "
-                      "week before and the four-week average, is in this week's CSV:", ""] + table(top, names, compact=True)
+            L += ["", f"## {T['numbers_heading']}", "", T["numbers_intro"].format(n=len(top)), ""] + table(top, names, compact=True)
         if samples:
-            L += ["", "Sample summaries: a model labeled each sampled comment and wrote the summary; the counts and the "
-                      "near-copy check are computed by script, and a second model labeled stance again as a check "
-                      "(agreement with the first model is in `digests/samples/`). Theme groupings are the model's own "
-                      "and approximate. A sample of 25 is not a poll."]
+            L += ["", T["samples_note"]]
     else:
-        change = f" ({t['this_week'] / t['prior_week'] - 1:+.0%} on the week before)" if t["prior_week"] else ""
-        L.append(f"{t['this_week']:,} comments were posted across {t['dockets']:,} dockets{change}. " + through(data) +
-                 "\"Posted\" means the day the agency made a comment public, not the day it was submitted, and "
-                 "agencies often post in batches, so a big week can be a release of a backlog.")
+        change = T["table_change"].format(pct=f"{t['this_week'] / t['prior_week'] - 1:+.0%}") if t["prior_week"] else ""
+        L.append(T["table_intro"].format(comments=f"{t['this_week']:,}", dockets=f"{t['dockets']:,}", change=change)
+                 + through(data) + T["table_posted"])
         if data["data_through"] and data["data_through"] < we.isoformat():
-            L += ["", f"⚠️ The mirror only has posts through {data['data_through']}, before the end of this week, "
-                      "so the last days are missing and these counts are low."]
+            L += ["", T["mirror_short"].format(date=data['data_through'])]
         top = [by_week[c["docket_id"]] for c in data["counts"][:TOP_N] if c["docket_id"] in by_week]
         if top:
-            L += ["", "## Most comments posted", ""] + table(top, names)
+            L += ["", f"## {T['top_heading']}", ""] + table(top, names)
         if samples:
             L += sample_section(samples, data)
-        sections = [("New dockets drawing comments", [r for r in rows if r["new"]], f"first comment within {NEW_WITHIN_DAYS} days before the week"),
-                    ("Sudden jumps", [r for r in rows if r["jump"]], f"at least {SURGE_MIN:,} posted and at least {SURGE_FACTOR}x the mean of the four weeks before"),
-                    ("Comment periods closing soon", sorted([r for r in rows if r["closing"]], key=lambda r: r["closes"]), f"closing within {CLOSING_DAYS} days")]
+        sections = [(T["new_heading"], [r for r in rows if r["new"]], T["new_rule"].format(days=NEW_WITHIN_DAYS)),
+                    (T["jump_heading"], [r for r in rows if r["jump"]], T["jump_rule"].format(min=f"{SURGE_MIN:,}", factor=SURGE_FACTOR)),
+                    (T["closing_heading"], sorted([r for r in rows if r["closing"]], key=lambda r: r["closes"]), T["closing_rule"].format(days=CLOSING_DAYS))]
         for title, found, rule in sections:
             if found:
-                L += ["", f"## {title}", "", f"({rule}; showing up to {SECTION_N})", ""] + table(found[:SECTION_N], names)
+                L += ["", f"## {title}", "", T["section_rule"].format(rule=rule, n=SECTION_N), ""] + table(found[:SECTION_N], names)
     # 2026-11-28: the digest ends with one line. The model, cost, mirror and threshold notes are on the about
     # page (about.md), which links the rules; the opening and sample records are in digests/openings|samples/.
     L += ["", "---", "", how_line(bool(opening and opening.get("status") == "kept")
@@ -317,6 +300,7 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
 
 
 def how_line(claude_wrote: bool) -> str:
-    """The digest's last line (2026-11-28): a link to the site's about page. "Written with Claude." only when
+    """The digest's last line (2026-11-28): a link to the site's about page. text.written_with_claude only when
     the digest has Claude-written text (the kept opening paragraph or a sampled summary)."""
-    return ("Written with Claude. " if claude_wrote else "") + f"[How this is made]({HOW_URL}) · [Code]({REPO_URL})"
+    return T["how_line"].format(written=T["written_with_claude"] if claude_wrote else "", how_made=T["how_made"],
+                                how_url=HOW_URL, code=T["code"], repo_url=REPO_URL)

@@ -1,4 +1,4 @@
-# Regulations.gov comments, weekly: the selection rules, Claude models, prompts and settings.
+# Regulations.gov comments, weekly: the selection rules, Claude models, prompts and settings, and the reader text.
 # The code loads this file (src/settings.py); nothing here is repeated in Python.
 #
 # selection: which dockets each section lists (collect.py, report.py).
@@ -105,3 +105,115 @@ sample:
     <comments>
     {body}
     </comments>
+
+# text: every word a reader sees in the digest (report.py) and on the website and RSS feed (build_site.py).
+# {placeholders} are filled by the code; Markdown and HTML go in as written. A value that starts with a space is
+# appended to the sentence before it. tests/test_copy.py fails if a value is also typed into the code or unused.
+text:
+  name: Regulations.gov comments
+  heading: "{name}, {week}"
+  site_title: Regulations.gov comments, weekly
+  site_description: >-
+    Which Regulations.gov dockets drew comments each week: the busiest, new ones, sudden jumps, and comment periods
+    about to close. Counts come from the spicy-regs mirror. Unofficial; not affiliated with Regulations.gov.
+  # the digest, both styles
+  through: "Counts through {day}. "
+  through_unknown: "Counts through: unknown. "
+  mirror_short: >-
+    ⚠️ The mirror only has posts through {date}, before the end of this week, so the last days are missing and these
+    counts are low.
+  how_made: How this is made
+  code: Code
+  written_with_claude: "Written with Claude. "
+  how_line: "{written}[{how_made}]({how_url}) · [{code}]({repo_url})"
+  no_title: (no title)
+  list_and: " and "
+  # the story style (the default)
+  story_intro: "{comments} comments were posted across {dockets} dockets this week. "
+  story_posted: >-
+    "Posted" means the day the agency made a comment public, not the day it was submitted, and agencies often post
+    in batches, so a big week can be a backlog being released.
+  abstract: "From the docket's abstract: “{sentence}”"
+  lead_counts: "{agency}. {posted} comments were posted this week, {total} in all."
+  lead_closed: " The comment period ended {day}."
+  lead_open: " Comments are open until {day}."
+  lead_bulk: " {share} of the week's posts came on {day}, so this looks like a batch release."
+  lead_first: " The first comment was posted {day}."
+  sample_in_n: "In a random sample of {n}, {parts}; {copies}."
+  sample_all: all {n} {stance}
+  sample_some: "{n} {stance}"
+  sample_copies: "{n} of them were near-copies of other comments in the sample, which points to form letters"
+  sample_no_copies: a script found no near-copies among them
+  stance_words:
+    oppose: opposed
+    support: supported
+    mixed: were mixed
+    unclear: were unclear
+    off_topic: were off topic
+  also_heading: Also moving
+  also_left_one: "{n} more docket new, jumping or closing soon is in the table below or this week's CSV."
+  also_left_many: "{n} more dockets new, jumping or closing soon are in the table below or this week's CSV."
+  also_line: "**{title}** ({agency}): {bits}."
+  also_new: new, first comment posted {day}
+  also_posted: "{n} comments this week"
+  also_closes: closes {day}
+  numbers_heading: The numbers
+  numbers_intro: >-
+    The {n} dockets with the most comments posted. Every docket, with the week before and the four-week average, is
+    in this week's CSV:
+  samples_note: >-
+    Sample summaries: a model labeled each sampled comment and wrote the summary; the counts and the near-copy check
+    are computed by script, and a second model labeled stance again as a check (agreement with the first model is in
+    `digests/samples/`). Theme groupings are the model's own and approximate. A sample of 25 is not a poll.
+  # the table style
+  table_intro: "{comments} comments were posted across {dockets} dockets{change}. "
+  table_change: " ({pct} on the week before)"
+  table_posted: >-
+    "Posted" means the day the agency made a comment public, not the day it was submitted, and agencies often post
+    in batches, so a big week can be a release of a backlog.
+  top_heading: Most comments posted
+  new_heading: New dockets drawing comments
+  new_rule: first comment within {days} days before the week
+  jump_heading: Sudden jumps
+  jump_rule: at least {min} posted and at least {factor}x the mean of the four weeks before
+  closing_heading: Comment periods closing soon
+  closing_rule: closing within {days} days
+  section_rule: "({rule}; showing up to {n})"
+  col_docket: Docket
+  col_agency: Agency
+  col_about: About
+  col_posted: Posted
+  col_week_before: Week before
+  col_all_time: All time
+  col_closes: Comments close
+  col_note: Note
+  note_new: new (first comment {day})
+  note_jump: "{factor}x its recent weekly average"
+  note_bulk: "{share} of the week's posts came on {day}, so likely a batch"
+  samples_heading: What commenters are saying
+  samples_intro: >-
+    A small random sample from each docket, not a poll. A model labeled each comment and wrote the summary; stance
+    counts and the form-letter check are computed by script, and a second model labeled stance again as a check.
+    Theme counts are the model's own grouping and are approximate.
+  samples_error: "Not summarized: {error}."
+  samples_detail: "{n} had text to summarize"
+  samples_detail_none: "; {n} had none, such as attachment-only comments"
+  samples_drawn: "A random sample of {size} of the {total} comments posted this week ({detail})."
+  samples_stance: "Stance (model labels): {stances}. The second model agreed on {agree} of {n}."
+  samples_dups: >-
+    Near-identical text (by script): {dup} of {n} sampled comments fall in {groups} groups of near-copies, which
+    suggests form letters.
+  samples_no_dups: "Near-identical text (by script): none found in the sample."
+  samples_theme: "- {label} ({k} of {n})"
+  # the website and feed (build_site.py)
+  nav_rss: RSS
+  footer: |-
+    {description} Source and data: <a href="{repo_url}">{repo_label}</a>.
+    Subscribe: <a href="feed.xml">RSS feed</a>.
+  newer: "Newer: "
+  older: "Older: "
+  published: "Published {date}. "
+  markdown_source: Markdown source on GitHub
+  index_count_one: "{n} digest. "
+  index_count_many: "{n} digests. "
+  rss_feed: RSS feed

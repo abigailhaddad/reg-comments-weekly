@@ -2,14 +2,15 @@
 
 Every digest this repo writes to digests/YYYY-MM-DD.md becomes a page; the
 site also has an index page (newest first) and feed.xml (RSS 2.0, full text of
-the newest --feed-items digests). The same file is used in each digest repo;
-what differs (title, URLs) comes in as arguments from .github/workflows/site.yml.
+the newest --feed-items digests). The site's title, description and every other word
+are in config/reg-comments-weekly.yaml (text:); --title and --description override them.
+The URLs come in as arguments from .github/workflows/site.yml.
 
 Run locally:
-    python src/build_site.py --out _site --title "..." --description "..." \
+    python src/build_site.py --out _site \
         --site-url https://REPO.abigailhaddad.com/ --repo-url https://github.com/abigailhaddad/REPO
 
-With --about FILE, that markdown file becomes about.html ("How this is made"),
+With --about FILE, that markdown file becomes about.html (text.how_made),
 linked from every page's nav; without it there is no about page.
 
 Which files become pages:
@@ -43,6 +44,10 @@ import nh3
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from settings import CONFIG  # noqa: E402
+
+T = CONFIG["text"]   # every word on the site (config/reg-comments-weekly.yaml)
 DIGEST_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})\.md$")
 
 # breaks=True: a single newline is a line break, as in GitHub issue bodies, so a page reads like the issue
@@ -123,7 +128,9 @@ def collect(digests: Path) -> tuple[list[dict], list[str]]:
 
 def page(title: str, body: str, a: argparse.Namespace) -> str:
     e = html.escape
-    about = '<a href="about.html">How this is made</a> · ' if getattr(a, "about", None) else ""
+    footer = T["footer"].format(description=e(a.description), repo_url=e(a.repo_url),
+                                repo_label=e(a.repo_url.removeprefix("https://")))
+    about = f'<a href="about.html">{T["how_made"]}</a> · ' if getattr(a, "about", None) else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -134,10 +141,9 @@ def page(title: str, body: str, a: argparse.Namespace) -> str:
 <style>{CSS}</style>
 </head>
 <body>
-<nav><a href="index.html">{e(a.title)}</a> · {about}<a href="feed.xml">RSS</a></nav>
+<nav><a href="index.html">{e(a.title)}</a> · {about}<a href="feed.xml">{T["nav_rss"]}</a></nav>
 {body}
-<footer>{e(a.description)} Source and data: <a href="{e(a.repo_url)}">{e(a.repo_url.removeprefix("https://"))}</a>.
-Subscribe: <a href="feed.xml">RSS feed</a>.</footer>
+<footer>{footer}</footer>
 </body>
 </html>
 """
@@ -147,12 +153,13 @@ def digest_page(d: dict, prev: dict | None, nxt: dict | None, a: argparse.Namesp
     e = html.escape
     links = []
     if nxt:
-        links.append(f'Newer: <a href="{nxt["day"]}.html">{e(nxt["title"])}</a>')
+        links.append(f'{T["newer"]}<a href="{nxt["day"]}.html">{e(nxt["title"])}</a>')
     if prev:
-        links.append(f'Older: <a href="{prev["day"]}.html">{e(prev["title"])}</a>')
+        links.append(f'{T["older"]}<a href="{prev["day"]}.html">{e(prev["title"])}</a>')
     src = f'{a.repo_url}/blob/main/digests/{d["file"]}'
-    meta = (f'<p class="meta">Published {d["published"]:%Y-%m-%d}. '
-            f'<a href="{e(src)}">Markdown source on GitHub</a>.</p>')
+    published = T["published"].format(date=f'{d["published"]:%Y-%m-%d}')
+    meta = (f'<p class="meta">{published}'
+            f'<a href="{e(src)}">{T["markdown_source"]}</a>.</p>')
     nav = f'<p class="meta">{" · ".join(links)}</p>' if links else ""
     return page(d["title"], f"<article>\n{d['html']}\n</article>\n{meta}\n{nav}", a)
 
@@ -161,8 +168,8 @@ def index_page(items: list[dict], a: argparse.Namespace) -> str:
     e = html.escape
     rows = "\n".join(f'<li><a href="{d["day"]}.html">{e(d["title"])}</a></li>' for d in items)
     body = (f"<h1>{e(a.title)}</h1>\n<p>{e(a.description)}</p>\n"
-            f'<p class="meta">{len(items)} digest{"s" if len(items) != 1 else ""}. '
-            f'<a href="feed.xml">RSS feed</a>.</p>\n<ul class="digests">\n{rows}\n</ul>')
+            f'<p class="meta">{T["index_count_one" if len(items) == 1 else "index_count_many"].format(n=len(items))}'
+            f'<a href="feed.xml">{T["rss_feed"]}</a>.</p>\n<ul class="digests">\n{rows}\n</ul>')
     return page(a.title, body, a)
 
 
@@ -206,9 +213,9 @@ def build(a: argparse.Namespace) -> list[dict]:
         (out / f"{d['day']}.html").write_text(digest_page(d, prev, nxt, a), encoding="utf-8")
     (out / "index.html").write_text(index_page(items, a), encoding="utf-8")
     (out / "feed.xml").write_text(feed_xml(items, a), encoding="utf-8")
-    if a.about:   # the "How this is made" page, rendered from a markdown file in the repo (--about)
+    if a.about:   # the about page (text.how_made), rendered from a markdown file in the repo (--about)
         text = Path(a.about).read_text(encoding="utf-8")
-        (out / "about.html").write_text(page(first_heading(text) or "How this is made", render(text), a), encoding="utf-8")
+        (out / "about.html").write_text(page(first_heading(text) or T["how_made"], render(text), a), encoding="utf-8")
     print(f"Published {len(items)} digest(s) to {out}/; feed has {min(len(items), a.feed_items)}.")
     for s in skipped:
         print(f"  skipped {s}")
@@ -219,8 +226,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--digests", default=str(ROOT / "digests"))
     p.add_argument("--out", default=str(ROOT / "_site"))
-    p.add_argument("--title", required=True)
-    p.add_argument("--description", required=True)
+    p.add_argument("--title", default=T["site_title"])
+    p.add_argument("--description", default=T["site_description"])
     p.add_argument("--site-url", required=True, help="public URL of the site, e.g. https://REPO.abigailhaddad.com/")
     p.add_argument("--repo-url", required=True, help="e.g. https://github.com/abigailhaddad/REPO")
     p.add_argument("--feed-items", type=int, default=20)

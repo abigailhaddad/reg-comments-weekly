@@ -16,7 +16,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["digests/*.md", "about.md", "src/build_site.py", ".github/workflows/site.yml"]
+    paths: ["digests/*.md", "about.md", "src/build_site.py", "config/reg-comments-weekly.yaml", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -40,13 +40,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install markdown-it-py==4.3.0 nh3==0.3.7
+      - run: pip install markdown-it-py==4.3.0 nh3==0.3.7 pyyaml==6.0.3
 
+      # The site's title, description and every other word: text: in config/reg-comments-weekly.yaml
       - name: Build the site
         run: |
           python src/build_site.py --out _site \
-            --title "Regulations.gov comments, weekly" \
-            --description "Which Regulations.gov dockets drew comments each week: the busiest, new ones, sudden jumps, and comment periods about to close. Counts come from the spicy-regs mirror. Unofficial; not affiliated with Regulations.gov." \
             --site-url "https://reg-comments-weekly.abigailhaddad.com/" \
             --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --about about.md
