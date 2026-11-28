@@ -240,6 +240,7 @@ def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: l
 
 
 HOW_URL = "https://reg-comments-weekly.abigailhaddad.com/about"
+REPO_URL = "https://github.com/abigailhaddad/reg-comments-weekly"
 ALSO_N = _SEL["also_n"]   # "Also moving" lists the busiest of the week's new, jumping and closing-soon dockets
 
 
@@ -318,4 +319,4 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
 def how_line(claude_wrote: bool) -> str:
     """The digest's last line (2026-11-28): a link to the site's about page. "Written with Claude." only when
     the digest has Claude-written text (the kept opening paragraph or a sampled summary)."""
-    return ("Written with Claude. " if claude_wrote else "") + f"[How this is made]({HOW_URL})"
+    return ("Written with Claude. " if claude_wrote else "") + f"[How this is made]({HOW_URL}) · [Code]({REPO_URL})"

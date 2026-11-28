@@ -209,7 +209,8 @@ def test_digest_ends_with_the_how_this_is_made_line():
     # 2026-11-28: one line at the end linking the about page; "Written with Claude." only with Claude-written text
     src = make_source(Path(__import__("tempfile").mkdtemp()))
     data = collect.collect(TODAY, src)
-    link = "[How this is made](https://reg-comments-weekly.abigailhaddad.com/about)"
+    link = ("[How this is made](https://reg-comments-weekly.abigailhaddad.com/about) · "
+            "[Code](https://github.com/abigailhaddad/reg-comments-weekly)")
     for style in ("table", "story"):
         assert report.render(data, {}, style=style).rstrip("\n").splitlines()[-1] == link
         kept = {"status": "kept", "model": "m", "cost_usd": 0.0, "sentences": []}
