@@ -36,7 +36,7 @@ def calls(monkeypatch):
     return seen
 
 
-def new_format_digest(data_through=None) -> Path:
+def new_format_digest(data_through=None, samples=None) -> Path:
     """A digest as report.py writes it now (story style), with its CSV, from the test mirror in test_weekly."""
     data = collect.collect(TODAY, make_source(Path(tempfile.mkdtemp())))
     if data_through:
@@ -48,8 +48,8 @@ def new_format_digest(data_through=None) -> Path:
         w = csv.writer(fh)
         w.writerow(["docket_id", "agency", "posted_this_week", "posted_prior_week", "mean_posted_prior_4_weeks"])
         w.writerows([c["docket_id"], c["agency"], c["this_week"], c["prior_week"], c["prior_avg"]] for c in data["counts"])
-    samples = [{"docket_id": "C-1", "readable_ids": ["x"] * 5, "stances": {"oppose": 5}, "duplicate_groups": [],
-                "summary": "Every commenter opposes the change."}]
+    samples = samples or [{"docket_id": "C-1", "readable_ids": ["x"] * 5, "stances": {"oppose": 5}, "duplicate_groups": [],
+                           "summary": "Every commenter opposes the change."}]
     (d / f"{ws}.md").write_text(report.render(data, {"AAA": "Agency A"}, samples=samples, style="story"))
     return d / f"{ws}.md"
 
@@ -186,3 +186,15 @@ def test_example_never_sends(calls):
 def test_print_sends_nothing(calls, capsys):
     assert N.main([str(DIGEST), "--print"]) == 0
     assert calls == [] and "## Top item" in capsys.readouterr().out
+
+
+def test_comment_links_in_the_summary_reach_the_email():
+    sentences = [{"sentence": "They want the old deadline back.", "kept": [{"number": 2, "comment_id": "C-1-0002"}],
+                  "dropped": []},
+                 {"sentence": "Some cite cost.", "kept": [], "dropped": [{"number": 4, "comment_id": "C-1-0004", "reason": "no"}]}]
+    samples = [{"docket_id": "C-1", "readable_ids": ["x"] * 5, "stances": {"oppose": 5}, "duplicate_groups": [],
+                "summary": "They want the old deadline back. Some cite cost.", "summary_sentences": sentences}]
+    subject, body = N.build(new_format_digest(samples=samples), {"AAA": "Agency A"})
+    assert "They want the old deadline back ([2](https://www.regulations.gov/comment/C-1-0002)). Some cite cost." in body
+    assert "C-1-0004" not in body
+    check_house_rules(subject, body)

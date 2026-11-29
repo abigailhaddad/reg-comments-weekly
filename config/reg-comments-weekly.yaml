@@ -14,7 +14,8 @@
 #   min_abstract: shorter abstracts are placeholders ("OPEN") and are left out.
 # sample: the sampled comment summaries (sample.py). max_chars: characters of each comment sent;
 #   min_text: shorter comments have nothing to label; dup_threshold: word-3-shingle Jaccard
-#   similarity for "near-identical".
+#   similarity for "near-identical". links_per_sentence: most comment links shown after a summary sentence.
+#   verify_prompt: the check model's question for each (summary sentence, cited comment) pair.
 selection:
   n_prior: 4
   min_candidate: 200
@@ -85,13 +86,14 @@ sample:
   max_chars: 2000
   min_text: 40
   dup_threshold: 0.6
+  links_per_sentence: 3
   prompt: |-
     Below are {n} public comments, drawn at random from the {total:,} posted on one federal docket in one week.
 
     Docket: {title}
 
     For each numbered comment give its stance toward the proposed action in the docket: support, oppose, mixed (clearly both), unclear, or off_topic. Then:
-    - summary: three to five sentences saying what these commenters are arguing, in your own words. Do not quote. Do not repeat any name, address or other personal detail. Do not give counts; they are computed separately. Do not claim the sample represents all commenters.
+    - summary: three to five sentences saying what these commenters are arguing, in your own words. Do not quote. Do not repeat any name, address or other personal detail. Do not give counts; they are computed separately. Do not claim the sample represents all commenters. Give each sentence separately, with the numbers of one to three comments that make its point most directly; readers get links to those comments, so cite only comments that actually say what the sentence says.
     - themes: up to six recurring arguments. Each has a short neutral label and the numbers of the comments that raise it (at least two comments per theme).
 
     <comments>
@@ -105,6 +107,14 @@ sample:
     <comments>
     {body}
     </comments>
+  verify_prompt: |-
+    Docket: {title}
+
+    Below are {n} numbered pairs. Each pair is one sentence from a summary of public comments on this docket, and one comment the summary cites for that sentence. A reader will click from the sentence to the comment, so the comment should make the sentence's point.
+
+    For each pair, answer makes_point: true if the comment itself makes the point of the sentence, or the main part of it, and false if it does not or only touches it in passing. Ignore wording about how many commenters do something ("all", "most", "one version"); judge only whether this comment makes the point. Give a short reason, without quoting the comment and without any name or personal detail.
+
+    {body}
 
 # text: every word a reader sees in the digest (report.py) and on the website and RSS feed (build_site.py).
 # {placeholders} are filled by the code; Markdown and HTML go in as written. A value that starts with a space is
@@ -143,6 +153,10 @@ text:
   sample_some: "{n} {stance}"
   sample_copies: "{n} of them were near-copies of other comments in the sample, which points to form letters"
   sample_no_copies: a script found no near-copies among them
+  # after a summary sentence, before its final period: links to the sampled comments it draws on, numbered by
+  # their place in the sample (src/report.py summary_text)
+  summary_links: " ({links})"
+  summary_link: "[{n}]({url})"
   stance_words:
     oppose: opposed
     support: supported
@@ -163,7 +177,9 @@ text:
   samples_note: >-
     Sample summaries: a model labeled each sampled comment and wrote the summary; the counts and the near-copy check
     are computed by script, and a second model labeled stance again as a check (agreement with the first model is in
-    `digests/samples/`). Theme groupings are the model's own and approximate. A sample of 25 is not a poll.
+    `digests/samples/`). Theme groupings are the model's own and approximate. A sample of 25 is not a poll. The
+    numbered links after a summary sentence go to the sampled comments it draws on; the second model confirmed each
+    one makes that point, and links it did not confirm were dropped.
   # the table style
   table_intro: "{comments} comments were posted across {dockets} dockets{change}. "
   table_change: " ({pct} on the week before)"
@@ -193,7 +209,8 @@ text:
   samples_intro: >-
     A small random sample from each docket, not a poll. A model labeled each comment and wrote the summary; stance
     counts and the form-letter check are computed by script, and a second model labeled stance again as a check.
-    Theme counts are the model's own grouping and are approximate.
+    Theme counts are the model's own grouping and are approximate. The numbered links after a summary sentence go to
+    the sampled comments it draws on; the second model confirmed each one makes that point.
   samples_error: "Not summarized: {error}."
   samples_detail: "{n} had text to summarize"
   samples_detail_none: "; {n} had none, such as attachment-only comments"

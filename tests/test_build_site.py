@@ -77,3 +77,9 @@ def test_feed_items_limit_and_empty(tmp_path):
     empty.mkdir()
     build_site.build(args(empty, tmp_path / "b"))
     assert list(ET.parse(tmp_path / "b" / "feed.xml").getroot().iter("item")) == []
+
+
+def test_summary_comment_links_render_as_links_on_the_page():
+    # 2026-11-29: the sample summary's comment links (report.summary_text) survive markdown rendering and nh3
+    html_out = build_site.render("Ten days is too little time ([3](https://www.regulations.gov/comment/USCIS-2026-0397-0123)).")
+    assert 'time (<a href="https://www.regulations.gov/comment/USCIS-2026-0397-0123"' in html_out and ">3</a>)." in html_out

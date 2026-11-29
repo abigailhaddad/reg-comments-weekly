@@ -37,6 +37,8 @@ BULK_SHARE = _SEL["bulk_share"]
 BULK_MIN = _SEL["bulk_min"]
 CLOSING_DAYS = _SEL["closing_days"]
 T = CONFIG["text"]   # every word the digest shows (config/reg-comments-weekly.yaml)
+LINKS_PER_SENTENCE = CONFIG["sample"]["links_per_sentence"]
+COMMENT_URL = "https://www.regulations.gov/comment/{}"
 
 
 def agency_names() -> dict[str, str]:
@@ -119,7 +121,7 @@ def sample_section(samples: list[dict], data: dict) -> list[str]:
         L.append(T["samples_stance"].format(stances=stances, agree=r['check_agree'], n=r['check_n']))
         dup = sum(len(g) for g in r["duplicate_groups"])
         L.append(T["samples_dups"].format(dup=dup, n=n, groups=len(r['duplicate_groups'])) if dup else T["samples_no_dups"])
-        L += ["", r["summary"]]
+        L += ["", summary_text(r)]
         if r["themes"]:
             L += [""] + [T["samples_theme"].format(label=t['label'], k=len(t['indices']), n=n) for t in r["themes"]]
     return L
@@ -157,6 +159,28 @@ def sample_sentence(r: dict) -> str:
     dup = sum(len(g) for g in r["duplicate_groups"])
     copies = T["sample_copies"].format(n=dup) if dup else T["sample_no_copies"]
     return T["sample_in_n"].format(n=n, parts=plain_list(parts), copies=copies)
+
+
+def summary_text(r: dict) -> str:
+    """The sample summary, each sentence followed by links to the sampled comments that the check confirmed it draws
+    on (sample.verify_citations), at most LINKS_PER_SENTENCE, inside the sentence's final period: "... too little
+    time ([3](url), [7](url))." The link text is the comment's number in the sample. A summary stored before
+    citations existed (no "summary_sentences") is shown as it was, without links."""
+    sentences = r.get("summary_sentences")
+    if not sentences:
+        return r["summary"]
+    out = []
+    for s in sentences:
+        text = s["sentence"]
+        # the first ones the model cited (its most direct), shown in number order
+        kept = sorted((s.get("kept") or [])[:LINKS_PER_SENTENCE], key=lambda k: k["number"])
+        if kept:
+            links = T["summary_links"].format(links=", ".join(
+                T["summary_link"].format(n=k["number"], url=COMMENT_URL.format(k["comment_id"])) for k in kept))
+            end = re.search(r"[.!?][\"'”’)]*$", text)
+            text = text[:end.start()] + links + text[end.start():] if end else text + links
+        out.append(text)
+    return " ".join(out)
 
 
 def first_sentence(text: str, limit: int = 400) -> str:
@@ -217,7 +241,7 @@ def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: l
             para[-1] += T["lead_first"].format(day=nice_day(r['first_posted']))
         sm = sample_by.get(r["docket_id"])
         if sm and not sm.get("error"):
-            para += ["", sample_sentence(sm), "", sm["summary"]]
+            para += ["", sample_sentence(sm), "", summary_text(sm)]
         out += [""] + para
 
     listed, left = also_moving(data, rows, top_n)

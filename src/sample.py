@@ -9,6 +9,10 @@ groups):
   - A second, different model labels stance again; the digest says how often the two agreed.
   - No quotes and no names go into the digest. Emails and phone numbers are removed before the
     text is sent to a model.
+  - Each summary sentence lists the sampled comments it draws on (2026-11-29). Code drops numbers that
+    are not a readable comment in the sample; then the check model is shown each (sentence, comment)
+    pair and asked whether that comment makes that point, and a "no" drops the link. A sentence that
+    loses every link stays, unlinked. Kept and dropped citations, with reasons, go in the stored JSON.
   - The sample is deterministic (ordered by md5 of comment id and week), so it can be redrawn.
     Comment IDs and text hashes are stored, not the text.
 """
@@ -117,7 +121,9 @@ def near_duplicate_groups(texts: list[str], threshold: float = DUP_THRESHOLD) ->
 LABEL_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["summary", "labels", "themes"],
     "properties": {
-        "summary": {"type": "string"},
+        "summary": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                    "required": ["sentence", "comments"],
+                    "properties": {"sentence": {"type": "string"}, "comments": {"type": "array", "items": {"type": "integer"}}}}},
         "labels": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                    "required": ["index", "stance"],
                    "properties": {"index": {"type": "integer"}, "stance": {"type": "string", "enum": STANCES}}}},
@@ -131,9 +137,19 @@ CHECK_SCHEMA = {
     "properties": {"labels": LABEL_SCHEMA["properties"]["labels"]},
 }
 
+VERIFY_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["checks"],
+    "properties": {"checks": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                   "required": ["pair", "makes_point", "reason"],
+                   "properties": {"pair": {"type": "integer"}, "makes_point": {"type": "boolean"},
+                                  "reason": {"type": "string"}}}}},
+}
+
 PROMPT = _CFG["prompt"]
 
 CHECK_PROMPT = _CFG["check_prompt"]
+
+VERIFY_PROMPT = _CFG["verify_prompt"]
 
 
 def make_client():
@@ -197,6 +213,56 @@ def clean_themes(themes: list[dict], n: int) -> tuple[list[dict], int]:
     return sorted(keep, key=lambda t: -len(t["indices"])), dropped
 
 
+# ---- citations: which sampled comments each summary sentence draws on ------
+
+def parse_citations(summary: list[dict], n: int) -> list[dict]:
+    """Each sentence with the comment numbers it cites, checked by code: numbers outside 1..n (not a readable
+    comment in the sample) go to "dropped" with a reason; repeats are collapsed. Order is kept as the model gave it."""
+    out = []
+    for item in summary:
+        sentence = " ".join(str(item.get("sentence", "")).split())
+        if not sentence:
+            continue
+        valid, dropped = [], []
+        for k in item.get("comments") or []:
+            if not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= n:
+                dropped.append({"number": k, "comment_id": None, "reason": "not a readable comment in the sample"})
+            elif k not in valid:
+                valid.append(k)
+        out.append({"sentence": sentence, "cited": valid, "dropped": dropped})
+    return out
+
+
+def verify_citations(client, title: str, sentences: list[dict], texts: list[str], ids: list[str]) -> tuple[list[dict], float, str | None]:
+    """The check model is shown each (sentence, cited comment) pair and asked whether the comment makes that point.
+    Returns (sentences with "kept" and "dropped" filled in, cost, error or None). A pair with no answer, or every pair
+    when the call fails, is dropped: a link is shown only if the check said yes."""
+    pairs = [(si, k) for si, s in enumerate(sentences) for k in s["cited"]]
+    answers, cost, error = {}, 0.0, None
+    if pairs:
+        body = "\n\n".join(f"<pair number=\"{p + 1}\">\n<sentence>{sentences[si]['sentence']}</sentence>\n"
+                            f"<comment>{texts[k - 1][:MAX_CHARS]}</comment>\n</pair>" for p, (si, k) in enumerate(pairs))
+        try:
+            out, cost = call(client, CHECK_MODEL, VERIFY_PROMPT.format(title=title, n=len(pairs), body=body), VERIFY_SCHEMA)
+            for a in out["checks"]:
+                if 1 <= a["pair"] <= len(pairs) and a["pair"] not in answers:
+                    answers[a["pair"]] = a
+        except Exception as e:   # no links rather than unchecked links; the summary itself stays
+            cost = getattr(e, "cost", 0.0)
+            error = f"{type(e).__name__}: {e}"[:200]
+    result = [{**s, "kept": [], "dropped": list(s["dropped"])} for s in sentences]
+    for p, (si, k) in enumerate(pairs, start=1):
+        a = answers.get(p)
+        cid = ids[k - 1]
+        if a and a["makes_point"]:
+            result[si]["kept"].append({"number": k, "comment_id": cid})
+        else:
+            why = ("check model: " + " ".join(a["reason"].split())[:300]) if a else \
+                  (f"check failed: {error}" if error else "check model gave no answer for this pair")
+            result[si]["dropped"].append({"number": k, "comment_id": cid, "reason": why})
+    return result, cost, error
+
+
 def summarize_docket(client, docket: str, title: str, total: int, rows: dict[str, dict], order: list[str]) -> dict:
     """The full result for one docket, ready to render and to store (IDs and hashes, no text)."""
     texts_by_id = {cid: usable_text(rows[cid]) for cid in order if cid in rows}
@@ -224,9 +290,12 @@ def summarize_docket(client, docket: str, title: str, total: int, rows: dict[str
         result.update(error=f"{type(e).__name__}: {e}"[:200], cost_usd=round(spent, 4))
         return result
     themes, dropped = clean_themes(main["themes"], n)
-    result.update(summary=main["summary"], stances={s: sum(1 for v in labels.values() if v == s) for s in STANCES},
+    sentences, c3, verify_error = verify_citations(client, title or docket, parse_citations(main["summary"], n), texts, readable)
+    result.update(summary=" ".join(s["sentence"] for s in sentences), summary_sentences=sentences,
+                  citations={"kept": sum(len(s["kept"]) for s in sentences), "dropped": sum(len(s["dropped"]) for s in sentences),
+                             "verify_model": CHECK_MODEL, "verify_cost_usd": round(c3, 4), "verify_error": verify_error}, stances={s: sum(1 for v in labels.values() if v == s) for s in STANCES},
                   labels={readable[i - 1]: labels[i] for i in labels}, themes=[{**t, "comment_ids": [readable[i - 1] for i in t["indices"]]} for t in themes],
                   themes_dropped=dropped, check_agree=sum(1 for i in labels if labels[i] == labels2[i]), check_n=n,
                   check_disagree=[{"comment_id": readable[i - 1], "main": labels[i], "check": labels2[i]} for i in labels if labels[i] != labels2[i]],
-                  cost_usd=round(c1 + c2, 4))
+                  cost_usd=round(c1 + c2 + c3, 4))
     return result
