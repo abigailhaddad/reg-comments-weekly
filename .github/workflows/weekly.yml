@@ -99,6 +99,9 @@ jobs:
         id: newsletter
         continue-on-error: true
         run: |
+          if [ "${{ inputs.example }}" != "true" ] && [ -z "$BUTTONDOWN_API_KEY" ] && [ "${{ vars.SEND_ENABLED }}" != "true" ]; then
+            echo "No BUTTONDOWN_API_KEY secret and SEND_ENABLED is not true: this topic's email is not set up yet; skipping it."; exit 0
+          fi
           if [ "${{ inputs.example }}" = "true" ]; then
             f="$(printf '%s\n' digests/[0-9]*.md | sort | tail -1)"
             ARGS=(--example)
