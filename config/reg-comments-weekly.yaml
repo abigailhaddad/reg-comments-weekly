@@ -209,7 +209,7 @@ text:
   email_topic: Regulations.gov weekly
   email_example: "[Example] "
   email_lead: >-
-    {comments} comments were posted on regulations.gov this week, counted by the day each was made public.
+    {comments} comments were posted on regulations.gov this week.
   email_top_heading: Top item
   email_more_heading: Also drawing the most comments
   email_everything: "[The week's page]({url}) has the table of the busiest dockets and the rest of the list."
