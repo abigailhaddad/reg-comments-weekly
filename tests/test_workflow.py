@@ -1,5 +1,5 @@
 """2026-11-28: the weekly workflow sends email only on a scheduled run with SEND_ENABLED=true, a held send fails
-the run after the digest is committed, an example dispatch runs only the email."""
+the run after the digest is committed, an example dispatch runs only the email, and a failed run opens an issue."""
 from pathlib import Path
 
 import yaml
@@ -34,3 +34,10 @@ def test_example_skips_the_digest():
     assert "steps.run.outputs" in BY["Commit the digest and CSV"]["if"]
     assert "steps.run.outputs" in BY["Open the digest as an issue (emails you)"]["if"]
 
+
+def test_notify_skips_example_runs_and_can_open_issues():
+    n = WF["jobs"]["notify"]
+    assert n["needs"] == "weekly" and "always()" in n["if"] and "'cancelled'" in n["if"] and "'failure'" in n["if"]
+    assert "github.event_name == 'workflow_dispatch' && inputs.example" in n["if"]
+    assert "gh issue create" in n["steps"][0]["run"]
+    assert WF["permissions"] == {"contents": "write", "issues": "write"}

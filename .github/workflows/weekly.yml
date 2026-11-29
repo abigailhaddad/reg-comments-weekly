@@ -8,7 +8,7 @@ name: Weekly comment counts
 # is "true"; otherwise it saves a checked Buttondown draft. A manual run with example: true skips the rest and
 # saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
 # send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
-# run fails at the end.
+# run fails at the end. The notify job opens an issue when a run fails (not for example runs).
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
 # PREVIEW_TO (optional). Variable (optional): SEND_ENABLED.
@@ -131,3 +131,19 @@ jobs:
       - name: Fail the run if the email step failed or held a send
         if: ${{ steps.newsletter.outcome == 'failure' }}
         run: echo "The email was not built, not saved, or held as a draft; see the email step's log." && exit 1
+
+  # A separate job so it also runs when the weekly job times out (a "cancelled" run, which a failure() step inside
+  # the job never sees). Not for an example run, so a test dispatch never opens an issue.
+  notify:
+    needs: weekly
+    if: ${{ always() && (needs.weekly.result == 'failure' || needs.weekly.result == 'cancelled') && !(github.event_name == 'workflow_dispatch' && inputs.example) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or comment on issue on failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Weekly comment counts run failed"
+          body="Run ${{ needs.weekly.result }}: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          num=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$num" ]; then gh issue comment "$num" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
