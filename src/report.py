@@ -228,7 +228,8 @@ def story(data: dict, names: dict[str, str], samples: list[dict] | None, rows: l
     return out
 
 
-HOW_URL = "https://reg-comments-weekly.abigailhaddad.com/about"
+SITE_URL = "https://reg-comments-weekly.abigailhaddad.com"
+HOW_URL = SITE_URL + "/about"
 REPO_URL = "https://github.com/abigailhaddad/reg-comments-weekly"
 ALSO_N = _SEL["also_n"]   # "Also moving" lists the busiest of the week's new, jumping and closing-soon dockets
 

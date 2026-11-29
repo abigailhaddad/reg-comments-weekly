@@ -1,0 +1,187 @@
+"""Send the week's digest as this project's topic of the Federal Data Stories newsletter (Buttondown, via topic-mail).
+
+    BUTTONDOWN_API_KEY=... python src/newsletter.py digests/<week>.md [--mode draft|send|dry-run] [--example]
+        [--preview-to me@x] [--print]
+
+The email is built from two committed files: the digest (digests/<week>.md) and its CSV (digests/data/<week>.csv).
+It reuses the digest's own text (the featured dockets' count lines, sample sentences and sample summaries, and the
+"Also moving" lines) and makes no model call. It changes what the house rules ask:
+* the lead is one sentence with one number (the week's total, the sum of the CSV, the same as the digest's intro);
+* the busiest docket goes under a "Top item" heading; each docket is shown by its docket ID, linked to
+  regulations.gov, with its short title unlinked. The ID comes from the CSV: the row with the docket's agency and
+  its comments posted this week. A featured docket that doesn't match exactly one row stops the email; an
+  "Also moving" line that doesn't is left out of it (it stays on the week's page);
+* the abstract quote is left out (no quotes in the email), and so are the table and notes (on the week's page).
+Every word added here is in text: in config/reg-comments-weekly.yaml.
+
+topic_mail sends only to subscribers tagged text.email_topic, always saves and checks a draft first, and never
+sends the same edition (the week's Monday) twice. --example labels the draft text.email_example and gives it its
+own edition. A send is held (saved as a draft, reason on stderr, exit code 2 so the workflow run fails) when the
+digest says the mirror stopped before the week's end, or when the digest isn't for the last complete week.
+
+Named newsletter.py, not email.py: src/ is on sys.path, and an email.py there would shadow the standard library.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from topic_mail import send  # noqa: E402
+
+import collect  # noqa: E402
+import report  # noqa: E402
+from report import T  # noqa: E402
+
+TOPIC = T["email_topic"]   # the Buttondown tag; must equal the hub's site.yaml tag
+HELD = 2                   # exit code when a send was held and saved as a draft instead
+
+
+def static(key: str) -> str:
+    """A text value's words before its first placeholder: how the digest's own lines are recognised."""
+    return T[key].split("{")[0]
+
+
+# "16,504 comments were posted this week": the featured docket's count, in the words of text.lead_counts
+POSTED = re.compile(r"([\d,]+)" + re.escape(T["lead_counts"].split("{posted}")[1].split("{")[0].rstrip(", ")))
+ALSO = re.compile(r"^\*\*(?P<title>.+?)\*\* (?P<rest>\(.*)$")
+
+
+def docket_url(d: str) -> str:
+    return f"https://www.regulations.gov/docket/{d}"
+
+
+def load_csv(path: Path) -> list[dict]:
+    with open(path, newline="", encoding="utf-8") as fh:
+        return [{**r, "posted_this_week": int(r["posted_this_week"])} for r in csv.DictReader(fh)]
+
+
+def match(rows: list[dict], names: dict, text: str, prefix: str, posted: set[int]) -> str | None:
+    """The docket ID of the one CSV row whose agency, as the digest writes it (prefix.format(agency=...)), starts
+    `text` and whose comments posted this week are in `posted`; None if there are none or several. Only rows with
+    at least collect.MIN_CANDIDATE posted can be featured or "Also moving", so smaller numbers in the line (days,
+    and smaller dockets) can't match."""
+    found = {r["docket_id"] for r in rows
+             if r["posted_this_week"] >= collect.MIN_CANDIDATE and r["posted_this_week"] in posted
+             and text.startswith(prefix.format(agency=names.get(r["agency"], r["agency"])))}
+    return found.pop() if len(found) == 1 else None
+
+
+def numbers(s: str) -> set[int]:
+    return {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", s)}
+
+
+def parse(md: str) -> tuple[list[dict], list[str]]:
+    """The digest's featured dockets ([{"title", "paras"}]) and its "Also moving" lines."""
+    featured, also, block = [], [], None
+    for line in md.splitlines():
+        if line.startswith("### "):
+            block = "featured"
+            featured.append({"title": line[4:].strip(), "paras": []})
+        elif line.startswith("## "):
+            block = "also" if line[3:].strip() == T["also_heading"] else None
+        elif line.startswith("# ") or line.startswith("---"):
+            block = None
+        elif block == "featured" and line.strip():
+            featured[-1]["paras"].append(line.strip())
+        elif block == "also" and line.startswith("**"):
+            also.append(line.strip())
+    return featured, also
+
+
+def featured_entry(f: dict, rows: list[dict], names: dict) -> list[str]:
+    paras = [p for p in f["paras"] if not p.startswith(static("abstract"))]   # the abstract quote stays on the page
+    counts = next((p for p in paras if POSTED.search(p)), None)
+    # text.lead_counts starts "{agency}. "
+    d = match(rows, names, counts, "{agency}. ", {int(POSTED.search(counts).group(1).replace(",", ""))}) if counts else None
+    if not d:
+        raise SystemExit(f"no single CSV row for the featured docket {f['title']!r}; not building the email")
+    out = [f"**[{d}]({docket_url(d)})** · {f['title']}", ""]
+    for p in paras:
+        out += [p, ""]
+    return out
+
+
+def also_entry(line: str, rows: list[dict], names: dict) -> str | None:
+    m = ALSO.match(line)
+    if not m:
+        return None
+    rest = m.group("rest")
+    d = match(rows, names, rest, "({agency})", numbers(rest))   # text.also_line: "**{title}** ({agency})..."
+    return f"- [{d}]({docket_url(d)}) · {m.group('title')} {rest}" if d else None
+
+
+def build(md_path: Path, names: dict | None = None) -> tuple[str, str]:
+    """(subject, body) for the digest at md_path."""
+    names = names if names is not None else report.agency_names()
+    ws = date.fromisoformat(md_path.stem)
+    md = md_path.read_text(encoding="utf-8")
+    rows = load_csv(md_path.parent / "data" / f"{md_path.stem}.csv")
+    featured, also = parse(md)
+    url = f"{report.SITE_URL}/{ws}.html"
+    out = [T["email_lead"].format(comments=f"{sum(r['posted_this_week'] for r in rows):,}"), ""]
+    if featured:
+        out += [f"## {T['email_top_heading']}", ""] + featured_entry(featured[0], rows, names)
+    if featured[1:]:
+        out += [f"## {T['email_more_heading']}", ""]
+        for f in featured[1:]:
+            out += featured_entry(f, rows, names)
+    lines = [x for x in (also_entry(a, rows, names) for a in also) if x]
+    for a in also:
+        if not also_entry(a, rows, names):
+            print(f"left out of the email (no single CSV row): {a[:80]}", file=sys.stderr)
+    if lines:
+        out += [f"## {T['also_heading']}", ""] + lines + [""]
+    out += [T["email_everything"].format(url=url), ""]
+    claude_wrote = any(p.startswith(static("sample_in_n")) for f in featured for p in f["paras"])
+    out.append(report.how_line(claude_wrote))
+    subject = T["heading"].format(name=T["name"], week=report.fmt_week(ws, ws + timedelta(days=6)))
+    return subject, "\n".join(out)
+
+
+def held_reason(md_path: Path, today: date) -> str | None:
+    """Why a send of this digest must be held, or None."""
+    if static("mirror_short").strip() in md_path.read_text(encoding="utf-8"):
+        return "the digest says the mirror stopped before the end of the week, so its counts are low"
+    week = collect.week_bounds(today)[0]
+    if md_path.stem != week.isoformat():
+        return f"the digest is for the week of {md_path.stem}, not the last complete week ({week})"
+    return None
+
+
+def main(argv=None, today: date | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="newsletter.py")
+    ap.add_argument("digest", type=Path, help="digests/<week start>.md")
+    ap.add_argument("--mode", choices=("dry-run", "draft", "send"), default="draft")
+    ap.add_argument("--example", action="store_true", help="a labelled draft with its own edition; never sends")
+    ap.add_argument("--preview-to", action="append", default=[], metavar="EMAIL",
+                    help="also email a test copy of the draft to this address (repeatable)")
+    ap.add_argument("--print", action="store_true", help="print the email and exit")
+    a = ap.parse_args(argv)
+    if a.example and a.mode == "send":
+        ap.error("--example never sends")
+    subject, body = build(a.digest)
+    if a.print:
+        print(subject + "\n\n" + body)
+        return 0
+    mode, held = a.mode, False
+    if mode == "send" and (why := held_reason(a.digest, today or date.today())):
+        print(f"NOT SENDING; saving a draft: {why}", file=sys.stderr)
+        mode, held = "draft", True
+    if a.example:
+        subject = T["email_example"] + subject
+    edition = a.digest.stem + ("-example" if a.example else "")
+    r = send(TOPIC, subject[:250], body, edition=edition, mode=mode, preview_to=a.preview_to or None)
+    print(json.dumps({k: r.get(k) for k in ("action", "id", "status", "url")}))
+    return HELD if held else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
