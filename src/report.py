@@ -20,6 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from topic_mail import footer  # noqa: E402
+
 from collect import MIN_CANDIDATE  # noqa: E402
 from settings import CONFIG  # noqa: E402
 
@@ -301,7 +303,7 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
 
 
 def how_line(claude_wrote: bool) -> str:
-    """The digest's last line (2026-11-28): a link to the site's about page. text.written_with_claude only when
-    the digest has Claude-written text (the kept opening paragraph or a sampled summary)."""
-    return T["how_line"].format(written=T["written_with_claude"] if claude_wrote else "", how_made=T["how_made"],
-                                how_url=HOW_URL, code=T["code"], repo_url=REPO_URL)
+    """The digest's and the email's last line (2026-11-28): topic_mail's footer, linking the site's about page.
+    "Written with Claude." only when the digest has Claude-written text (the kept opening paragraph or a sampled
+    summary). Its words are in topic-mail's text.yaml."""
+    return footer(HOW_URL, REPO_URL, claude=claude_wrote)

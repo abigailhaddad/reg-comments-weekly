@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from topic_mail import checks
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -19,8 +20,8 @@ from test_weekly import TODAY, make_source  # noqa: E402
 
 DIGEST = ROOT / "digests" / "2026-11-16.md"
 ALL = sorted((ROOT / "digests").glob("2026-*.md"))
-FOOTER = ("[How this is made](https://reg-comments-weekly.abigailhaddad.com/about) · "
-          "[Code](https://github.com/abigailhaddad/reg-comments-weekly)")
+HOW_URL = "https://reg-comments-weekly.abigailhaddad.com/about"
+REPO_URL = "https://github.com/abigailhaddad/reg-comments-weekly"
 
 
 @pytest.fixture
@@ -70,14 +71,15 @@ def check_house_rules(subject: str, body: str):
         assert len(text) <= 25, text
     top = lines[lines.index("## Top item") + 2]
     assert body.count(top) == 1, "the top item is not repeated below"
-    assert lines[-1] in (FOOTER, "Written with Claude. " + FOOTER)
+    claude = lines[-1].startswith("Written with Claude.")   # only with sample summaries; pinned in the tests below
+    assert not checks.footer_problems(body, HOW_URL, REPO_URL, claude=claude)
 
 
 @pytest.mark.parametrize("f", ALL, ids=lambda f: f.stem)
 def test_house_rules_on_every_committed_digest(f):
     subject, body = N.build(f)
     check_house_rules(subject, body)
-    assert body.splitlines()[-1] == "Written with Claude. " + FOOTER   # every committed digest has sample summaries
+    assert not checks.footer_problems(body, HOW_URL, REPO_URL, claude=True)   # every committed digest has sample summaries
 
 
 def test_rendered_email_from_a_committed_digest():
@@ -119,7 +121,7 @@ def test_new_format_digest():
     also = body.split("## Also moving", 1)[1]
     assert "- [A-1](https://www.regulations.gov/docket/A-1) · A new rule / with a pipe (Agency A): new" in also
     assert "- [D-1](" in also
-    assert body.splitlines()[-1] == "Written with Claude. " + FOOTER
+    assert not checks.footer_problems(body, HOW_URL, REPO_URL, claude=True)
 
 
 def test_an_ambiguous_also_moving_line_is_left_out(tmp_path, capsys):
@@ -155,8 +157,8 @@ def test_send_of_the_last_complete_week(calls):
 
 
 def test_send_held_when_the_mirror_stopped_early(calls, capsys):
-    # held -> red: 11-16's digest says the mirror only had posts through Nov 20; the draft is saved, exit 2
-    assert N.main([str(DIGEST), "--mode", "send"], today=date(2026, 11, 24)) == N.HELD == 2
+    # held -> red: 11-16's digest says the mirror only had posts through Nov 20; the draft is saved, exit 3
+    assert N.main([str(DIGEST), "--mode", "send"], today=date(2026, 11, 24)) == N.HELD == 3
     assert calls[0]["mode"] == "draft" and "NOT SENDING" in capsys.readouterr().err
     md = new_format_digest(data_through="2026-10-30")
     assert "mirror stopped" in N.held_reason(md, TODAY)

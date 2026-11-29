@@ -122,10 +122,9 @@ text:
   mirror_short: >-
     ⚠️ The mirror only has posts through {date}, before the end of this week, so the last days are missing and these
     counts are low.
+  # the site's link to the about page, and the about page's title (src/build_site.py). The digest's and the
+  # email's last line is topic_mail.footer(); its words are in topic-mail's text.yaml.
   how_made: How this is made
-  code: Code
-  written_with_claude: "Written with Claude. "
-  how_line: "{written}[{how_made}]({how_url}) · [{code}]({repo_url})"
   no_title: (no title)
   list_and: " and "
   # the story style (the default)

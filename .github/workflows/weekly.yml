@@ -8,7 +8,8 @@ name: Weekly comment counts
 # is "true"; otherwise it saves a checked Buttondown draft. A manual run with example: true skips the rest and
 # saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
 # send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
-# run fails at the end. The notify job opens an issue when a run fails (not for example runs).
+# run fails at the end. The notify job opens an issue when a run fails (not for example runs). The email's
+# arguments come from topic-mail's send-mode action, and the notify job is topic-mail's notify workflow.
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
 # PREVIEW_TO (optional). Variable (optional): SEND_ENABLED.
@@ -29,7 +30,7 @@ on:
 
 permissions:
   contents: write
-  issues: write
+  issues: write   # the weekly job opens the digest as an issue; the notify job asks for its own
 
 concurrency:
   group: weekly
@@ -94,28 +95,27 @@ jobs:
           gh issue create --title "Regulations.gov comments: week of $WEEK" --body-file body.md --assignee "${{ github.repository_owner }}"
 
       # After the digest is committed and its issue opened. continue-on-error so the keepalive still runs; the
-      # last step fails the run if this one failed (a held send exits 2).
+      # last step fails the run if this one failed (a held send exits 3). send-mode: a scheduled run sends with
+      # SEND_ENABLED "true", else drafts; a manual run drafts; example: true saves an [Example] draft of the newest
+      # digest (a test copy to PREVIEW_TO if set). Skips quietly while the topic has no Buttondown key and
+      # SEND_ENABLED is off.
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        run: |
-          if [ "${{ inputs.example }}" != "true" ] && [ -z "$BUTTONDOWN_API_KEY" ] && [ "${{ vars.SEND_ENABLED }}" != "true" ]; then
-            echo "No BUTTONDOWN_API_KEY secret and SEND_ENABLED is not true: this topic's email is not set up yet; skipping it."; exit 0
-          fi
-          if [ "${{ inputs.example }}" = "true" ]; then
-            f="$(printf '%s\n' digests/[0-9]*.md | sort | tail -1)"
-            ARGS=(--example)
-            if [ -n "$PREVIEW_TO" ]; then ARGS+=(--preview-to "$PREVIEW_TO"); else echo "PREVIEW_TO is not set: the example draft gets no test copy."; fi
-          else
-            f="${{ steps.run.outputs.file }}"
-            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ vars.SEND_ENABLED }}" = "true" ]; then
-              ARGS=(--mode send)
-            else
-              echo "Not a scheduled run with SEND_ENABLED=true: saving a checked draft in Buttondown, sending nothing."
-              ARGS=(--mode draft)
-            fi
-          fi
-          python src/newsletter.py "$f" "${ARGS[@]}"
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@3d09370
+        env:
+          EXAMPLE_RUN: ${{ inputs.example }}
+          DIGEST_FILE: ${{ steps.run.outputs.file }}
+        with:
+          run: |
+            if [ "$EXAMPLE_RUN" = "true" ]; then f="$(printf '%s\n' digests/[0-9]*.md | sort | tail -1)"; else f="$DIGEST_FILE"; fi
+            python src/newsletter.py "$f" "$@"
+          example: ${{ inputs.example }}
+          send-enabled: ${{ vars.SEND_ENABLED }}
+          default-mode: draft
+          example-args: --example
+          preview-required: "false"
+          skip-if-unconfigured: "true"
 
       # GitHub disables scheduled workflows in a public repo after 60 days with no commits.
       # If the newest commit is 45+ days old, add an empty one on main so the schedule survives.
@@ -139,14 +139,12 @@ jobs:
   # the job never sees). Not for an example run, so a test dispatch never opens an issue.
   notify:
     needs: weekly
-    if: ${{ always() && (needs.weekly.result == 'failure' || needs.weekly.result == 'cancelled') && !(github.event_name == 'workflow_dispatch' && inputs.example) }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Open or comment on issue on failure
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          title="Weekly comment counts run failed"
-          body="Run ${{ needs.weekly.result }}: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          num=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
-          if [ -n "$num" ]; then gh issue comment "$num" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+    if: always()
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@3d09370
+    permissions:
+      issues: write
+    with:
+      result: ${{ needs.weekly.result }}
+      title: Weekly comment counts run failed
+      example: ${{ inputs.example == true }}
+      # no mode: this workflow has no mode input (notify's default "" is what inputs.mode would give)

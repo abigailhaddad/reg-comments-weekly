@@ -16,7 +16,7 @@ Every word added here is in text: in config/reg-comments-weekly.yaml.
 
 topic_mail sends only to subscribers tagged text.email_topic, always saves and checks a draft first, and never
 sends the same edition (the week's Monday) twice. --example labels the draft text.email_example and gives it its
-own edition. A send is held (saved as a draft, reason on stderr, exit code 2 so the workflow run fails) when the
+own edition. A send is held (saved as a draft, reason on stderr, exit code 3 so the workflow run fails) when the
 digest says the mirror stopped before the week's end, or when the digest isn't for the last complete week.
 
 Named newsletter.py, not email.py: src/ is on sys.path, and an email.py there would shadow the standard library.
@@ -34,14 +34,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from topic_mail import send  # noqa: E402
+from topic_mail import HELD_EXIT, send  # noqa: E402
 
 import collect  # noqa: E402
 import report  # noqa: E402
 from report import T  # noqa: E402
 
 TOPIC = T["email_topic"]   # the Buttondown tag; must equal the hub's site.yaml tag
-HELD = 2                   # exit code when a send was held and saved as a draft instead
+HELD = HELD_EXIT           # 3: exit code when a send was held and saved as a draft instead
 
 
 def static(key: str) -> str:

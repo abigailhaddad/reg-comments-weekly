@@ -1,5 +1,7 @@
 """2026-11-28: the weekly workflow sends email only on a scheduled run with SEND_ENABLED=true, a held send fails
-the run after the digest is committed, an example dispatch runs only the email, and a failed run opens an issue."""
+the run after the digest is committed, an example dispatch runs only the email, and a failed run opens an issue.
+2026-11-29: the email's arguments come from topic-mail's send-mode action, and failures open issues through its
+notify workflow."""
 from pathlib import Path
 
 import yaml
@@ -9,21 +11,30 @@ STEPS = [s for s in WF["jobs"]["weekly"]["steps"]]
 BY = {s.get("name"): s for s in STEPS if s.get("name")}
 EMAIL = "Email the digest"
 FAIL = "Fail the run if the email step failed or held a send"
+TOPIC_MAIL = "abigailhaddad/topic-mail/.github/"
+PIN = "@3d09370"
 
 
 def test_email_step_sends_only_on_a_scheduled_run_with_send_enabled():
-    run = BY[EMAIL]["run"]
-    assert run.count("--mode send") == 1
-    send_branch = run[:run.index("--mode send")].rsplit("if [", 1)[1]
-    assert '"${{ github.event_name }}" = "schedule"' in send_branch and "vars.SEND_ENABLED }}\" = \"true\"" in send_branch
-    assert "--mode draft" in run and "--example" in run and '--preview-to "$PREVIEW_TO"' in run
-    assert "steps.run.outputs.file" in run
+    s = BY[EMAIL]
+    assert s["uses"] == TOPIC_MAIL + "actions/send-mode" + PIN
+    w = s["with"]
+    assert w["send-enabled"] == "${{ vars.SEND_ENABLED }}" and w["example"] == "${{ inputs.example }}"
+    # the default automatic events are schedule and workflow_run (this workflow has no workflow_run), so a manual
+    # run without example drafts: default-mode draft
+    assert "automatic-events" not in w and "send-args" not in w and "draft-args" not in w
+    assert w["default-mode"] == "draft" and w["example-args"] == "--example"
+    assert w["preview-required"] == "false" and w["skip-if-unconfigured"] == "true"
+    # the week's digest from the run step; an example takes the newest committed digest
+    assert s["env"] == {"EXAMPLE_RUN": "${{ inputs.example }}", "DIGEST_FILE": "${{ steps.run.outputs.file }}"}
+    assert 'python src/newsletter.py "$f" "$@"' in w["run"] and "digests/[0-9]*.md" in w["run"]
 
 
 def test_email_comes_after_the_commit_and_a_failure_fails_the_run_at_the_end():
     names = [s.get("name") for s in STEPS]
     assert names.index("Commit the digest and CSV") < names.index(EMAIL)
     assert BY[EMAIL]["continue-on-error"] is True and BY[EMAIL]["id"] == "newsletter"
+    assert "held-exit" not in BY[EMAIL]["with"]   # send-mode's default, 3 = topic_mail.HELD_EXIT = newsletter.HELD
     assert names[-1] == FAIL and "steps.newsletter.outcome == 'failure'" in BY[FAIL]["if"]
 
 
@@ -37,7 +48,9 @@ def test_example_skips_the_digest():
 
 def test_notify_skips_example_runs_and_can_open_issues():
     n = WF["jobs"]["notify"]
-    assert n["needs"] == "weekly" and "always()" in n["if"] and "'cancelled'" in n["if"] and "'failure'" in n["if"]
-    assert "github.event_name == 'workflow_dispatch' && inputs.example" in n["if"]
-    assert "gh issue create" in n["steps"][0]["run"]
+    assert n["uses"] == TOPIC_MAIL + "workflows/notify.yml" + PIN
+    assert n["needs"] == "weekly" and n["if"] == "always()" and n["permissions"] == {"issues": "write"}
+    assert n["with"] == {"result": "${{ needs.weekly.result }}", "title": "Weekly comment counts run failed",
+                         "example": "${{ inputs.example == true }}"}
+    # the weekly job opens the digest as an issue
     assert WF["permissions"] == {"contents": "write", "issues": "write"}
