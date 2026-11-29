@@ -3,6 +3,15 @@ name: Weekly comment counts
 # Tuesdays 14:00 UTC (9-10am Eastern). The spicy-regs mirror updates nightly, so by Tuesday it has
 # the previous Monday-to-Sunday week. Writes the digest and a CSV of every docket, commits them,
 # and opens an issue so it arrives by email. Sampled summaries run only if an ANTHROPIC_API_KEY secret exists.
+# Then the week's email, the "Regulations.gov weekly" topic of the Federal Data Stories newsletter
+# (src/newsletter.py, via topic-mail). A scheduled run sends it only when the repository variable SEND_ENABLED
+# is "true"; otherwise it saves a checked Buttondown draft. A manual run with example: true skips the rest and
+# saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
+# send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
+# run fails at the end.
+#
+# Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
+# PREVIEW_TO (optional). Variable (optional): SEND_ENABLED.
 
 on:
   schedule:
@@ -11,6 +20,10 @@ on:
     inputs:
       force:
         description: "Regenerate and re-post the digest even if this week's file already exists"
+        type: boolean
+        default: false
+      example:
+        description: "Only an [Example] draft of the newest digest's email, plus a test copy to PREVIEW_TO; nothing else runs"
         type: boolean
         default: false
 
@@ -26,6 +39,9 @@ jobs:
   weekly:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+      PREVIEW_TO: ${{ secrets.PREVIEW_TO }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +53,7 @@ jobs:
 
       - id: run
         name: Count last week's comments and write the digest
+        if: ${{ !inputs.example }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
@@ -76,6 +93,27 @@ jobs:
           EOF
           gh issue create --title "Regulations.gov comments: week of $WEEK" --body-file body.md --assignee "${{ github.repository_owner }}"
 
+      # After the digest is committed and its issue opened. continue-on-error so the keepalive still runs; the
+      # last step fails the run if this one failed (a held send exits 2).
+      - name: Email the digest
+        id: newsletter
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.example }}" = "true" ]; then
+            f="$(printf '%s\n' digests/[0-9]*.md | sort | tail -1)"
+            ARGS=(--example)
+            if [ -n "$PREVIEW_TO" ]; then ARGS+=(--preview-to "$PREVIEW_TO"); else echo "PREVIEW_TO is not set: the example draft gets no test copy."; fi
+          else
+            f="${{ steps.run.outputs.file }}"
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ vars.SEND_ENABLED }}" = "true" ]; then
+              ARGS=(--mode send)
+            else
+              echo "Not a scheduled run with SEND_ENABLED=true: saving a checked draft in Buttondown, sending nothing."
+              ARGS=(--mode draft)
+            fi
+          fi
+          python src/newsletter.py "$f" "${ARGS[@]}"
+
       # GitHub disables scheduled workflows in a public repo after 60 days with no commits.
       # If the newest commit is 45+ days old, add an empty one on main so the schedule survives.
       - name: Keepalive commit
@@ -89,3 +127,7 @@ jobs:
             git commit --allow-empty -m "Keepalive: no commits in $age days"
             git push
           fi
+
+      - name: Fail the run if the email step failed or held a send
+        if: ${{ steps.newsletter.outcome == 'failure' }}
+        run: echo "The email was not built, not saved, or held as a draft; see the email step's log." && exit 1
