@@ -234,3 +234,92 @@ def test_every_digest_states_its_data_through_date():
         assert any(p.startswith(f"{data['totals']['this_week']:,} comments were posted") and want in p for p in intro), style
     data["data_through"] = "2026-10-30"
     assert "Counts through Oct 30. " in report.render(data, {}, style="story")
+
+
+# ---- 2026-11-29: a week is built only once the mirror covers it -------------------------------------------------
+# The Nov 16-22 digest was built on Nov 24 from a mirror with posts only through Nov 20; it was written once, with
+# the mirror_short warning, and never redone, because an existing digest meant "done".
+
+def _data(through: str) -> dict:
+    return {"week_start": WS, "week_end": WE, "today": TODAY, "candidates": [], "history": {}, "info": {}, "busiest": {},
+            "totals": {"this_week": 5, "prior_week": 1, "dockets": 1}, "data_through": through,
+            "counts": [{"docket_id": "A-1", "agency": "A", "this_week": 5, "prior_week": 1, "prior_avg": 1.0}]}
+
+
+def _run(monkeypatch, tmp_path, through, *args, sent=False):
+    """run.main() for the week of WS with the mirror's data through `through`; returns (exit code, $GITHUB_OUTPUT)."""
+    import run
+    monkeypatch.setattr(run, "ROOT", tmp_path)
+    monkeypatch.setattr(collect, "collect", lambda today, src: _data(through))
+    monkeypatch.setattr(run, "email_sent", lambda ws: sent)
+    gh = tmp_path / "gh_output"
+    gh.write_text("")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(gh))
+    monkeypatch.setattr(sys, "argv", ["run.py", "--today", "2026-11-08", *args])
+    return run.main(), dict(l.split("=", 1) for l in gh.read_text().splitlines())
+
+
+def test_covers_needs_posts_dated_after_the_week():
+    assert collect.covers("2026-11-02", WE) and not collect.covers("2026-11-01", WE)
+    assert not collect.covers("2026-10-30", WE) and not collect.covers(None, WE)
+
+
+def test_a_short_mirror_writes_nothing_and_holds(monkeypatch, tmp_path, capsys):
+    """Mirror through Fri Oct 30 (or Sun Nov 1, the week's last day): no digest, no CSV, no file output (so the issue
+    and email steps don't run), exit 3."""
+    for through in ("2026-10-30", "2026-11-01"):
+        code, out = _run(monkeypatch, tmp_path, through)
+        assert code == 3 and out["file"] == "" and out["written"] == "false"
+        assert not (tmp_path / "digests" / "2026-10-26.md").exists()
+        assert not (tmp_path / "digests" / "data" / "2026-10-26.csv").exists()
+        assert "HELD" in capsys.readouterr().out
+
+
+def test_allow_short_writes_the_week_with_its_warning(monkeypatch, tmp_path):
+    code, out = _run(monkeypatch, tmp_path, "2026-10-30", "--allow-short")
+    md = (tmp_path / "digests" / "2026-10-26.md").read_text()
+    assert code == 0 and out["written"] == "true" and report.built_short(md)
+
+
+def test_a_short_digest_not_yet_emailed_is_rebuilt_once_the_mirror_covers_the_week(monkeypatch, tmp_path):
+    _run(monkeypatch, tmp_path, "2026-10-30", "--allow-short")
+    code, _ = _run(monkeypatch, tmp_path, "2026-10-31")                 # still short: held, the short file stays
+    assert code == 3 and report.built_short((tmp_path / "digests" / "2026-10-26.md").read_text())
+    code, out = _run(monkeypatch, tmp_path, "2026-11-03")
+    md = (tmp_path / "digests" / "2026-10-26.md").read_text()
+    assert code == 0 and out["written"] == "true" and out["file"] == "digests/2026-10-26.md"
+    assert not report.built_short(md) and "Counts through Nov 3" in md
+
+
+def test_a_short_digest_already_emailed_and_a_complete_digest_are_left_alone(monkeypatch, tmp_path):
+    _run(monkeypatch, tmp_path, "2026-10-30", "--allow-short")
+    code, out = _run(monkeypatch, tmp_path, "2026-11-03", sent=True)
+    assert code == 0 and out["written"] == "false"
+    assert report.built_short((tmp_path / "digests" / "2026-10-26.md").read_text())
+    (tmp_path / "digests" / "2026-10-26.md").unlink()
+    _run(monkeypatch, tmp_path, "2026-11-03")
+    code, out = _run(monkeypatch, tmp_path, "2026-11-05")
+    assert code == 0 and out["written"] == "false"                       # complete digests are never rewritten
+
+
+def test_the_nov_16_digest_counts_as_built_short():
+    """The committed Nov 16-22 digest (mirror through Nov 20) is recognised as short; its neighbours are not."""
+    assert report.built_short((ROOT / "digests" / "2026-11-16.md").read_text())
+    assert not report.built_short((ROOT / "digests" / "2026-11-09.md").read_text())
+
+
+def test_email_sent_reads_buttondown_only_with_a_key_and_a_failed_read_counts_as_sent(monkeypatch):
+    import run
+    import topic_mail.core as core
+    monkeypatch.delenv("BUTTONDOWN_API_KEY", raising=False)
+    assert run.email_sent(WS) is False
+    monkeypatch.setenv("BUTTONDOWN_API_KEY", "x")
+    monkeypatch.setattr(core, "find_edition", lambda topic, edition: [{"status": "draft"}])
+    assert run.email_sent(WS) is False
+    monkeypatch.setattr(core, "find_edition", lambda topic, edition: [{"status": "sent"}])
+    assert run.email_sent(WS) is True
+
+    def boom(topic, edition):
+        raise RuntimeError("rate limited")
+    monkeypatch.setattr(core, "find_edition", boom)
+    assert run.email_sent(WS) is True

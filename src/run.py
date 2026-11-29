@@ -1,10 +1,18 @@
 """The weekly run: find last week's comment counts, write the digest and a CSV of every docket.
 
-    python src/run.py [--today 2026-11-10] [--force] [--samples 3] [--opening]
+    python src/run.py [--today 2026-11-10] [--force] [--samples 3] [--opening] [--allow-short]
 
 Writes digests/<week start>.md and digests/data/<week start>.csv. If the digest for that week
 already exists nothing is overwritten (a rerun must not change what was sent), unless --force.
 Outputs go to $GITHUB_OUTPUT: written=true|false, file=<digest path>.
+
+The mirror must cover the whole week (posts dated after its Sunday, collect.covers) before a
+digest is written. If it doesn't, nothing is written, file= is empty, and the run exits 3
+(HELD_EXIT) so the workflow fails and its notify job opens an issue; rerun the workflow once
+the mirror has caught up (any day before the next Monday). --allow-short writes it anyway, with
+the text.mirror_short warning. A digest that carries that warning (built short before this check,
+or with --allow-short) is rebuilt by a plain rerun once the mirror covers the week, unless its
+email has gone out (topic-mail's Buttondown record for the edition, the week's Monday).
 """
 from __future__ import annotations
 
@@ -19,8 +27,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from topic_mail import HELD_EXIT  # noqa: E402
+
 import collect  # noqa: E402
 import report  # noqa: E402
+
+HELD = HELD_EXIT   # 3: the week is held, not built
+
+
+def email_sent(ws) -> bool:
+    """Whether this week's email has gone out (sent or scheduled). Reads Buttondown through topic-mail when
+    BUTTONDOWN_API_KEY is set; without a key nothing can have been sent by this repo. A failed read counts as
+    sent, so a digest is never rebuilt under an email that may already have gone out."""
+    if not os.environ.get("BUTTONDOWN_API_KEY"):
+        return False
+    try:
+        from topic_mail.core import DONE, find_edition
+        return any(e.get("status") in DONE for e in find_edition(report.T["email_topic"], ws.isoformat()))
+    except Exception as e:   # noqa: BLE001
+        print(f"could not check Buttondown for the week of {ws} ({type(e).__name__}: {e}); treating it as sent")
+        return True
 
 
 def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
@@ -76,16 +102,32 @@ def main() -> int:
     ap.add_argument("--sample-size", type=int, default=25, help="comments drawn per docket")
     ap.add_argument("--opening", action="store_true", help="write the checked opening paragraph (story style; uses the API key)")
     ap.add_argument("--style", choices=("story", "table"), default="story", help="narrative digest (default) or tables only")
+    ap.add_argument("--allow-short", action="store_true",
+                    help="write the digest even when the mirror stops before the week's end (it says so)")
     a = ap.parse_args()
     today = date.fromisoformat(a.today) if a.today else date.today()
 
-    ws, _ = collect.week_bounds(today)
+    ws, we = collect.week_bounds(today)
     out = ROOT / "digests" / f"{ws}.md"
-    written = False
+    written, held, build = False, None, True
+    short = out.exists() and report.built_short(out.read_text(encoding="utf-8"))
     if out.exists() and not a.force:
-        print(f"{out.name} already exists; not overwriting")
-    else:
+        if not short:
+            print(f"{out.name} already exists; not overwriting")
+            build = False
+        elif email_sent(ws):
+            print(f"{out.name} was built before the mirror covered the week, but its email has gone out; not rebuilding")
+            build = False
+        else:
+            print(f"{out.name} was built before the mirror covered the week and its email hasn't gone out; rebuilding")
+    if build:
         data = collect.collect(today, a.src)
+        if not collect.covers(data["data_through"], we) and not a.allow_short:
+            held = (f"the mirror has posts only through {data['data_through']}, not past the week's end ({we}); "
+                    f"not writing {out.name}. Rerun once the mirror has caught up.")
+            print(f"HELD: {held}")
+            build = False
+    if build:
         out.parent.mkdir(exist_ok=True)
         samples, sample_cost = None, 0.0
         if a.samples:
@@ -106,8 +148,9 @@ def main() -> int:
               f"{data['totals']['dockets']:,} dockets, data through {data['data_through']}")
     if gh := os.environ.get("GITHUB_OUTPUT"):
         with open(gh, "a") as fh:
-            fh.write(f"written={'true' if written else 'false'}\nfile={out.relative_to(ROOT)}\nweek={ws}\n")
-    return 0
+            fh.write(f"written={'true' if written else 'false'}\nfile={'' if held else out.relative_to(ROOT)}\n"
+                     f"week={ws}\n")
+    return HELD if held else 0
 
 
 if __name__ == "__main__":

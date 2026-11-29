@@ -8,7 +8,10 @@ name: Weekly comment counts
 # is "true"; otherwise it saves a checked Buttondown draft. A manual run with example: true skips the rest and
 # saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
 # send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
-# run fails at the end. The notify job opens an issue when a run fails (not for example runs). The email's
+# run fails at the end. The digest itself is written only once the mirror has posts dated after the week's
+# Sunday; until then the run step writes nothing and exits 3 (the run fails and the notify job opens an issue):
+# run the workflow again once the mirror has caught up, any day before the next Monday. A digest written short
+# earlier is rebuilt by such a rerun unless its email has gone out (src/run.py). The notify job opens an issue when a run fails (not for example runs). The email's
 # arguments come from topic-mail's send-mode action, and the notify job is topic-mail's notify workflow.
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),

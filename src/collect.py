@@ -25,6 +25,12 @@ N_PRIOR = CONFIG["selection"]["n_prior"]                # prior weeks averaged t
 MIN_CANDIDATE = CONFIG["selection"]["min_candidate"]    # comments in the week before a docket is considered
 
 
+def covers(data_through: str | None, we: date) -> bool:
+    """True when the mirror has posts dated after the week's last day, so it has the whole week. Posted dates are
+    whole days, and posts for the week's Sunday can still be arriving until the mirror has moved past it."""
+    return bool(data_through) and data_through > we.isoformat()
+
+
 def week_bounds(today: date) -> tuple[date, date]:
     """The most recent complete Monday-to-Sunday week strictly before `today`."""
     end = today - timedelta(days=today.weekday() + 1)

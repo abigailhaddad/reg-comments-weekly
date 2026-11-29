@@ -148,7 +148,7 @@ def build(md_path: Path, names: dict | None = None) -> tuple[str, str]:
 
 def held_reason(md_path: Path, today: date) -> str | None:
     """Why a send of this digest must be held, or None."""
-    if static("mirror_short").strip() in md_path.read_text(encoding="utf-8"):
+    if report.built_short(md_path.read_text(encoding="utf-8")):
         return "the digest says the mirror stopped before the end of the week, so its counts are low"
     week = collect.week_bounds(today)[0]
     if md_path.stem != week.isoformat():

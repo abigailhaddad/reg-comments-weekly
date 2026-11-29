@@ -207,6 +207,12 @@ def story_dockets(data: dict, rows: list[dict]) -> list[str]:
     return [r["docket_id"] for r in lead] + [r["docket_id"] for r in also_moving(data, rows)[0]]
 
 
+def built_short(md: str) -> bool:
+    """True when a digest's text carries text.mirror_short: it was built while the mirror stopped before the week's
+    end, so its counts are low."""
+    return T["mirror_short"].split("{")[0].strip() in md
+
+
 def through(data: dict) -> str:
     """The as-of date for the intro sentence (2026-11-28): "Counts through Nov 25. " (the mirror's data_through)."""
     return T["through"].format(day=nice_day(data['data_through'])) if data.get("data_through") else T["through_unknown"]
