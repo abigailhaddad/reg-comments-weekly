@@ -1,0 +1,101 @@
+{
+ "status": "kept",
+ "text": "The docket with the most comments is an Employee Benefits Security Administration proposal that would create a safe harbor for group health plan administrators to provide documents and information electronically. A Centers for Medicare & Medicaid Services proposal would reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers. A U.S. Citizenship and Immigration Services interim final rule reduces the response period to a Notice of Intent to Terminate from thirty to ten days. An Internal Revenue Service proposal covers the nonrefundable Federal tax credit for qualified contributions to scholarship granting organizations.",
+ "sources": [
+  {
+   "docket": "EBSA-2026-0331",
+   "quote": "would create a safe harbor for group health plan administrators to provide documents and information electronically"
+  },
+  {
+   "docket": "CMS-2026-3631",
+   "quote": "would reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers"
+  },
+  {
+   "docket": "USCIS-2026-0397",
+   "quote": "The response period to a Notice of Intent to Terminate (NOIT) is reduced from thirty to ten days."
+  },
+  {
+   "docket": "IRS-2026-1354",
+   "quote": "nonrefundable Federal tax credit for qualified contributions to scholarship granting organizations"
+  }
+ ],
+ "problems": [],
+ "cost_usd": 0.0187,
+ "model": "claude-sonnet-5-5",
+ "facts": {
+  "week": {
+   "from": "2026-11-16",
+   "through": "2026-11-22"
+  },
+  "dockets": [
+   {
+    "id": "EBSA-2026-0331",
+    "title": "Electronic Disclosure by Group Health Plans Under ERISA",
+    "agency": "Employee Benefits Security Administration",
+    "rank_by_comments_posted_this_week": 1,
+    "abstract": "This proposed rule would create a safe harbor for group health plan administrators to provide documents and information electronically to participants and beneficiaries of plans subject to the Employee Retirement Income Security Act of 1974. This proposal would allow plan administrators in some cases to provide individuals with a notice that certain disclosures will be made available on a website. Individuals may request paper copies and opt out of electronic delivery. The Department expects that the proposal would make the disclosures more effective and reduce the burden of providing many recurring disclosures.",
+    "comment_period": "ended 2026-09-22"
+   },
+   {
+    "id": "CMS-2026-3631",
+    "title": "Cutting Administrative Requirements for Excellence (CARE) in Patient Care. CMS-3484-P",
+    "agency": "Centers for Medicare & Medicaid Services",
+    "rank_by_comments_posted_this_week": 2,
+    "abstract": "This proposed rule would reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers, with the objective of reducing costs, enhancing flexibility in delivering innovative care, and streamlining existing regulations. This reform seeks to enable healthcare professionals to devote more resources to improving patient care by eliminating or minimizing requirements that impede quality patient care or that divert resources away from furnishing high-quality patient care. CMS-3484-P",
+    "comment_period": "open until 2027-01-12",
+    "first_comment_posted": "2026-11-12"
+   },
+   {
+    "id": "USCIS-2026-0397",
+    "title": "Removing 30-Day Refugee Termination Notice",
+    "agency": "U.S. Citizenship and Immigration Services",
+    "rank_by_comments_posted_this_week": 3,
+    "abstract": "This interim final rule (IFR) amends Department of Homeland Security (DHS) regulations to expedite termination of refugee status when DHS determines an alien was not a refugee within the meaning of section 101(a)(42) of the Immigration and Nationality Act at the time of admission to the United States. The response period to a Notice of Intent to Terminate (NOIT) is reduced from thirty to ten days. These changes aim to restore integrity to the immigration system, mitigate risks to national security and public safety, and prevent fraud and exploitation.",
+    "comment_period": "ended 2026-11-14"
+   },
+   {
+    "id": "IRS-2026-1354",
+    "title": "Federal Scholarship Tax Credit (REG-117199-25)",
+    "agency": "Internal Revenue Service",
+    "rank_by_comments_posted_this_week": 4,
+    "abstract": "This document contains proposed regulations regarding the nonrefundable Federal tax credit for qualified contributions to scholarship granting organizations to fund qualified elementary and secondary school education scholarships. The proposed regulations would affect taxpayers who make such qualified contributions, States that elect to participate by certifying organizations as scholarship granting organizations, and the organizations that have been certified as scholarship granting organizations by one or more electing States. This document also provides notice of a public hearing on the proposed regulations.",
+    "comment_period": "open until 2026-12-02"
+   },
+   {
+    "id": "NOAA-NMFS-2026-2410",
+    "title": "Pacific Island Fisheries; Commercial Fishing in the Pacific Remote Islands Marine National Monument Expansion",
+    "agency": "National Oceanic and Atmospheric Administration",
+    "rank_by_comments_posted_this_week": 5,
+    "abstract": "NMFS proposes to amend regulations that prohibit commercial fishing in the Pacific Remote Islands Marine National Monument Expansion (PRIMNM Expansion), which comprises waters of the U.S. exclusive economic zone (EEZ) between 50 to 200 nautical miles (nmi; 93 to 370 kilometers (km)) around Johnston Atoll and Wake and Jarvis Islands. This action is necessary to conform fishing regulations with Presidential Proclamation 10918 of April 17, 2025 - Unleashing American Commercial Fishing in the Pacific, as amended by Presidential Proclamation 11035 of June 11, 2026 - Restoring American Commercial Fishing in the Pacific, and in light of a court order.",
+    "comment_period": "open until 2026-12-10",
+    "first_comment_posted": "2026-11-10"
+   },
+   {
+    "id": "DEA-2026-2014",
+    "title": "Aggregate Production Quotas for Schedule I and II Controlled Substances and Assessment of Annual Needs for the List I Chemicals Ephedrine, Pseudoephedrine, and Phenylpropanolamine for 2027",
+    "agency": "Drug Enforcement Administration",
+    "rank_by_comments_posted_this_week": 8,
+    "abstract": "The Drug Enforcement Administration (DEA) proposes to establish the 2027 aggregate production quotas for controlled substances in schedules I and II of the Controlled Substances Act (CSA) and the assessment of annual needs for the list I chemicals ephedrine, pseudoephedrine, and phenylpropanolamine.",
+    "comment_period": "open until 2026-12-11",
+    "first_comment_posted": "2026-11-10"
+   },
+   {
+    "id": "APHIS-2026-1387",
+    "title": "Bayer U.S.-Crop Science: Petition for a Determination of Nonregulated Status for Herbicide Resistant MON 96012 Cotton",
+    "agency": "Animal and Plant Health Inspection Service",
+    "rank_by_comments_posted_this_week": 9,
+    "comment_period": "ended 2026-11-21",
+    "first_comment_posted": "2026-10-27"
+   },
+   {
+    "id": "FS-2026-0199",
+    "title": "Rangeland Management",
+    "agency": "Forest Service",
+    "rank_by_comments_posted_this_week": 10,
+    "abstract": "The U.S. Department of Agriculture (USDA or Department) proposes to amend the regulations governing grazing and livestock use on the National Forest System to modernize grazing administration, improve clarity, codify existing policy, and expand opportunities for stewardship and access. The proposed amendments would update permit issuance, eligibility, and qualification provisions; establish a framework for adaptive response to drought, wildfire, and similar disturbance events; and expand authorities for stewardship-oriented livestock use, including adding the ability to implement stewardship projects (such as outcome-based grazing or targeted grazing) under a temporary grazing permit or livestock use permit. The proposed rule would revise grazing fee provisions to ensure consistent fee-setting across the national forests in the 16 contiguous Western States and the national grasslands, and establish a surcharge for authorized leasing of livestock by permittees. It would consolidate and renumber existing sections in subpart A for clarity and make conforming, technical, and administrative updates throughout part 222. The Department invites public comment on all aspects of the proposed rule.",
+    "comment_period": "open until 2026-12-15",
+    "first_comment_posted": "2026-11-12"
+   }
+  ]
+ }
+}
