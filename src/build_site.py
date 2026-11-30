@@ -48,6 +48,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from settings import CONFIG  # noqa: E402
 
 T = CONFIG["text"]   # every word on the site (config/reg-comments-weekly.yaml)
+REPO_FOLDERS = {f: f"https://github.com/abigailhaddad/reg-comments-weekly/tree/main/{f.rstrip('/')}"
+                for f in ("digests/samples/", "proof/", "digests/data/")}
 DIGEST_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})\.md$")
 
 # breaks=True: a single newline is a line break, as in GitHub issue bodies, so a page reads like the issue
@@ -77,7 +79,11 @@ def render(markdown_text: str) -> str:
         attributes={**nh3.ALLOWED_ATTRIBUTES, "th": {"style"}, "td": {"style"}},
         filter_style_properties={"text-align"},   # markdown-it writes table alignment as style
     )
-    return clean.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    clean = clean.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    # older digests name repo folders as code ("see `proof/`"); on the site they are links
+    for folder, url in REPO_FOLDERS.items():
+        clean = clean.replace(f"<code>{folder}</code>", f'<a href="{url}">{folder}</a>')
+    return clean
 
 
 def first_heading(markdown_text: str) -> str | None:
@@ -126,9 +132,10 @@ def collect(digests: Path) -> tuple[list[dict], list[str]]:
     return items, skipped
 
 
-def page(title: str, body: str, a: argparse.Namespace) -> str:
+def page(title: str, body: str, a: argparse.Namespace, describe: bool = True) -> str:
+    """describe=False leaves the site description out of the footer (the index page has it at the top)."""
     e = html.escape
-    footer = T["footer"].format(description=e(a.description), repo_url=e(a.repo_url),
+    footer = T["footer"].format(description=e(a.description) + " " if describe else "", repo_url=e(a.repo_url),
                                 repo_label=e(a.repo_url.removeprefix("https://")))
     about = f'<a href="about.html">{T["how_made"]}</a> · ' if getattr(a, "about", None) else ""
     return f"""<!doctype html>
@@ -170,7 +177,7 @@ def index_page(items: list[dict], a: argparse.Namespace) -> str:
     body = (f"<h1>{e(a.title)}</h1>\n<p>{e(a.description)}</p>\n"
             f'<p class="meta">{T["index_count_one" if len(items) == 1 else "index_count_many"].format(n=len(items))}'
             f'<a href="feed.xml">{T["rss_feed"]}</a>.</p>\n<ul class="digests">\n{rows}\n</ul>')
-    return page(a.title, body, a)
+    return page(a.title, body, a, describe=False)
 
 
 def feed_xml(items: list[dict], a: argparse.Namespace) -> str:

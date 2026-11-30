@@ -158,7 +158,7 @@ def test_story_style_leads_with_prose_and_puts_the_table_after_it():
     assert "|" not in head.replace("A / title", "")              # no table before the numbers section
     assert "| Docket |" in tail
     assert "of the week's posts came on Oct 30, so this looks like a batch release" in head
-    assert "## Also moving" in head and "new, first comment posted Oct 26" in head
+    assert "## Also moving" in head and "new in the past four weeks (first comment Oct 26)" in head
     assert "2026-" not in head                                   # dates are written for people, not as ISO strings
 
 
@@ -200,7 +200,7 @@ def test_also_moving_is_one_line_per_docket_capped_and_says_what_it_leaves_out()
     listed, left = report.also_moving(data, rows, top_n=0)
     assert [r["docket_id"] for r in listed] == [f"X-{i}" for i in range(report.ALSO_N)] and left == 8 - report.ALSO_N
     line = report.also_line(rows[0], {})
-    assert line == "**T** (A): new, first comment posted Nov 10; 1,000 comments this week; closes Nov 24."
+    assert line == "**T** (A): new in the past four weeks (first comment Nov 10); 1,000 comments this week; closes Nov 24."
     text = "\n".join(report.story({**data, "totals": {"this_week": 1, "prior_week": 0, "dockets": 1}}, {}, None, rows, top_n=0))
     assert text.count("**T** (A)") == report.ALSO_N and "3 more dockets new, jumping or closing soon are in" in text
 
@@ -323,3 +323,45 @@ def test_email_sent_reads_buttondown_only_with_a_key_and_a_failed_read_counts_as
         raise RuntimeError("rate limited")
     monkeypatch.setattr(core, "find_edition", boom)
     assert run.email_sent(WS) is True
+
+
+def test_titles_are_cut_at_a_word_and_never_end_on_a_function_word():
+    """Digest of Nov 16-22, 2026: "Pacific Island Fisheries; Commercial Fishing in the Pacific Remote Islands Marine
+    Natio..." was cut mid-word at 90 characters."""
+    t = ("Pacific Island Fisheries; Commercial Fishing in the Pacific Remote Islands Marine National Monument; "
+         "Pacific Remote Islands Marine National Monument Fishing Regulations and Other Matters of Interest")
+    assert report.cut(t, 150).endswith("; Pacific Remote Islands Marine National Monument…")
+    assert report.cut(t, 50) == "Pacific Island Fisheries; Commercial Fishing…"   # not "... Fishing in the"
+    for limit in range(20, 160, 7):
+        c = report.cut(t, limit)
+        assert len(c) <= limit + 1 and c.endswith("…")
+        last = c[:-1].split()[-1].lower()
+        assert last not in report.FUNCTION_WORDS and t.startswith(c[:-1])
+        assert t[len(c) - 1] in " ;,:"    # cut at a word boundary (trailing punctuation dropped)
+    assert report.cut("Short title", 150) == "Short title"
+    assert report.short_title("Commercial Fishing in the Pacific Remote Islands", 30) == "Commercial Fishing…"
+    assert report.cut("Rules for Cutting (Administrative Requirements) Again", 25) == "Rules for Cutting…"
+
+
+def test_a_trailing_document_code_is_set_off_from_the_title():
+    assert report.clean_title("Cutting Administrative Requirements for Excellence (CARE) in Patient Care. CMS-3484-P") \
+        == "Cutting Administrative Requirements for Excellence (CARE) in Patient Care (CMS-3484-P)"
+    assert report.clean_title("Federal Scholarship Tax Credit (REG-117199-25)") == \
+        "Federal Scholarship Tax Credit (REG-117199-25)"
+    assert report.clean_title("Rangeland Management") == "Rangeland Management"
+    assert report.clean_title("A rule | with a pipe") == "A rule / with a pipe"
+
+
+def test_new_says_how_new():
+    assert report.T["also_new"].format(day="Nov 10") == "new in the past four weeks (first comment Nov 10)"
+    assert report.NEW_WITHIN_DAYS == 21    # 21 days before the week plus the week itself: four weeks
+
+
+def test_a_week_the_mirror_does_not_cover_has_no_week_over_week_change():
+    """The short-week guard (9589501) holds the digest and the email; the table style also drops the percentage, so a
+    short week built with --allow-short never shows one."""
+    assert "on the week before" not in report.render(_data("2026-10-30"), names={}, style="table")
+    assert "on the week before" not in report.render(_data("2026-11-01"), names={}, style="table")
+    assert "(+400% on the week before)" in report.render(_data("2026-11-02"), names={}, style="table")
+    for through in ("2026-10-30", "2026-11-02"):    # the story style never has one
+        assert "%" not in report.render(_data(through), names={}, style="story").split("## ")[0]

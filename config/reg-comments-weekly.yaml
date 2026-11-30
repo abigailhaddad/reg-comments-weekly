@@ -167,7 +167,7 @@ text:
   also_left_one: "{n} more docket new, jumping or closing soon is in the table below or this week's CSV."
   also_left_many: "{n} more dockets new, jumping or closing soon are in the table below or this week's CSV."
   also_line: "**{title}** ({agency}): {bits}."
-  also_new: new, first comment posted {day}
+  also_new: new in the past four weeks (first comment {day})
   also_posted: "{n} comments this week"
   also_closes: closes {day}
   numbers_heading: The numbers
@@ -177,7 +177,7 @@ text:
   samples_note: >-
     Sample summaries: a model labeled each sampled comment and wrote the summary; the counts and the near-copy check
     are computed by script, and a second model labeled stance again as a check (agreement with the first model is in
-    `digests/samples/`). Theme groupings are the model's own and approximate. A sample of 25 is not a poll. The
+    [the sample records](https://github.com/abigailhaddad/reg-comments-weekly/tree/main/digests/samples)). Theme groupings are the model's own and approximate. A sample of 25 is not a poll. The
     numbered links after a summary sentence go to the sampled comments it draws on; the second model confirmed each
     one makes that point, and links it did not confirm were dropped.
   # the table style
@@ -202,7 +202,7 @@ text:
   col_all_time: All time
   col_closes: Comments close
   col_note: Note
-  note_new: new (first comment {day})
+  note_new: new in the past four weeks (first comment {day})
   note_jump: "{factor}x its recent weekly average"
   note_bulk: "{share} of the week's posts came on {day}, so likely a batch"
   samples_heading: What commenters are saying
@@ -233,7 +233,7 @@ text:
   # the website and feed (build_site.py)
   nav_rss: RSS
   footer: |-
-    {description} Source and data: <a href="{repo_url}">{repo_label}</a>.
+    {description}Source and data: <a href="{repo_url}">{repo_label}</a>.
     Subscribe: <a href="feed.xml">RSS feed</a>.
   newer: "Newer: "
   older: "Older: "

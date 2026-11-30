@@ -83,3 +83,15 @@ def test_summary_comment_links_render_as_links_on_the_page():
     # 2026-11-29: the sample summary's comment links (report.summary_text) survive markdown rendering and nh3
     html_out = build_site.render("Ten days is too little time ([3](https://www.regulations.gov/comment/USCIS-2026-0397-0123)).")
     assert 'time (<a href="https://www.regulations.gov/comment/USCIS-2026-0397-0123"' in html_out and ">3</a>)." in html_out
+
+
+def test_description_once_on_the_index_and_repo_folders_are_links(tmp_path):
+    import argparse
+    import build_site
+    a = argparse.Namespace(title="T", description="DESCRIPTION-TEXT", repo_url="https://github.com/x/y", about=None)
+    html = build_site.index_page([], a)
+    assert html.count("DESCRIPTION-TEXT") == 1
+    assert "DESCRIPTION-TEXT" in build_site.page("p", "<p>x</p>", a)          # digest pages keep it in the footer
+    out = build_site.render("see `proof/` and `digests/samples/`")
+    assert '<a href="https://github.com/abigailhaddad/reg-comments-weekly/tree/main/proof">proof/</a>' in out
+    assert "tree/main/digests/samples\">digests/samples/</a>" in out

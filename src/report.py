@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from topic_mail import footer  # noqa: E402
 
-from collect import MIN_CANDIDATE  # noqa: E402
+from collect import MIN_CANDIDATE, covers  # noqa: E402
 from settings import CONFIG  # noqa: E402
 
 # Thresholds: config/reg-comments-weekly.yaml (selection)
@@ -81,15 +81,49 @@ def note(r: dict) -> str:
     return "; ".join(bits)
 
 
+# A cut title never ends on one of these: "Commercial Fishing in the" reads as cut mid-thought.
+FUNCTION_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to",
+                  "under", "with", "via", "per", "&"}
+TABLE_TITLE = 150     # characters, the table style's About column
+COMPACT_TITLE = 100   # the story style's table
+CODE_AT_END = re.compile(r"[.;:,]\s+(\(?[A-Z]{2,}[A-Z0-9]*(?:-[A-Z0-9]+)+\)?)$")
+
+
+def clean_title(title: str | None) -> str:
+    """One line, no table pipes, and a trailing document code set off in parentheses: "... (CARE) in Patient Care.
+    CMS-3484-P" -> "... (CARE) in Patient Care (CMS-3484-P)"."""
+    t = " ".join((title or T["no_title"]).split()).replace("|", "/")
+    m = CODE_AT_END.search(t)
+    if m:
+        code = m.group(1).strip("()")
+        t = t[:m.start()].rstrip() + f" ({code})"
+    return t
+
+
+def cut(text: str, limit: int) -> str:
+    """At most `limit` characters, cut at a word boundary, never ending on a function word or punctuation, with "…"
+    when anything was cut."""
+    if len(text) <= limit:
+        return text
+    words = text[:limit].split(" ")
+    if len(text) > limit and text[limit] != " ":
+        words = words[:-1]   # the last word was cut mid-word
+    while words and (words[-1].lower().strip(",;:.") in FUNCTION_WORDS or not words[-1].strip(",;:.-–—(")):
+        words.pop()
+    out = " ".join(words).rstrip(",;:-–—( ")
+    if out.count("(") > out.count(")"):   # never leave a parenthesis open
+        out = out[:out.rfind("(")].rstrip(",;:-–— ")
+    return out + "…"
+
+
 def table(rows: list[dict], names: dict[str, str], compact: bool = False) -> list[str]:
-    """compact (the story style): titles cut at 50 characters and no week-before column (it is in the CSV)."""
+    """compact (the story style): shorter titles and no week-before column (it is in the CSV)."""
     cols = ["docket", "agency", "about", "posted"] + ([] if compact else ["week_before"]) + ["all_time", "closes", "note"]
     out = ["| " + " | ".join(T[f"col_{c}"] for c in cols) + " |",
            "|---|---|---|---:|---:|---|---|" if compact else "|---|---|---|---:|---:|---:|---|---|"]
-    limit = 50 if compact else 90
+    limit = COMPACT_TITLE if compact else TABLE_TITLE
     for r in rows:
-        title = " ".join((r["title"] or T["no_title"]).split()).replace("|", "/")
-        title = title if len(title) <= limit else title[:limit - 3] + "..."
+        title = cut(clean_title(r["title"]), limit)
         agency = names.get(r["agency"], r["agency"] or "")
         prior = "" if compact else f" | {r['prior_week']:,}"
         out.append(f"| [{r['docket_id']}](https://www.regulations.gov/docket/{r['docket_id']}) | {agency} | {title} "
@@ -108,8 +142,8 @@ def sample_section(samples: list[dict], data: dict) -> list[str]:
     L = ["", f"## {T['samples_heading']}", "", T["samples_intro"]]
     for r in samples:
         d = r["docket_id"]
-        title = " ".join((data["info"].get(d, {}).get("title") or "").split()).replace("|", "/")
-        L += ["", f"### {d}" + (f": {title if len(title) <= 90 else title[:87] + '...'}" if title else "")]
+        raw = data["info"].get(d, {}).get("title") or ""
+        L += ["", f"### {d}" + (f": {cut(clean_title(raw), TABLE_TITLE)}" if raw.strip() else "")]
         if r.get("error"):
             L.append(T["samples_error"].format(error=r['error']))
             continue
@@ -133,8 +167,7 @@ def plain_list(items: list[str]) -> str:
 
 
 def short_title(title: str, limit: int = 110) -> str:
-    t = " ".join((title or T["no_title"]).split()).replace("|", "/")
-    return t if len(t) <= limit else t[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    return cut(clean_title(title), limit)
 
 
 def nice_day(iso: str) -> str:
@@ -309,7 +342,10 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
         if samples:
             L += ["", T["samples_note"]]
     else:
-        change = T["table_change"].format(pct=f"{t['this_week'] / t['prior_week'] - 1:+.0%}") if t["prior_week"] else ""
+        short = not covers(data["data_through"], we)
+        # no week-over-week change for a week the mirror doesn't cover: its count is low
+        change = T["table_change"].format(pct=f"{t['this_week'] / t['prior_week'] - 1:+.0%}") \
+            if t["prior_week"] and not short else ""
         L.append(T["table_intro"].format(comments=f"{t['this_week']:,}", dockets=f"{t['dockets']:,}", change=change)
                  + through(data) + T["table_posted"])
         if data["data_through"] and data["data_through"] < we.isoformat():
