@@ -75,8 +75,8 @@ def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
 
 
 def test_thursday_with_a_friday_retry():
-    # moved from Tuesday on 2026-11-30: Thursday 9:00 am Eastern, Friday 9:00 am retry (the Worker keeps Eastern time;
-    # GitHub's fallback schedule is UTC). A rerun with the week's digest already sent changes nothing.
-    assert WF[True]["schedule"] == [{"cron": "0 14 * * 4"}, {"cron": "0 14 * * 5"}]
+    # moved from Tuesday on 2026-11-30: Thursday 9:00 am Eastern, Friday 9:00 am retry, both started by the
+    # newsletter-cron Worker; GitHub's schedule is gone. A rerun with the week's digest already sent changes nothing.
+    assert set(WF[True]) == {"workflow_dispatch"}
     text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
     assert "Tuesday" not in text

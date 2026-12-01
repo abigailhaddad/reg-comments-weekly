@@ -1,8 +1,8 @@
 name: Weekly comment counts
 
 # Thursdays 9:00 am Eastern, with a Friday 9:00 am retry (from 2026-12-03). The
-# newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts both runs at those Eastern times; the
-# schedule below is GitHub's fallback, 14:00 UTC (9 am EST, 10 am EDT), until it is removed. The Friday run matters
+# newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts both runs at those Eastern times with a
+# dispatch, scheduled: true; there is no GitHub schedule. The Friday run matters
 # only when Thursday's held: an unsent short digest is rebuilt, a sent one is left alone and topic-mail never sends
 # an edition twice. The spicy-regs mirror updates nightly, so by Thursday it has the previous Monday-to-Sunday week.
 # Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. Sampled summaries run only if an ANTHROPIC_API_KEY secret exists.
@@ -17,16 +17,12 @@ name: Weekly comment counts
 # earlier is rebuilt by such a rerun unless its email has gone out (src/run.py). The notify job opens an issue when a run fails (not for example runs). The email's
 # arguments come from topic-mail's send-mode action, and the notify job is topic-mail's notify workflow.
 #
-# The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the run on time with a dispatch,
-# scheduled: true, which acts exactly as the scheduled run (a plain manual run only drafts).
+# The newsletter-cron Worker's dispatch, scheduled: true, is the scheduled run (a plain manual run only drafts).
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
 # PREVIEW_TO (optional). Variable (optional): SEND_ENABLED.
 
 on:
-  schedule:
-    - cron: "0 14 * * 4"   # Thursday
-    - cron: "0 14 * * 5"   # Friday retry
   workflow_dispatch:
     inputs:
       force:
