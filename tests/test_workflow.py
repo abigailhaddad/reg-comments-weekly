@@ -12,7 +12,7 @@ BY = {s.get("name"): s for s in STEPS if s.get("name")}
 EMAIL = "Email the digest"
 FAIL = "Fail the run if the email step failed or held a send"
 TOPIC_MAIL = "abigailhaddad/topic-mail/.github/"
-PIN = "@7c65d3f1c9b25b140b2490a945640b1497d803ae"
+PIN = "@403906cd2f21644cdf8ec2ed8371ce395027fd9c"
 
 
 def test_email_step_sends_only_on_a_scheduled_run_with_send_enabled():
@@ -51,6 +51,21 @@ def test_notify_skips_example_runs_and_can_open_issues():
     assert n["uses"] == TOPIC_MAIL + "workflows/notify.yml" + PIN
     assert n["needs"] == "weekly" and n["if"] == "always()" and n["permissions"] == {"issues": "write"}
     assert n["with"] == {"result": "${{ needs.weekly.result }}", "title": "Weekly comment counts run failed",
-                         "example": "${{ inputs.example == true }}"}
+                         "example": "${{ inputs.example == true }}", "scheduled": "${{ inputs.scheduled == true }}"}
     # the weekly job opens the digest as an issue
     assert WF["permissions"] == {"contents": "write", "issues": "write"}
+
+
+def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
+    # The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the Tuesday run with a dispatch,
+    # scheduled: true, because GitHub's schedule fired hours late or not at all. send-mode gives it the scheduled run's
+    # arguments (send with SEND_ENABLED "true"), not a manual run's draft; notify treats it as a real run. The
+    # keepalive already runs on both events; force stays false, as on a schedule.
+    on = WF[True]
+    assert on["workflow_dispatch"]["inputs"]["scheduled"] == {
+        "description": "Act as the scheduled run (used by the newsletter-cron Worker)", "type": "boolean", "default": False}
+    assert on["workflow_dispatch"]["inputs"]["force"]["default"] is False
+    assert BY[EMAIL]["with"]["scheduled"] == "${{ inputs.scheduled }}"
+    text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
+    assert text.count("event_name") == 2
+    assert "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')" in text

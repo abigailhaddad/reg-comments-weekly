@@ -14,6 +14,9 @@ name: Weekly comment counts
 # earlier is rebuilt by such a rerun unless its email has gone out (src/run.py). The notify job opens an issue when a run fails (not for example runs). The email's
 # arguments come from topic-mail's send-mode action, and the notify job is topic-mail's notify workflow.
 #
+# The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the run on time with a dispatch,
+# scheduled: true, which acts exactly as the scheduled run (a plain manual run only drafts).
+#
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
 # PREVIEW_TO (optional). Variable (optional): SEND_ENABLED.
 
@@ -28,6 +31,10 @@ on:
         default: false
       example:
         description: "Only an [Example] draft of the newest digest's email, plus a test copy to PREVIEW_TO; nothing else runs"
+        type: boolean
+        default: false
+      scheduled:
+        description: "Act as the scheduled run (used by the newsletter-cron Worker)"
         type: boolean
         default: false
 
@@ -105,7 +112,7 @@ jobs:
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@7c65d3f1c9b25b140b2490a945640b1497d803ae
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@403906cd2f21644cdf8ec2ed8371ce395027fd9c
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
@@ -115,6 +122,7 @@ jobs:
             python src/newsletter.py "$f" "$@"
           example: ${{ inputs.example }}
           send-enabled: ${{ vars.SEND_ENABLED }}
+          scheduled: ${{ inputs.scheduled }}
           default-mode: draft
           example-args: --example
           preview-required: "false"
@@ -143,11 +151,12 @@ jobs:
   notify:
     needs: weekly
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@7c65d3f1c9b25b140b2490a945640b1497d803ae
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@403906cd2f21644cdf8ec2ed8371ce395027fd9c
     permissions:
       issues: write
     with:
       result: ${{ needs.weekly.result }}
+      scheduled: ${{ inputs.scheduled == true }}
       title: Weekly comment counts run failed
       example: ${{ inputs.example == true }}
       # no mode: this workflow has no mode input (notify's default "" is what inputs.mode would give)
