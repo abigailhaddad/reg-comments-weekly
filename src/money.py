@@ -4,7 +4,8 @@ model text is a source amount rounded that way.
 Rule (absolute value, sign kept; half-up on the decimal value, not float round()):
   under $9.95 million -> millions with one decimal, ".0" dropped: $4.7 million, $5 million, $9.9 million
   then, while whole-million rounding is under 1,000 -> whole millions: $10 million (from $9.95M-$10.49M), $136 million
-  else -> billions with at most two decimals, trailing zeros dropped: $999.6M -> $1 billion, $1.005B -> $1.01 billion
+  else -> billions with one decimal, ".0" dropped (2026-12-01): $999.6M -> $1 billion, $1.05B -> $1.1 billion,
+          $1.53B -> $1.5 billion, $40 billion
 Amounts under $1 million are not covered. Same rule (copied, not imported) in each newsletter repo.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ def _s(d: Decimal) -> str:
 
 
 def round_money(x: float) -> str:
-    """$4.7 million, $136 million, $1 billion, $1.53 billion. Under $1 million: the whole dollar figure ($4,747)."""
+    """$4.7 million, $136 million, $1 billion, $1.5 billion. Under $1 million: the whole dollar figure ($4,747)."""
     sign = "-" if x < 0 else ""
     a = abs(Decimal(repr(float(x))))
     if a < 10**6:
@@ -34,7 +35,7 @@ def round_money(x: float) -> str:
     m0 = _q(a / 10**6, 0)
     if m0 < 1000:
         return f"{sign}${_s(m0)} million"
-    return f"{sign}${_s(_q(a / 10**9, 2))} billion"
+    return f"{sign}${_s(_q(a / 10**9, 1))} billion"
 
 
 # $1,234,567 / $1,234,567.89 / $45 million / $1.2 billion / $45M / $1.2B
@@ -68,7 +69,7 @@ def rounded_from(text: str, source: str) -> list[str]:
 
 
 def _canon(written: str) -> str:
-    """'$316M' -> '$316 million', '$1.53B' -> '$1.53 billion'; anything else unchanged apart from spacing."""
+    """'$316M' -> '$316 million', '$1.5B' -> '$1.5 billion'; anything else unchanged apart from spacing."""
     m = MONEY_RE.fullmatch(written.strip())
     if not m:
         return written

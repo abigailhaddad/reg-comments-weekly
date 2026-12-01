@@ -59,8 +59,8 @@ opening:
     - Every number, date and name you write must appear in the dockets that sentence cites. Write dates as
       "January 12".
     - Round dollar amounts of $10 million or more to the nearest million ("$315,700,000" becomes "$316 million");
-      from $1 billion up, write billions with at most two decimals ("$1.53 billion", "$2 billion"). Under $10
-      million keep one decimal ("$4.7 million").
+      from $1 billion up, write billions with one decimal ("$1.5 billion" for $1,533,124,563, never "$1.53
+      billion"; "$2 billion"). Under $10 million keep one decimal ("$4.7 million").
     - Do not count or compare quantities, apart from saying which docket drew the most comments: no "many",
       "several", "thousands", "majority", no totals or percentages. The counts are below the paragraph.
     - Describe a rule only as its abstract or title does: "would" for a proposal, present tense for a final or
@@ -96,7 +96,7 @@ sample:
     Docket: {title}
 
     For each numbered comment give its stance toward the proposed action in the docket: support, oppose, mixed (clearly both), unclear, or off_topic. Then:
-    - summary: three to five sentences saying what these commenters are arguing, in your own words. Do not quote. Do not repeat any name, address or other personal detail. Do not give counts; they are computed separately. Round dollar amounts of $10 million or more to the nearest million ("$316 million", not "$315.7 million"); from $1 billion up, billions with at most two decimals ("$1.53 billion"). Do not claim the sample represents all commenters. Give each sentence separately, with the numbers of one to three comments that make its point most directly; readers get links to those comments, so cite only comments that actually say what the sentence says.
+    - summary: three to five sentences saying what these commenters are arguing, in your own words. Do not quote. Do not repeat any name, address or other personal detail. Do not give counts; they are computed separately. Round dollar amounts of $10 million or more to the nearest million ("$316 million", not "$315.7 million"); from $1 billion up, billions with one decimal ("$1.5 billion", not "$1.53 billion"). Do not claim the sample represents all commenters. Give each sentence separately, with the numbers of one to three comments that make its point most directly; readers get links to those comments, so cite only comments that actually say what the sentence says.
     - themes: up to six recurring arguments. Each has a short neutral label and the numbers of the comments that raise it (at least two comments per theme).
 
     <comments>
