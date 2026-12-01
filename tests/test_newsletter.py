@@ -26,6 +26,7 @@ REPO_URL = "https://github.com/abigailhaddad/reg-comments-weekly"
 
 @pytest.fixture
 def calls(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)   # main() makes the subject's model call only with a key
     seen = []
 
     def fake_send(topic, subject, body, edition, mode="draft", preview_to=None, **kw):
@@ -66,7 +67,11 @@ def check_house_rules(subject: str, body: str):
     assert "## Top item" in lines
     assert len(re.findall(r"\d[\d,.]*", lines[0])) <= 1, "at most one number in the lead"
     assert not [x for x in lines if x.startswith("#") and re.search(r"\d", x)], "no counts in headings"
-    assert not re.search(r"\d", subject.split(", ", 1)[0]), "no counts in the subject (its week dates aside)"
+    assert subject.startswith("Regulations.gov comments") and len(subject) <= 70
+    assert not re.search(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d|\b20\d\d\b", subject), \
+        "no date in the subject (2026-11-30)"
+    assert not re.search(r"\d[\d,]{2,}", subject), "no counts in the subject"
+    assert not subject.endswith(("…", "...")), "cut at a word, without an ellipsis"
     for text in re.findall(r"\[([^\]]+)\]\(", body):   # links show docket IDs or short phrases, never a whole title
         assert len(text) <= 25, text
     top = lines[lines.index("## Top item") + 2]
@@ -84,7 +89,8 @@ def test_house_rules_on_every_committed_digest(f):
 
 def test_rendered_email_from_a_committed_digest():
     subject, body = N.build(DIGEST)
-    assert subject == "Regulations.gov comments, Nov 16–22, 2026"
+    # no model call here (no client): the top docket's title, cut at a word to fit 70 characters
+    assert subject == "Regulations.gov comments: Electronic Disclosure by Group Health Plans"
     # the lead's total is the CSV's sum, the same number as the digest's own intro
     assert body.startswith("35,704 comments were posted on regulations.gov this week")
     assert DIGEST.read_text().splitlines()[2].startswith("35,704 comments were posted")
@@ -173,7 +179,8 @@ def test_send_held_when_the_digest_is_not_last_weeks(calls):
 def test_example_is_a_labelled_draft_with_its_own_edition(calls):
     assert N.main([str(DIGEST), "--example", "--preview-to", "me@example.com"]) == 0
     c = calls[0]
-    assert c["subject"].startswith("[Example] Regulations.gov comments, Nov 16–22, 2026") and c["mode"] == "draft"
+    assert c["subject"] == "[Example] Regulations.gov comments: Electronic Disclosure by Group Health Plans"
+    assert c["mode"] == "draft"
     assert c["edition"] == "2026-11-16-example" and c["preview_to"] == ["me@example.com"]
 
 

@@ -116,6 +116,50 @@ sample:
 
     {body}
 
+# subject: the email's subject line (src/subject.py), 2026-11-30: no date ("the email's own date shows it"), the
+#   topic's name, then a short version of the email's top item (the docket with the most comments posted), as
+#   federal-ja-documents does it. The model sees only that docket's title, agency and docket ID, and gives three
+#   options, longest to shortest (it can't count characters); the code takes the first that fits max_chars and
+#   passes the checks in subject.py, and otherwise uses the docket's title cut at a word. <<MAX>> and <<PREFIX>>
+#   are filled in by the code. max_chars is the whole subject: most inboxes show 60-70 characters on a phone.
+subject:
+  model: claude-haiku-5-5
+  max_chars: 70
+  max_tokens: 1500
+  effort: low
+  # words a subject may use that aren't in the docket's title or agency name (every other word must be there,
+  # allowing for word endings: "proposed"/"proposal", "plan"/"plans"; subject.py)
+  # (one string, split on spaces: in a YAML list, a bare "on" would be read as true)
+  words: >-
+    a an the of on for to in at by with and from about over under as its would could may new plan plans draws drew
+    most comments comment docket public
+  # what the model sees after the prompt: the top docket only
+  card: |-
+    Title: {title}
+    Agency: {agency} ({code})
+    Docket ID: {docket}
+  prices:
+    claude-haiku-5-5:
+    - 0.1
+    - 0.5
+  prompt: |-
+    You write the email subject line for a weekly email about which federal dockets drew the most public comments on regulations.gov. The code puts "<<PREFIX>>" in front of what you write, so write ONLY the rest.
+
+    The subject is about the one docket below: the docket with the most comments posted this week.
+
+    Rules:
+    - At most <<MAX>> characters, counting spaces. Shorter is fine.
+    - Say what the docket is, using only words and facts in its title and agency below. No outside knowledge. The title may be cut off at "...": do not guess the rest.
+    - Call it a proposal, rule, final rule or request only if its title does.
+    - You may end with "draws the most comments" if it fits.
+    - No numbers, no date, no counts or quantity words (many, thousands), no emoji, no question or exclamation marks, no hype or judgment words (major, controversial, sweeping), and nothing about how commenters feel.
+    - Use names and abbreviations only as written below (you may use the agency abbreviation).
+    - Plain words, sentence case, no ending period.
+
+    Give THREE options, from longest to shortest, each a complete subject. The first may be up to <<MAX>> characters; make the last clearly short (about 30 characters).
+
+    DOCKET
+
 # text: every word a reader sees in the digest (report.py) and on the website and RSS feed (build_site.py).
 # {placeholders} are filled by the code; Markdown and HTML go in as written. A value that starts with a space is
 # appended to the sentence before it. tests/test_copy.py fails if a value is also typed into the code or unused.
@@ -221,8 +265,11 @@ text:
     suggests form letters.
   samples_no_dups: "Near-identical text (by script): none found in the sample."
   samples_theme: "- {label} ({k} of {n})"
-  # the email (src/newsletter.py), Markdown. Its subject is heading, above. email_topic is the Buttondown tag and
-  # must equal the tag in data-stories' site.yaml exactly.
+  # the email (src/newsletter.py), Markdown. email_topic is the Buttondown tag and must equal the tag in
+  # data-stories' site.yaml exactly. The subject (src/subject.py; no date, 2026-11-30) is the name and a short
+  # version of the top item (the subject: stage above, or the top docket's title cut at a word); with no top item,
+  # the name alone.
+  email_subject: "{name}: {top}"
   email_topic: Regulations.gov weekly
   email_example: "[Example] "
   email_lead: >-

@@ -5,7 +5,8 @@
 
 The email is built from two committed files: the digest (digests/<week>.md) and its CSV (digests/data/<week>.csv).
 It reuses the digest's own text (the featured dockets' count lines, sample sentences and sample summaries, and the
-"Also moving" lines) and makes no model call. It changes what the house rules ask:
+"Also moving" lines). Its one model call is for the subject (src/subject.py): no date, the name and a short version
+of the top item; without ANTHROPIC_API_KEY, or if no option passes the checks, the top docket's title cut at a word. It changes what the house rules ask:
 * the lead is one sentence with one number (the week's total, the sum of the CSV, the same as the digest's intro);
 * the busiest docket goes under a "Top item" heading; each docket is shown by its docket ID, linked to
   regulations.gov, with its short title unlinked. The ID comes from the CSV: the row with the docket's agency and
@@ -26,9 +27,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +40,7 @@ from topic_mail import HELD_EXIT, send  # noqa: E402
 
 import collect  # noqa: E402
 import report  # noqa: E402
+import subject as subject_line  # noqa: E402
 from report import T  # noqa: E402
 
 TOPIC = T["email_topic"]   # the Buttondown tag; must equal the hub's site.yaml tag
@@ -96,13 +99,28 @@ def parse(md: str) -> tuple[list[dict], list[str]]:
     return featured, also
 
 
-def featured_entry(f: dict, rows: list[dict], names: dict) -> list[str]:
-    paras = [p for p in f["paras"] if not p.startswith(static("abstract"))]   # the abstract quote stays on the page
-    counts = next((p for p in paras if POSTED.search(p)), None)
+def featured_docket(f: dict, rows: list[dict], names: dict) -> str:
+    """The featured docket's ID, from the CSV; stops the email if there isn't exactly one."""
+    counts = next((p for p in f["paras"] if POSTED.search(p)), None)
     # text.lead_counts starts "{agency}. "
     d = match(rows, names, counts, "{agency}. ", {int(POSTED.search(counts).group(1).replace(",", ""))}) if counts else None
     if not d:
         raise SystemExit(f"no single CSV row for the featured docket {f['title']!r}; not building the email")
+    return d
+
+
+def top_item(featured: list[dict], rows: list[dict], names: dict) -> dict | None:
+    """What the subject is written from: the top item's title (as the digest shows it), agency and docket ID."""
+    if not featured:
+        return None
+    d = featured_docket(featured[0], rows, names)
+    code = next(r["agency"] for r in rows if r["docket_id"] == d)
+    return {"title": featured[0]["title"], "agency": names.get(code, code), "code": code, "docket": d}
+
+
+def featured_entry(f: dict, rows: list[dict], names: dict) -> list[str]:
+    paras = [p for p in f["paras"] if not p.startswith(static("abstract"))]   # the abstract quote stays on the page
+    d = featured_docket(f, rows, names)
     out = [f"**[{d}]({docket_url(d)})** · {f['title']}", ""]
     for p in paras:
         out += [p, ""]
@@ -118,8 +136,9 @@ def also_entry(line: str, rows: list[dict], names: dict) -> str | None:
     return f"- [{d}]({docket_url(d)}) · {m.group('title')} {rest}" if d else None
 
 
-def build(md_path: Path, names: dict | None = None) -> tuple[str, str]:
-    """(subject, body) for the digest at md_path."""
+def build(md_path: Path, names: dict | None = None, client=None) -> tuple[str, str]:
+    """(subject, body) for the digest at md_path. client: an Anthropic client for the subject (subject.py), or
+    None for the subject without a model call."""
     names = names if names is not None else report.agency_names()
     ws = date.fromisoformat(md_path.stem)
     md = md_path.read_text(encoding="utf-8")
@@ -142,7 +161,8 @@ def build(md_path: Path, names: dict | None = None) -> tuple[str, str]:
     out += [T["email_everything"].format(url=url), ""]
     claude_wrote = any(p.startswith(static("sample_in_n")) for f in featured for p in f["paras"])
     out.append(report.how_line(claude_wrote))
-    subject = T["heading"].format(name=T["name"], week=report.fmt_week(ws, ws + timedelta(days=6)))
+    subject, log = subject_line.make(top_item(featured, rows, names), client)
+    print(json.dumps({"subject": subject, **log}), file=sys.stderr)
     return subject, "\n".join(out)
 
 
@@ -167,7 +187,11 @@ def main(argv=None, today: date | None = None) -> int:
     a = ap.parse_args(argv)
     if a.example and a.mode == "send":
         ap.error("--example never sends")
-    subject, body = build(a.digest)
+    client = None
+    if os.environ.get("ANTHROPIC_API_KEY"):   # the subject's model call; without a key, the fallback subject
+        from sample import make_client
+        client = make_client()
+    subject, body = build(a.digest, client=client)
     if a.print:
         print(subject + "\n\n" + body)
         return 0

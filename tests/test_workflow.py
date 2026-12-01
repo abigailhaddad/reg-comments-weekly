@@ -26,7 +26,10 @@ def test_email_step_sends_only_on_a_scheduled_run_with_send_enabled():
     assert w["default-mode"] == "draft" and w["example-args"] == "--example"
     assert w["preview-required"] == "false" and w["skip-if-unconfigured"] == "true"
     # the week's digest from the run step; an example takes the newest committed digest
-    assert s["env"] == {"EXAMPLE_RUN": "${{ inputs.example }}", "DIGEST_FILE": "${{ steps.run.outputs.file }}"}
+    assert s["env"] == {"EXAMPLE_RUN": "${{ inputs.example }}", "DIGEST_FILE": "${{ steps.run.outputs.file }}",
+                        # the subject's model call (src/subject.py)
+                        "ANTHROPIC_API_KEY": "${{ secrets.ANTHROPIC_API_KEY }}",
+                        "ANTHROPIC_WORKSPACE_ID": "${{ secrets.ANTHROPIC_WORKSPACE_ID }}"}
     assert 'python src/newsletter.py "$f" "$@"' in w["run"] and "digests/[0-9]*.md" in w["run"]
 
 

@@ -120,6 +120,9 @@ jobs:
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
+          # the subject's one model call (src/subject.py); without the key the subject is the top title cut at a word
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
         with:
           run: |
             if [ "$EXAMPLE_RUN" = "true" ]; then f="$(printf '%s\n' digests/[0-9]*.md | sort | tail -1)"; else f="$DIGEST_FILE"; fi
