@@ -57,7 +57,7 @@ def test_notify_skips_example_runs_and_can_open_issues():
 
 
 def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
-    # The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the Tuesday run with a dispatch,
+    # The newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts the Thursday run (and Friday retry) with a dispatch,
     # scheduled: true, because GitHub's schedule fired hours late or not at all. send-mode gives it the scheduled run's
     # arguments (send with SEND_ENABLED "true"), not a manual run's draft; notify treats it as a real run. The
     # keepalive already runs on both events; force stays false, as on a schedule.
@@ -69,3 +69,11 @@ def test_a_scheduled_dispatch_acts_as_the_scheduled_run():
     text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
     assert text.count("event_name") == 2
     assert "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')" in text
+
+
+def test_thursday_with_a_friday_retry():
+    # moved from Tuesday on 2026-11-30: Thursday 9:00 am Eastern, Friday 9:00 am retry (the Worker keeps Eastern time;
+    # GitHub's fallback schedule is UTC). A rerun with the week's digest already sent changes nothing.
+    assert WF[True]["schedule"] == [{"cron": "0 14 * * 4"}, {"cron": "0 14 * * 5"}]
+    text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
+    assert "Tuesday" not in text
