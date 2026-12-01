@@ -81,6 +81,24 @@ def numbers(s: str) -> set[int]:
     return {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", s)}
 
 
+def _count_line(key: str) -> re.Pattern:
+    """A digest line written from text.<key>, with its {n} captured."""
+    return re.compile("^" + re.escape(T[key]).replace(re.escape("{n}"), r"([\d,]+)") + "$")
+
+
+ALSO_LEFT = [_count_line("also_left_one"), _count_line("also_left_many")]
+
+
+def also_left(md: str) -> int:
+    """How many more dockets the digest's "Also moving" says met its rules but aren't listed (0 when it says none)."""
+    for line in md.splitlines():
+        for p in ALSO_LEFT:
+            m = p.match(line.strip())
+            if m:
+                return int(m.group(1).replace(",", ""))
+    return 0
+
+
 def parse(md: str) -> tuple[list[dict], list[str]]:
     """The digest's featured dockets ([{"title", "paras"}]) and its "Also moving" lines."""
     featured, also, block = [], [], None
@@ -152,12 +170,21 @@ def build(md_path: Path, names: dict | None = None, client=None) -> tuple[str, s
         out += [f"## {T['email_more_heading']}", ""]
         for f in featured[1:]:
             out += featured_entry(f, rows, names)
+    # the featured dockets are the week's busiest: say of how many, when there are more (every docket is in the CSV)
+    with_any = sum(1 for r in rows if r["posted_this_week"] > 0)
+    if featured and with_any > len(featured):
+        out += [T["email_featured_of"].format(shown=len(featured), total=f"{with_any:,}"), ""]
     lines = [x for x in (also_entry(a, rows, names) for a in also) if x]
     for a in also:
         if not also_entry(a, rows, names):
             print(f"left out of the email (no single CSV row): {a[:80]}", file=sys.stderr)
-    if lines:
+    # dockets that met the "Also moving" rules but aren't in the email: those the digest's cap left out, and lines
+    # dropped above for want of a single CSV row
+    left = also_left(md) + len(also) - len(lines)
+    if lines or left:
         out += [f"## {T['also_heading']}", ""] + lines + [""]
+    if left:
+        out += [T["email_also_left_one" if left == 1 else "email_also_left_many"].format(n=f"{left:,}"), ""]
     out += [T["email_everything"].format(url=url), ""]
     claude_wrote = any(p.startswith(static("sample_in_n")) for f in featured for p in f["paras"])
     out.append(report.how_line(claude_wrote))

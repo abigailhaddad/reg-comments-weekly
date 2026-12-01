@@ -225,12 +225,14 @@ def first_sentence(text: str, limit: int = 400) -> str:
 
 
 def story_parts(data: dict, rows: list[dict], top_n: int = 3) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
-    """The dockets the story writes about: the top ones, then new ones, jumps and closing soon (each list capped)."""
+    """The dockets the story writes about: the top ones, then every new one, jump and closing soon. These three lists
+    are not capped here: "Also moving" (also_moving) caps their union at ALSO_N and counts the rest, so a cap here
+    would drop dockets from that count without saying so."""
     by = {r["docket_id"]: r for r in rows}
     lead = [by[c["docket_id"]] for c in data["counts"][:top_n] if c["docket_id"] in by]
-    rest_new = [r for r in rows if r["new"] and r not in lead][:SECTION_N]
-    rest_jump = [r for r in rows if r["jump"] and r not in lead][:SECTION_N]
-    rest_close = sorted([r for r in rows if r["closing"] and r not in lead], key=lambda r: r["closes"])[:SECTION_N]
+    rest_new = [r for r in rows if r["new"] and r not in lead]
+    rest_jump = [r for r in rows if r["jump"] and r not in lead]
+    rest_close = sorted([r for r in rows if r["closing"] and r not in lead], key=lambda r: r["closes"])
     return lead, rest_new, rest_jump, rest_close
 
 

@@ -367,3 +367,15 @@ def test_a_week_the_mirror_does_not_cover_has_no_week_over_week_change():
     assert "(+400% on the week before)" in report.render(_data("2026-11-02"), names={}, style="table")
     for through in ("2026-10-30", "2026-11-02"):    # the story style never has one
         assert "%" not in report.render(_data(through), names={}, style="story").split("## ")[0]
+
+
+def test_also_moving_counts_every_docket_that_met_the_rules():
+    # 2026-12-01: story_parts used to keep only the first SECTION_N closing-soon dockets (by close date) before
+    # "Also moving" ranked and counted them, so a busy docket closing later, and the count of the rest, were lost.
+    base = {"title": "T", "agency": "A", "first_posted": "2026-01-01", "factor": 1.0, "jump": False, "new": False,
+            "total": 1, "closing": True}
+    n = report.SECTION_N + 4
+    rows = [dict(base, docket_id=f"C-{i}", this_week=300 + i, closes=f"2026-11-{10 + i:02d}") for i in range(n)]
+    listed, left = report.also_moving({"counts": [], "today": date(2026, 11, 18)}, rows, top_n=0)
+    assert [r["docket_id"] for r in listed][0] == f"C-{n - 1}"   # the busiest closes last
+    assert left == n - report.ALSO_N

@@ -140,6 +140,8 @@ def test_an_ambiguous_also_moving_line_is_left_out(tmp_path, capsys):
     _, body = N.build(md, {"AAA": "Agency A"})
     assert "[A-1](" not in body and "[A-2](" not in body and "[D-1](" in body
     assert "left out of the email" in capsys.readouterr().err
+    # 2026-12-01: and the email counts it: a dropped line is never silent
+    assert "1 more docket new, jumping or closing soon is not listed here." in body
 
 
 def test_a_featured_docket_with_no_csv_row_stops_the_email():
@@ -205,3 +207,41 @@ def test_comment_links_in_the_summary_reach_the_email():
     assert "They want the old deadline back ([2](https://www.regulations.gov/comment/C-1-0002)). Some cite cost." in body
     assert "C-1-0004" not in body
     check_house_rules(subject, body)
+
+
+def test_the_email_says_how_many_dockets_it_leaves_out():
+    # 2026-12-01: when a cap cuts a list, the email says so with numbers. The Nov 16 digest features 3 of the CSV's
+    # 297 dockets and says 1 more docket met the "Also moving" rules; the email carries both counts.
+    f = ROOT / "digests" / "2026-11-16.md"
+    _, body = N.build(f)
+    rows = N.load_csv(f.parent / "data" / "2026-11-16.csv")
+    assert len(rows) == 297 and "across 297 dockets" in f.read_text()   # the same total, two routes
+    assert "These 3 drew the most comments posted this week, of 297 dockets with any." in body
+    assert N.also_left(f.read_text()) == 1
+    also = body.split("## Also moving", 1)[1]
+    assert also.count("\n- [") == 5 and "1 more docket new, jumping or closing soon is not listed here." in also
+
+
+def test_no_cut_note_when_nothing_is_left_out():
+    md = new_format_digest()
+    text = md.read_text()
+    assert N.also_left(text) == 0
+    rows = N.load_csv(md.parent / "data" / f"{md.stem}.csv")
+    featured, _ = N.parse(text)
+    _, body = N.build(md, {"AAA": "Agency A"})
+    assert "not listed here" not in body
+    # the test mirror has more dockets than are featured, so that note is there, with the CSV's count
+    assert f"These {len(featured)} drew the most comments posted this week, of {len(rows)} dockets with any." in body
+    # with every docket featured, there is nothing to say
+    csv_path = md.parent / "data" / f"{md.stem}.csv"
+    ids = {N.featured_docket(f, rows, {"AAA": "Agency A"}) for f in featured}
+    csv_path.write_text("\n".join(l for i, l in enumerate(csv_path.read_text().splitlines())
+                                  if i == 0 or l.split(",")[0] in ids) + "\n")
+    _, body = N.build(md, {"AAA": "Agency A"})
+    assert "drew the most comments posted this week, of" not in body
+
+
+def test_also_left_reads_both_forms_of_the_digest_line():
+    one = report.T["also_left_one"].format(n=1)
+    many = report.T["also_left_many"].format(n="1,204")
+    assert N.also_left(f"x\n\n{one}\n") == 1 and N.also_left(f"x\n\n{many}\n") == 1204

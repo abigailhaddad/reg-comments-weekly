@@ -280,6 +280,10 @@ text:
   email_top_heading: Top item
   email_more_heading: Also drawing the most comments
   email_everything: "[The week's page]({url}) has the table of the busiest dockets and the rest of the list."
+  # under the featured dockets and under "Also moving", only when the email leaves dockets out (counts, no dates)
+  email_featured_of: "These {shown} drew the most comments posted this week, of {total} dockets with any."
+  email_also_left_one: "{n} more docket new, jumping or closing soon is not listed here."
+  email_also_left_many: "{n} more dockets new, jumping or closing soon are not listed here."
   # the website and feed (build_site.py)
   nav_rss: RSS
   footer: |-
