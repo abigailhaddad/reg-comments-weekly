@@ -31,8 +31,8 @@ ROWS = {f"id{i}": {"comment": f"comment number {i} with enough words in it to co
 
 class FakeClient:
     """Stands in for anthropic.Anthropic(): answers the label, check, verify, opening and subject calls by their
-    schema; each reports 1,000 input tokens and `out[kind]` output tokens (Sonnet 5.5 at $15 per million: 100,000
-    tokens = $1.50; Haiku 5.5 at $0.50)."""
+    schema; each reports 1,000 input tokens and `out[kind]` output tokens (Sonnet 5.5 at $10 per million: 100,000
+    tokens = $1.00; Haiku 5.5 at $0.50)."""
 
     def __init__(self, out=None):
         self.calls, self.out = [], {"label": 200, "check": 100, "verify": 100, "opening": 200, "subject": 100,
@@ -57,14 +57,23 @@ class FakeClient:
                   usage=NS(input_tokens=1_000, output_tokens=self.out[what]))
 
 
-def test_prices_are_the_highest_any_table_gives():
-    # opening says Sonnet 5.5 is $3 / $15, sample says $2 / $10: the limit counts the higher
-    assert spend.PRICES["claude-sonnet-5-5"] == (3.0, 15.0) and spend.PRICES["claude-haiku-5-5"] == (0.1, 0.5)
+LIST = {"claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+
+
+def test_prices_are_the_list_prices_in_every_table():
+    # Anthropic list prices per million tokens (claude-api pricing table, cached 2026-11-03): Sonnet 5.5 $2 / $10,
+    # Haiku 5.5 $0.10 / $0.50 (prompts up to 100K tokens; a comment is cut at sample.max_chars). The opening's table
+    # said Sonnet $3 / $15 until 2026-12-01.
+    assert spend.PRICES == LIST
+    for stage in ("opening", "sample", "subject"):
+        for m, p in spend.CONFIG[stage]["prices"].items():
+            assert tuple(p) == LIST[m], (stage, m)
+    assert opening.PRICES == {"claude-sonnet-5-5": LIST["claude-sonnet-5-5"]}
     assert {sample.MODEL, sample.CHECK_MODEL, opening.MODEL, S.MODEL} <= set(spend.PRICES)
 
 
 def test_estimate_over_the_limit_refuses_before_any_call(monkeypatch):
-    monkeypatch.setattr(spend, "LEDGER", spend.Ledger(0.05))    # a Sonnet call's worst case alone: 4,000 tokens = $0.06
+    monkeypatch.setattr(spend, "LEDGER", spend.Ledger(0.03))    # a Sonnet call's worst case alone: 4,000 tokens = $0.04
     c = FakeClient()
     with pytest.raises(spend.CapReached, match="could take Claude spend"):
         sample.call(c, sample.MODEL, "prompt", sample.LABEL_SCHEMA)
@@ -75,7 +84,7 @@ def test_running_tally_over_the_limit_raises(monkeypatch):
     monkeypatch.setattr(spend, "LEDGER", spend.Ledger(1.0))
     with pytest.raises(spend.CapReached, match="passed the run's limit"):
         sample.call(FakeClient({"label": 100_000}), sample.MODEL, "prompt", sample.LABEL_SCHEMA)
-    assert spend.LEDGER.usd == pytest.approx(1.503)
+    assert spend.LEDGER.usd == pytest.approx(1.002)
 
 
 def test_a_model_with_no_price_is_refused_before_the_call():
@@ -86,9 +95,9 @@ def test_a_model_with_no_price_is_refused_before_the_call():
 
 
 @pytest.mark.parametrize("cap, out, stops_after", [
-    (0.05, {}, []),                                          # the label call's worst case ($0.06) won't fit
-    (0.10, {"label": 7_000}, ["label"]),                     # the label call cost $0.108
-    (0.10, {"label": 6_000, "check": 12_000}, ["label", "check"]),   # $0.099 spent: the verify call's $0.002 won't fit
+    (0.03, {}, []),                                          # the label call's worst case ($0.041) won't fit
+    (0.10, {"label": 10_000}, ["label"]),                    # the label call cost $0.102
+    (0.10, {"label": 9_000, "check": 13_000}, ["label", "check"]),   # $0.0986 spent: the verify call's $0.002 won't fit
 ])
 def test_the_summaries_do_not_swallow_the_limit(monkeypatch, cap, out, stops_after):
     # any other failure is an error line in the digest (summarize_docket), or no links (verify_citations); the
@@ -130,14 +139,14 @@ def week(monkeypatch, tmp_path):
     return main, tmp_path, gh
 
 
-DOCKET = ["label", "check", "verify"]   # $0.0063 a docket with the fake's default usage
+DOCKET = ["label", "check", "verify"]   # $0.0043 a docket with the fake's default usage
 
 
 @pytest.mark.parametrize("out, cap, calls", [
-    ({"label": 100_000}, "1.0", ["label"]),                  # the first call costs $1.50
-    ({}, "0.065", DOCKET),                                   # the second docket's label call ($0.06 worst case) won't fit
-    ({}, "0.07", DOCKET * 2),                                # both dockets; the opening's worst case won't fit
-    ({"opening": 100_000}, "1.0", DOCKET * 2 + ["opening"]),   # the opening cost $1.50
+    ({"label": 100_000}, "1.0", ["label"]),                  # the first call costs $1.002
+    ({}, "0.043", DOCKET),                                   # the second docket's label call ($0.041 worst case) won't fit
+    ({}, "0.047", DOCKET * 2),                               # both dockets ($0.0086); the opening's worst case won't fit
+    ({"opening": 100_000}, "1.0", DOCKET * 2 + ["opening"]),   # the opening cost $1.002
 ])
 def test_limit_reached_writes_nothing_and_fails(week, capsys, out, cap, calls):
     main, tmp, gh = week

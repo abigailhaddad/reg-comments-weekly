@@ -20,12 +20,13 @@
 #   cap_usd_per_run: the most the sampled summaries, the opening (run.py) and the subject (newsletter.py) may cost
 #   together in one weekly run, USD. Before each call the run refuses if the call's worst case (prompt at 3
 #   characters a token, plus max_tokens of output) could pass it; after each call it adds the real cost. Either way
-#   the step stops before the digest is written or the email drafted or sent, exits 4 and fails. Every call is
-#   priced at the highest price any table below gives (Sonnet 5.5: opening $3 / $15, sample $2 / $10). Evidence: the
+#   the step stops before the digest is written or the email drafted or sent, exits 4 and fails. Prices: Anthropic's
+#   list prices (claude-api pricing table), Sonnet 5.5 $2 / $10 and Haiku 5.5 $0.10 / $0.50 per million tokens; the
+#   opening's table said Sonnet $3 / $15 until 2026-12-01 (tests/test_spend_cap.py pins them). Evidence: the
 #   cost_usd recorded in every digests/samples and digests/openings file in the history: the largest run is the
-#   Nov 30 rebuild of the week of Nov 16 (commit e50d132, a local run): samples $0.1338 + opening $0.0187 = $0.15;
-#   the largest Actions run is 45509977203 (week of Nov 16, samples $0.1245, no opening). With the samples' Sonnet
-#   calls at $3 / $15 instead of $2 / $10, at most $0.22. 1.0 is 4.5x that, so it is hit only when something is wrong.
+#   Nov 30 rebuild of the week of Nov 16 (commit e50d132, a local run): samples $0.1338 + opening $0.0187 (recorded
+#   at $3 / $15; $0.0125 at $2 / $10) = $0.15; the largest Actions run is 45509977203 (week of Nov 16, samples
+#   $0.1245, no opening). 1.0 is over 6x that, so it is hit only when something is wrong.
 spend:
   cap_usd_per_run: 1.0
 selection:
@@ -45,8 +46,8 @@ opening:
   model: claude-sonnet-5-5
   prices:
     claude-sonnet-5-5:
-    - 3.0
-    - 15.0
+    - 2.0
+    - 10.0
   max_dockets: 8
   min_abstract: 40
   voice: >-
