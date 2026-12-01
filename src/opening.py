@@ -14,7 +14,8 @@ sentence is refused, and with it the whole opening, unless:
 * it cites at least one docket, and each cited quote is found word for word in that docket's title or abstract
   (ignoring case, whitespace and curly quotes);
 * every number and every capitalised word (agencies, programs, places, laws) appears in the facts of the dockets
-  it cites or the week's dates, apart from a short list of ordinary words;
+  it cites or the week's dates, apart from a short list of ordinary words; a dollar figure may instead be a
+  dollar amount in those facts rounded by the newsletter rule (money.py: "$316 million" for "$315,700,000");
 * every date ("January 12") is a date in a cited docket's facts;
 * a count of things ("two proposals") equals the number of dockets it cites;
 * it says "the most comments" only about the docket ranked first, and otherwise uses no counting words (most,
@@ -27,6 +28,7 @@ import json
 import re
 from datetime import date
 
+from money import rounded_from
 from settings import CONFIG
 
 _CFG = CONFIG["opening"]   # config/reg-comments-weekly.yaml
@@ -191,7 +193,10 @@ def sentence_problems(s: dict, f: dict, items: dict) -> list[str]:
                      ("prose about the input", META), ("commenters' stance", STANCE)):
         if m := rx.search(rest):
             out.append(f"{label}: {name}: {m.group(0)!r}")
-    if extra := numbers(text) - numbers(ctx):
+    checked = text   # a dollar figure rounded by the newsletter rule from one in the facts counts as from the facts
+    for w in rounded_from(text, ctx):
+        checked = checked.replace(w, " ")
+    if extra := numbers(checked) - numbers(ctx):
         out.append(f"{label}: numbers not in its cited dockets: {sorted(extra)}")
     for m in COUNT_RE.finditer(text):   # "two proposals": the number of dockets this sentence cites
         v = m.group(1).lower()
