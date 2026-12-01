@@ -488,6 +488,7 @@ def test_accepting_one_day_does_not_excuse_another(monkeypatch, tmp_path):
     assert code == 3 and out["written"] == "false"
 
 
-def test_the_scheduled_run_never_passes_an_accepted_day():
+def test_the_worker_never_passes_an_accepted_day():
+    # the newsletter-cron Worker dispatches with {scheduled: "true"} only; accept_missing comes only from a person
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "weekly.yml").read_text()
-    assert "ACCEPT: ${{ !inputs.scheduled && inputs.accept_missing || '' }}" in wf
+    assert "ACCEPT: ${{ inputs.accept_missing }}" in wf

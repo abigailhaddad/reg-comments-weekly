@@ -37,7 +37,7 @@ on:
         type: boolean
         default: false
       accept_missing:
-        description: "Days the mirror never loaded to go without, comma-separated YYYY-MM-DD (manual runs only; the email says so)"
+        description: "Days the mirror never loaded to go without, comma-separated YYYY-MM-DD (only when a person sets it; the Worker never does; the email says so)"
         type: string
         default: ""
       scheduled:
@@ -83,7 +83,7 @@ jobs:
           OPENING: ${{ secrets.ANTHROPIC_API_KEY != '' && '--opening' || '' }}
           # a day the mirror has no posts for is checked against regulations.gov's API (DEMO_KEY when this is unset)
           REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
-          ACCEPT: ${{ !inputs.scheduled && inputs.accept_missing || '' }}
+          ACCEPT: ${{ inputs.accept_missing }}   # the Worker never sets it; a person dispatching scheduled: true with it sends the week
         run: |
           ACC=(); IFS=',' read -ra DAYS <<< "$ACCEPT"; for d in "${DAYS[@]}"; do d="${d// /}"; [ -n "$d" ] && ACC+=(--accept-missing "$d"); done
           python src/run.py ${{ inputs.force && '--force' || '' }} --samples "$SAMPLES" $OPENING "${ACC[@]}"
