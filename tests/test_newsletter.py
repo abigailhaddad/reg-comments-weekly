@@ -18,7 +18,7 @@ import newsletter as N  # noqa: E402
 import report  # noqa: E402
 from test_weekly import TODAY, make_source  # noqa: E402
 
-DIGEST = ROOT / "digests" / "2026-11-16.md"
+DIGEST = ROOT / "tests" / "fixtures" / "short" / "2026-11-16.md"   # the first (short) build; digests/ now has the full week
 ALL = sorted((ROOT / "digests").glob("2026-*.md"))
 HOW_URL = "https://reg-comments-weekly.abigailhaddad.com/about"
 REPO_URL = "https://github.com/abigailhaddad/reg-comments-weekly"

@@ -303,8 +303,10 @@ def test_a_short_digest_already_emailed_and_a_complete_digest_are_left_alone(mon
 
 
 def test_the_nov_16_digest_counts_as_built_short():
-    """The committed Nov 16-22 digest (mirror through Nov 20) is recognised as short; its neighbours are not."""
-    assert report.built_short((ROOT / "digests" / "2026-11-16.md").read_text())
+    """The first Nov 16-22 digest (mirror through Nov 20; kept as a fixture since the Nov 30 rebuild) is recognised as
+    short; the rebuilt one and its neighbours are not."""
+    assert report.built_short((ROOT / "tests" / "fixtures" / "short" / "2026-11-16.md").read_text())
+    assert not report.built_short((ROOT / "digests" / "2026-11-16.md").read_text())
     assert not report.built_short((ROOT / "digests" / "2026-11-09.md").read_text())
 
 

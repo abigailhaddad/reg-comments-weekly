@@ -245,6 +245,6 @@ def test_summary_text_links_inside_the_final_period_at_most_three_and_old_sample
 
 def test_old_stored_samples_render_without_links():
     import json
-    old = json.loads((ROOT / "digests" / "samples" / "2026-11-16.json").read_text())["results"]
+    old = json.loads((ROOT / "tests" / "fixtures" / "samples_2026-11-16_old.json").read_text())["results"]
     for r in old:
         assert "summary_sentences" not in r and report.summary_text(r) == r["summary"]
