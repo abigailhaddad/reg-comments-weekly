@@ -12,8 +12,9 @@ name: Weekly comment counts
 # saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
 # send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
 # run fails at the end. The digest itself is written only once the mirror has posts dated after the week's
-# Sunday and no day of the week is missing (a day with 0 posts in the mirror that regulations.gov's API shows posts
-# for, or that the API couldn't be asked about; src/collect.py day_gaps); until then the run step writes nothing and
+# Sunday. A day of the week with 0 posts in the mirror that regulations.gov's API lists comments for is filled from
+# the API (src/fill.py); if it can't be (the API fails, or its list doesn't add up to its own total for the day), or
+# the mirror stops before the week's end, the run step writes nothing and
 # exits 3 (the run fails and the notify job opens an issue):
 # run the workflow again once the mirror has caught up, any day before the next Monday. A digest written short
 # earlier is rebuilt by such a rerun unless its email has gone out (src/run.py). The notify job opens an issue when a run fails (not for example runs). The email's
@@ -22,8 +23,8 @@ name: Weekly comment counts
 # The newsletter-cron Worker's dispatch, scheduled: true, is the scheduled run (a plain manual run only drafts).
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
-# PREVIEW_TO (optional), REGULATIONS_GOV_API_KEY (optional; without it the missing-day check uses the shared
-# DEMO_KEY, and only for days the mirror has no posts for). Variable (optional): SEND_ENABLED.
+# PREVIEW_TO (optional), REGULATIONS_GOV_API_KEY (needed only when a day of the week has 0 posts in the mirror: the
+# day is checked and filled from regulations.gov; without the key such a week holds). Variable (optional): SEND_ENABLED.
 
 on:
   workflow_dispatch:
@@ -36,10 +37,6 @@ on:
         description: "Only an [Example] draft of the newest digest's email, plus a test copy to PREVIEW_TO; nothing else runs"
         type: boolean
         default: false
-      accept_missing:
-        description: "Days the mirror never loaded to go without, comma-separated YYYY-MM-DD (only when a person sets it; the Worker never does; the email says so)"
-        type: string
-        default: ""
       scheduled:
         description: "Act as the scheduled run (used by the newsletter-cron Worker)"
         type: boolean
@@ -81,12 +78,9 @@ jobs:
           SAMPLES: ${{ secrets.ANTHROPIC_API_KEY != '' && '3' || '0' }}
           # the checked opening paragraph, also only with the key (src/opening.py)
           OPENING: ${{ secrets.ANTHROPIC_API_KEY != '' && '--opening' || '' }}
-          # a day the mirror has no posts for is checked against regulations.gov's API (DEMO_KEY when this is unset)
+          # a day the mirror has no posts for is checked and filled from regulations.gov's API (src/fill.py)
           REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
-          ACCEPT: ${{ inputs.accept_missing }}   # the Worker never sets it; a person dispatching scheduled: true with it sends the week
-        run: |
-          ACC=(); IFS=',' read -ra DAYS <<< "$ACCEPT"; for d in "${DAYS[@]}"; do d="${d// /}"; [ -n "$d" ] && ACC+=(--accept-missing "$d"); done
-          python src/run.py ${{ inputs.force && '--force' || '' }} --samples "$SAMPLES" $OPENING "${ACC[@]}"
+        run: python src/run.py ${{ inputs.force && '--force' || '' }} --samples "$SAMPLES" $OPENING
 
       - name: Commit the digest and CSV
         if: steps.run.outputs.written == 'true'

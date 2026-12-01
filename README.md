@@ -12,7 +12,7 @@ A weekly look at which regulations.gov dockets are drawing public comments: the 
 ## How it works
 
 - Weekly run: [run.py](src/run.py), scheduled by [weekly.yml](.github/workflows/weekly.yml), which commits [digests/](digests) and opens the digest as a GitHub issue
-- Counts: [collect.py](src/collect.py); digest rules: [report.py](src/report.py)
+- Counts: [collect.py](src/collect.py); a day the mirror is missing is filled from regulations.gov's API ([fill.py](src/fill.py), needs `REGULATIONS_GOV_API_KEY`; the run holds if the day can't be filled); digest rules: [report.py](src/report.py)
 - Rules, prompts and model settings, and every word of the digest, website and feed (`text:`): [config/reg-comments-weekly.yaml](config/reg-comments-weekly.yaml)
 - Optional Claude text, checked in code: [opening.py](src/opening.py) (opening paragraph), [sample.py](src/sample.py) (sampled comment summaries; each summary sentence links the sampled comments it draws on, and a second model confirms each link or it is dropped). The sample instructions not to quote or name commenters are not enforced by code, so skim a digest before publishing it.
 - Mirror vs. regulations.gov API check: [scripts/validate_against_api.py](scripts/validate_against_api.py), results in [proof/](proof)

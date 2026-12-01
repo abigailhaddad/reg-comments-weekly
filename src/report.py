@@ -333,6 +333,11 @@ def fmt_day(d: str) -> str:
     return f"{x:%b} {x.day}"
 
 
+def filled_line(filled: dict[str, int]) -> str:
+    """"Counts for Nov 29 come straight from regulations.gov." for the days filled from the API."""
+    return T["filled_day"].format(days=plain_list([fmt_day(d) for d in sorted(filled)]))
+
+
 def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] | None = None,
            sample_cost: float = 0.0, style: str = "table", opening: dict | None = None) -> str:
     names = names if names is not None else agency_names()
@@ -342,8 +347,8 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
     L = ["# " + T["heading"].format(name=T["name"], week=fmt_week(ws, we)), ""]
     if style == "story":
         L += story(data, names, samples, rows, opening=opening)
-        for d, n in data.get("missing_accepted") or []:   # run.py --accept-missing: said plainly, with the number
-            L += ["", T["missing_day"].format(day=fmt_day(d), n=f"{n:,}")]
+        if data.get("filled"):   # days the mirror never loaded, counted from regulations.gov's API (src/fill.py)
+            L += ["", filled_line(data["filled"])]
         top_n = STORY_TABLE_N
         if data["data_through"] and data["data_through"] < we.isoformat():
             L += ["", T["mirror_short"].format(date=data['data_through'])]
@@ -359,6 +364,8 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
             if t["prior_week"] and not short else ""
         L.append(T["table_intro"].format(comments=f"{t['this_week']:,}", dockets=f"{t['dockets']:,}", change=change)
                  + through(data) + T["table_posted"])
+        if data.get("filled"):
+            L += ["", filled_line(data["filled"])]
         if data["data_through"] and data["data_through"] < we.isoformat():
             L += ["", T["mirror_short"].format(date=data['data_through'])]
         top = [by_week[c["docket_id"]] for c in data["counts"][:TOP_N] if c["docket_id"] in by_week]

@@ -138,7 +138,7 @@ def test_the_digest_file_is_written_last_so_a_failed_run_can_be_retried(monkeypa
             "totals": {"this_week": 5, "prior_week": 1, "dockets": 1}, "data_through": "2026-11-06",
             "counts": [{"docket_id": "A-1", "agency": "A", "this_week": 5}]}      # no prior_week: writing the CSV fails
     monkeypatch.setattr(run, "ROOT", tmp_path)
-    monkeypatch.setattr(collect, "collect", lambda today, src: data)
+    monkeypatch.setattr(collect, "collect", lambda today, src, **kw: data | {"days": {}, "filled": {}})
     monkeypatch.setattr(sys, "argv", ["run.py", "--today", "2026-11-08"])
     with pytest.raises(KeyError):
         run.main()
@@ -252,23 +252,12 @@ def _data(through: str, days: dict | None = None) -> dict:
             "counts": [{"docket_id": "A-1", "agency": "A", "this_week": 5, "prior_week": 1, "prior_avg": 1.0}]}
 
 
-def _run(monkeypatch, tmp_path, through, *args, sent=False, days=None, api=None):
+def _run(monkeypatch, tmp_path, through, *args, sent=False, days=None):
     """run.main() for the week of WS with the mirror's data through `through`; returns (exit code, $GITHUB_OUTPUT).
-    `api` stands in for regulations.gov's per-day totals (a dict, or a function); never the network."""
+    collect.collect is replaced (filling a missing day is tested in tests/test_fill.py)."""
     import run
     monkeypatch.setattr(run, "ROOT", tmp_path)
-    monkeypatch.setattr(collect, "collect", lambda today, src: _data(through, days))
-    asked = []
-
-    def api_total(d):
-        asked.append(d)
-        if callable(api):
-            return api(d)
-        if api is None:
-            raise AssertionError(f"the API was asked about {d}, a day the mirror has posts for")
-        return api[d]
-    monkeypatch.setattr(collect, "api_day_total", api_total)
-    _run.asked = asked
+    monkeypatch.setattr(collect, "collect", lambda today, src, **kw: _data(through, days))
     monkeypatch.setattr(run, "email_sent", lambda ws: sent)
     gh = tmp_path / "gh_output"
     gh.write_text("")
@@ -345,7 +334,7 @@ def test_email_sent_reads_buttondown_only_with_a_key_and_a_failed_read_counts_as
     assert run.email_sent(WS) is True
 
 
-# ---- 2026-12-01: a day missing from the mirror holds the week ----------------------------------------------------
+# ---- 2026-12-01: a day missing from the mirror (filled from regulations.gov: tests/test_fill.py) -----------------
 # On Dec 1 the mirror had 1,047 posts for Mon Nov 30 and 0 for Sun Nov 29, which regulations.gov's API listed 62 for.
 # covers() passed (posts dated after the week's Sunday exist), so the Nov 23-29 digest would have been built a day short.
 
@@ -355,67 +344,6 @@ def test_day_counts_fills_every_day_of_the_week(tmp_path):
     assert list(days) == [(WS + timedelta(days=i)).isoformat() for i in range(7)]
     assert all(isinstance(n, int) for n in days.values()) and sum(days.values()) > 0
     assert collect.collect(TODAY, src)["days"] == days
-
-
-def test_day_gaps_only_asks_about_empty_days_and_flags_the_ones_the_api_has():
-    asked = []
-
-    def api(d):
-        asked.append(d)
-        return {"2026-10-31": 0, "2026-11-01": 62}[d]
-    gaps = collect.day_gaps(_days(d5=0, d6=0), api)
-    assert asked == ["2026-10-31", "2026-11-01"]                   # days with posts are never asked about
-    assert gaps == ["2026-11-01: 0 posts in the mirror, 62 on regulations.gov"]   # Sat with 0 in both is quiet
-    assert collect.day_gaps(_days(), api) == [] and asked == ["2026-10-31", "2026-11-01"]
-
-
-def test_day_gaps_counts_a_failed_api_check_as_a_gap():
-    def api(d):
-        raise OSError("HTTP Error 429: Too Many Requests")
-    gaps = collect.day_gaps(_days(d6=0), api)
-    assert len(gaps) == 1 and gaps[0].startswith("2026-11-01: 0 posts in the mirror, and regulations.gov's API could not")
-    assert "429" in gaps[0]
-
-
-def test_a_day_missing_from_the_mirror_holds_the_week(monkeypatch, tmp_path, capsys):
-    """Mirror through Nov 2 (covers() passes) but nothing for Sun Nov 1, which the API has 62 for: nothing is
-    written, no file output, exit 3."""
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d6=0), api={"2026-11-01": 62})
-    assert code == 3 and out["file"] == "" and out["written"] == "false"
-    assert not (tmp_path / "digests" / "2026-10-26.md").exists()
-    assert not (tmp_path / "digests" / "data" / "2026-10-26.csv").exists()
-    msg = capsys.readouterr().out
-    assert "HELD" in msg and "2026-11-01: 0 posts in the mirror, 62 on regulations.gov" in msg
-
-
-def test_a_weekday_missing_from_the_mirror_holds_and_allow_short_does_not_override_it(monkeypatch, tmp_path):
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--allow-short", days=_days(d2=0), api={"2026-10-28": 10819})
-    assert code == 3 and out["file"] == "" and not (tmp_path / "digests" / "2026-10-26.md").exists()
-
-
-def test_an_api_failure_on_an_empty_day_holds_the_week(monkeypatch, tmp_path):
-    def down(d):
-        raise OSError("timed out")
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d5=0), api=down)
-    assert code == 3 and out["file"] == "" and not (tmp_path / "digests" / "2026-10-26.md").exists()
-
-
-def test_a_quiet_day_with_no_posts_anywhere_is_not_a_gap(monkeypatch, tmp_path):
-    """Sat Nov 21, 2026 had 0 posts in the mirror and 0 on regulations.gov: the week is built and sent as normal."""
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d5=0), api={"2026-10-31": 0})
-    assert code == 0 and out["written"] == "true" and out["file"] == "digests/2026-10-26.md"
-    assert _run.asked == ["2026-10-31"]
-
-
-def test_a_full_week_never_calls_the_api(monkeypatch, tmp_path):
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02")             # api=None: any call fails the test
-    assert code == 0 and out["written"] == "true" and _run.asked == []
-
-
-def test_allow_short_checks_only_the_days_the_mirror_reaches(monkeypatch, tmp_path):
-    """Mirror through Fri Oct 30 with --allow-short: Sat and Sun are short (the warning says so), not missing."""
-    code, out = _run(monkeypatch, tmp_path, "2026-10-30", "--allow-short", days=_days(d5=0, d6=0))
-    assert code == 0 and out["written"] == "true" and _run.asked == []
 
 
 def test_titles_are_cut_at_a_word_and_never_end_on_a_function_word():
@@ -470,25 +398,3 @@ def test_also_moving_counts_every_docket_that_met_the_rules():
     listed, left = report.also_moving({"counts": [], "today": date(2026, 11, 18)}, rows, top_n=0)
     assert [r["docket_id"] for r in listed][0] == f"C-{n - 1}"   # the busiest closes last
     assert left == n - report.ALSO_N
-
-
-def test_a_day_a_person_accepts_going_without_is_built_and_said_plainly(monkeypatch, tmp_path):
-    # 2026-12-01: a day the mirror never loads would hold the week for good; a manual run can accept it, and the
-    # email says so with regulations.gov's number
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--accept-missing", "2026-11-01",
-                     days=_days(d6=0), api={"2026-11-01": 62})
-    assert code == 0 and out["written"] == "true"
-    md = (tmp_path / "digests" / "2026-10-26.md").read_text()
-    assert "These counts leave out Nov 1" in md and "62 comments" in md
-
-
-def test_accepting_one_day_does_not_excuse_another(monkeypatch, tmp_path):
-    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--accept-missing", "2026-11-01",
-                     days=_days(d5=0, d6=0), api={"2026-10-31": 40, "2026-11-01": 62})
-    assert code == 3 and out["written"] == "false"
-
-
-def test_the_worker_never_passes_an_accepted_day():
-    # the newsletter-cron Worker dispatches with {scheduled: "true"} only; accept_missing comes only from a person
-    wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "weekly.yml").read_text()
-    assert "ACCEPT: ${{ inputs.accept_missing }}" in wf

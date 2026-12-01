@@ -6,12 +6,14 @@ Writes digests/<week start>.md and digests/data/<week start>.csv. If the digest 
 already exists nothing is overwritten (a rerun must not change what was sent), unless --force.
 Outputs go to $GITHUB_OUTPUT: written=true|false, file=<digest path>.
 
-The mirror must cover the whole week (posts dated after its Sunday, collect.covers) and miss no day
-of it (a day with 0 posts in the mirror that regulations.gov's API shows posts for, or that the API
-couldn't be asked about: collect.day_gaps) before a digest is written. If it doesn't, nothing is written, file= is empty, and the run exits 3
-(HELD_EXIT) so the workflow fails and its notify job opens an issue; rerun the workflow once
-the mirror has caught up (any day before the next Monday). --allow-short writes it anyway, with
-the text.mirror_short warning; it does not override a missing day. A digest that carries that warning (built short before this check,
+The mirror must cover the whole week (posts dated after its Sunday, collect.covers) before a digest is
+written. A day of the week the mirror has no posts for is filled from regulations.gov's API when the API
+lists comments for it (collect.collect, src/fill.py). If the mirror doesn't cover the week, or a day can't
+be filled (the API fails, or what it lists doesn't add up to its own total for the day), nothing is
+written, file= is empty, and the run exits 3 (HELD_EXIT) so the workflow fails and its notify job opens
+an issue; rerun the workflow once the mirror has caught up or the API answers (any day before the next
+Monday). --allow-short writes a short week anyway, with the text.mirror_short warning; it never
+overrides a day that couldn't be filled. A digest that carries that warning (built short before this check,
 or with --allow-short) is rebuilt by a plain rerun once the mirror covers the week, unless its
 email has gone out (topic-mail's Buttondown record for the edition, the week's Monday).
 """
@@ -31,6 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from topic_mail import HELD_EXIT  # noqa: E402
 
 import collect  # noqa: E402
+import fill  # noqa: E402
 import report  # noqa: E402
 import spend  # noqa: E402
 
@@ -112,9 +115,6 @@ def main() -> int:
     ap.add_argument("--style", choices=("story", "table"), default="story", help="narrative digest (default) or tables only")
     ap.add_argument("--allow-short", action="store_true",
                     help="write the digest even when the mirror stops before the week's end (it says so)")
-    ap.add_argument("--accept-missing", action="append", default=[], metavar="YYYY-MM-DD",
-                    help="a day the mirror never loaded that a person has decided to go without (a manual run only); "
-                         "the email says its comments are not counted")
     ap.add_argument("--cap", type=float, help="this run's Claude spending limit in USD (default: "
                                               "spend.cap_usd_per_run in config/reg-comments-weekly.yaml)")
     a = ap.parse_args()
@@ -134,25 +134,24 @@ def main() -> int:
         else:
             print(f"{out.name} was built before the mirror covered the week and its email hasn't gone out; rebuilding")
     if build:
-        data = collect.collect(today, a.src)
+        try:
+            data = collect.collect(today, a.src, allow_short=a.allow_short)
+        except fill.FillError as e:
+            held = f"a day the mirror is missing couldn't be filled from regulations.gov: {e}. Not writing {out.name}."
+            print(f"HELD: {held}")
+            build = False
+    if build:
         if not collect.covers(data["data_through"], we) and not a.allow_short:
             held = (f"the mirror has posts only through {data['data_through']}, not past the week's end ({we}); "
                     f"not writing {out.name}. Rerun once the mirror has caught up.")
             print(f"HELD: {held}")
             build = False
     if build:
-        # days after data_through are short, not missing (held above unless --allow-short, which says so)
-        accepted = set(a.accept_missing)
-        checked = {d: n for d, n in data["days"].items() if d <= (data["data_through"] or "") and d not in accepted}
-        data["missing_accepted"] = [(d, collect.api_day_total(d)) for d in sorted(accepted)
-                                    if d in data["days"] and not data["days"][d]]
-        if gaps := collect.day_gaps(checked):
-            held = (f"the mirror is missing {len(gaps)} day(s) of the week {ws} to {we}: " + "; ".join(gaps)
-                    + f". Not writing {out.name}. Rerun once the mirror has the day(s).")
-            print(f"HELD: {held}")
-            build = False
-        else:
-            print("every day of the week is in the mirror: " + ", ".join(f"{d} {n:,}" for d, n in data["days"].items()))
+        print("posts per day in the mirror: " + ", ".join(f"{d} {n:,}" for d, n in data["days"].items()))
+        for d, n in (data.get("filled") or {}).items():
+            print(f"filled {d} from regulations.gov: {n:,} comments")
+        if data.get("api_requests"):
+            print(f"regulations.gov requests: {data['api_requests']}")
     if build:
         out.parent.mkdir(exist_ok=True)
         samples, sample_cost = None, 0.0

@@ -125,7 +125,7 @@ def week(monkeypatch, tmp_path):
     """run.main for the test mirror's week, with samples of 2 dockets and the opening, all through the fake client."""
     src = make_source(Path(tempfile.mkdtemp()))
     real = collect.collect
-    monkeypatch.setattr(collect, "collect", lambda today, s: real(today, src) | {"data_through": "2026-11-06"})
+    monkeypatch.setattr(collect, "collect", lambda today, s, **kw: real(today, src, **kw) | {"data_through": "2026-11-06"})
     monkeypatch.setattr(run, "ROOT", tmp_path)
     monkeypatch.setattr(sample, "sample_ids", lambda *a: list(ROWS))
     monkeypatch.setattr(sample, "fetch_rows", lambda *a: ROWS)

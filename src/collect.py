@@ -1,6 +1,6 @@
 """Weekly comment counts per docket, from the spicy-regs mirror of regulations.gov.
 
-Reads three parquet files over HTTP range requests (no download, no API key):
+Reads three parquet files over HTTP range requests (no download; the API key is needed only to fill a missing day):
   comments.parquet   one row per comment: docket_id, agency_code, posted_date, receive_date, ...
   dockets.parquet    docket_id, title, docket_type, abstract, ...
   documents.parquet  docket_id, comment_start_date, comment_end_date, ...
@@ -12,21 +12,20 @@ public interest. The report flags weeks where most of a docket's posts came on o
 
 A week is Monday to Sunday, by the date part of posted_date.
 
-A week is complete only when the mirror has posts dated after its Sunday (covers) AND no day of the week is
-missing: a day with 0 posts in the mirror is checked against regulations.gov's own API (day_gaps). The mirror can
-move past a day without ever loading it: on 2026-12-01 it had 1,047 posts for Mon Nov 30 and none of the 62 the API
-listed for Sun Nov 29, so covers() alone passed a week with a missing day.
+A week is complete only when the mirror has posts dated after its Sunday (covers). The mirror can also move past a
+day without ever loading it: on 2026-12-01 it had 1,047 posts for Mon Nov 30 and none of the 62 the API listed for Sun
+Nov 29. So each day of the week with 0 posts in the mirror is asked about at regulations.gov's own API, and a day the
+API has comments for is filled from the API (src/fill.py): its comments are added to every count below (the week's
+totals, each docket's week, busiest day and all-time total). A day that can't be filled raises fill.FillError, and the
+run holds.
 """
 from __future__ import annotations
 
-import json
-import os
-import urllib.parse
-import urllib.request
 from datetime import date, timedelta
 
 import duckdb
 
+import fill
 from settings import CONFIG
 
 SOURCE = "https://r2.spicy-regs.dev"
@@ -40,9 +39,6 @@ def covers(data_through: str | None, we: date) -> bool:
     return bool(data_through) and data_through > we.isoformat()
 
 
-API = "https://api.regulations.gov/v4/comments"
-
-
 def day_counts(con, src: str, ws: date, we: date) -> dict[str, int]:
     """Posts in the mirror for each day of the week, every day present (0 when the mirror has none)."""
     got = dict(con.sql(f"""SELECT substr(posted_date, 1, 10), count(*)
@@ -52,41 +48,17 @@ def day_counts(con, src: str, ws: date, we: date) -> dict[str, int]:
     return {d: int(got.get(d, 0)) for d in days}
 
 
-def api_day_total(day: str) -> int:
-    """Comments regulations.gov's API lists as posted on `day`. Uses $REGULATIONS_GOV_API_KEY, else the shared
-    DEMO_KEY (a few calls an hour; the run asks only about days the mirror has none for). Raises on any failure."""
-    key = os.environ.get("REGULATIONS_GOV_API_KEY") or "DEMO_KEY"
-    q = {"filter[postedDate][ge]": day, "filter[postedDate][le]": day, "page[size]": 5, "api_key": key}
-    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "reg-comments-weekly"})
-    with urllib.request.urlopen(req, timeout=90) as r:
-        return int(json.load(r)["meta"]["totalElements"])
-
-
-def day_gaps(days: dict[str, int], api_total=None) -> list[str]:
-    """The week's missing days: each day with 0 posts in the mirror that regulations.gov's API shows posts for, or
-    that the API couldn't be asked about (a failed check holds too: the week can't be shown complete). A day with
-    0 in both is a quiet day (weekends and holidays often are), not a gap. Days the mirror has any posts for are
-    not checked: the mirror routinely runs 0-1.5% below the API, which isn't a missing day."""
-    api_total = api_total or api_day_total
-    gaps = []
-    for d, n in sorted(days.items()):
-        if n:
-            continue
-        try:
-            api = api_total(d)
-        except Exception as e:   # noqa: BLE001 - an unchecked day holds the week; the error is in the message
-            gaps.append(f"{d}: 0 posts in the mirror, and regulations.gov's API could not be checked "
-                        f"({type(e).__name__}: {str(e)[:120]})")
-            continue
-        if api:
-            gaps.append(f"{d}: 0 posts in the mirror, {api:,} on regulations.gov")
-    return gaps
-
-
 def week_bounds(today: date) -> tuple[date, date]:
     """The most recent complete Monday-to-Sunday week strictly before `today`."""
     end = today - timedelta(days=today.weekday() + 1)
     return end - timedelta(days=6), end
+
+
+def comments_rel(src: str, filled: bool = False) -> str:
+    """The comments the week is counted from: the mirror's, plus the rows filled from regulations.gov (the `filled`
+    table, collect.collect) for days the mirror never loaded."""
+    mirror = f"SELECT docket_id, agency_code, posted_date FROM read_parquet('{src}/comments.parquet')"
+    return f"({mirror} UNION ALL SELECT docket_id, agency_code, posted_date FROM filled)" if filled else f"({mirror})"
 
 
 def quote_list(ids: list[str]) -> str:
@@ -100,14 +72,14 @@ def freshness(con, src: str, today: date) -> str:
         where substr(posted_date, 1, 10) <= '{today.isoformat()}'""").fetchall()[0][0]
 
 
-def weekly_counts(con, src: str, ws: date, we: date) -> list[dict]:
+def weekly_counts(con, comments: str, ws: date, we: date) -> list[dict]:
     """Every docket with posts in the week: this week, last week, and the mean of the 4 weeks before."""
     lo = ws - timedelta(days=7 * N_PRIOR)
     pws = ws - timedelta(days=7)
     rows = con.sql(f"""
         WITH c AS (
           SELECT docket_id, agency_code, CAST(substr(posted_date, 1, 10) AS DATE) AS d
-          FROM read_parquet('{src}/comments.parquet')
+          FROM {comments}
           WHERE substr(posted_date, 1, 10) BETWEEN '{lo}' AND '{we}'
         )
         SELECT docket_id, any_value(agency_code),
@@ -121,23 +93,23 @@ def weekly_counts(con, src: str, ws: date, we: date) -> list[dict]:
              "prior_avg": float(r[4])} for r in rows]
 
 
-def week_totals(con, src: str, ws: date, we: date) -> dict:
+def week_totals(con, comments: str, ws: date, we: date) -> dict:
     """Comments posted in the week and the week before, and how many dockets had any."""
     pws = ws - timedelta(days=7)
     r = con.sql(f"""
         SELECT sum((substr(posted_date, 1, 10) BETWEEN '{ws}' AND '{we}')::INT),
                sum((substr(posted_date, 1, 10) BETWEEN '{pws}' AND '{ws - timedelta(days=1)}')::INT),
                count(DISTINCT CASE WHEN substr(posted_date, 1, 10) BETWEEN '{ws}' AND '{we}' THEN docket_id END)
-        FROM read_parquet('{src}/comments.parquet')
+        FROM {comments}
         WHERE substr(posted_date, 1, 10) BETWEEN '{pws}' AND '{we}'""").fetchall()[0]
     return {"this_week": int(r[0] or 0), "prior_week": int(r[1] or 0), "dockets": int(r[2] or 0)}
 
 
-def busiest_day(con, src: str, ids: list[str], ws: date, we: date) -> dict[str, tuple[str, int]]:
+def busiest_day(con, comments: str, ids: list[str], ws: date, we: date) -> dict[str, tuple[str, int]]:
     """For each docket, the day with the most posts in the week and that day's count."""
     rows = con.sql(f"""
         SELECT docket_id, substr(posted_date, 1, 10) AS d, count(*) AS n
-        FROM read_parquet('{src}/comments.parquet')
+        FROM {comments}
         WHERE docket_id IN ({quote_list(ids)}) AND substr(posted_date, 1, 10) BETWEEN '{ws}' AND '{we}'
         GROUP BY 1, 2""").fetchall()
     best: dict[str, tuple[str, int]] = {}
@@ -147,12 +119,12 @@ def busiest_day(con, src: str, ids: list[str], ws: date, we: date) -> dict[str, 
     return best
 
 
-def history(con, src: str, ids: list[str]) -> dict[str, dict]:
-    """Total comments in the mirror and the first posted date (dates before 1990 are junk)."""
+def history(con, comments: str, ids: list[str]) -> dict[str, dict]:
+    """Total comments (the mirror's plus any filled) and the first posted date (dates before 1990 are junk)."""
     rows = con.sql(f"""
         SELECT docket_id, count(*),
                min(CASE WHEN substr(posted_date, 1, 4) >= '1990' THEN substr(posted_date, 1, 10) END)
-        FROM read_parquet('{src}/comments.parquet')
+        FROM {comments}
         WHERE docket_id IN ({quote_list(ids)})
         GROUP BY 1""").fetchall()
     return {r[0]: {"total": int(r[1]), "first_posted": r[2]} for r in rows}
@@ -179,13 +151,51 @@ def docket_info(con, src: str, ids: list[str]) -> dict[str, dict]:
     return info
 
 
-def collect(today: date, src: str = SOURCE) -> dict:
+def collect(today: date, src: str = SOURCE, api=None, allow_short: bool = False) -> dict:
+    """The week's counts. Days of the week with 0 posts in the mirror, up to the mirror's latest day, are asked about
+    at regulations.gov and filled from it (`api`: a fill.Api; tests pass a fake), but only when the mirror covers the
+    week or `allow_short` (a run that will hold anyway asks nothing). Raises fill.FillError when a day can't be
+    filled or the filled counts don't add up to the API's totals."""
     con = duckdb.connect()
     ws, we = week_bounds(today)
-    counts = weekly_counts(con, src, ws, we)
+    days, through = day_counts(con, src, ws, we), freshness(con, src, today)
+    filled, frows = {}, []
+    if covers(through, we) or allow_short:
+        empty = {d: n for d, n in days.items() if d <= (through or "")}
+        if any(not n for n in empty.values()):
+            api = api or fill.Api()
+            filled, frows = fill.fill_days(empty, api)
+    con.execute("CREATE TABLE filled(docket_id VARCHAR, agency_code VARCHAR, posted_date VARCHAR)")
+    if frows:
+        con.executemany("INSERT INTO filled VALUES (?, ?, ?)", [(dk, ag, d + "T05:00:00Z") for d, dk, ag in frows])
+    rel = comments_rel(src, filled=True)
+    counts = weekly_counts(con, rel, ws, we)
+    totals = week_totals(con, rel, ws, we)
+    if filled:   # the filled days now hold exactly the API's totals, and the week adds up
+        now = dict(con.sql(f"""SELECT substr(posted_date, 1, 10), count(*) FROM {rel}
+            WHERE substr(posted_date, 1, 10) IN ({quote_list(list(filled))}) GROUP BY 1""").fetchall())
+        if any(now.get(d, 0) != n for d, n in filled.items()):
+            raise fill.FillError(f"after filling, the days count {now}; regulations.gov lists {filled}")
+        if totals["this_week"] != sum(days.values()) + sum(filled.values()) or \
+                sum(c["this_week"] for c in counts) != totals["this_week"]:
+            raise fill.FillError(f"after filling, the week's total {totals['this_week']:,} doesn't match the mirror's "
+                                 f"{sum(days.values()):,} plus the {sum(filled.values()):,} filled")
     cands = [c for c in counts if c["this_week"] >= MIN_CANDIDATE]
     ids = [c["docket_id"] for c in cands]
-    extra = ({"busiest": busiest_day(con, src, ids, ws, we), "history": history(con, src, ids),
+    extra = ({"busiest": busiest_day(con, rel, ids, ws, we), "history": history(con, rel, ids),
               "info": docket_info(con, src, ids)} if ids else {"busiest": {}, "history": {}, "info": {}})
+    if filled:
+        known = known_dockets(con, src, ids)
+        for d in sorted({dk for _, dk, _ in frows} & set(ids) - known):
+            extra["info"][d] = fill.docket_details(api, d)   # a docket the mirror's tables don't have yet
     return {"week_start": ws, "week_end": we, "today": today, "counts": counts, "candidates": cands,
-            "totals": week_totals(con, src, ws, we), "days": day_counts(con, src, ws, we), "data_through": freshness(con, src, today), **extra}
+            "totals": totals, "days": days, "filled": filled, "data_through": through,
+            "api_requests": getattr(api, "requests", 0), **extra}
+
+
+def known_dockets(con, src: str, ids: list[str]) -> set[str]:
+    """The dockets among `ids` that the mirror's dockets table has."""
+    if not ids:
+        return set()
+    return {r[0] for r in con.sql(f"""SELECT DISTINCT docket_id FROM read_parquet('{src}/dockets.parquet')
+        WHERE docket_id IN ({quote_list(ids)})""").fetchall()}
