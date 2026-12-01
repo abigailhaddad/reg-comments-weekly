@@ -6,11 +6,12 @@ Writes digests/<week start>.md and digests/data/<week start>.csv. If the digest 
 already exists nothing is overwritten (a rerun must not change what was sent), unless --force.
 Outputs go to $GITHUB_OUTPUT: written=true|false, file=<digest path>.
 
-The mirror must cover the whole week (posts dated after its Sunday, collect.covers) before a
-digest is written. If it doesn't, nothing is written, file= is empty, and the run exits 3
+The mirror must cover the whole week (posts dated after its Sunday, collect.covers) and miss no day
+of it (a day with 0 posts in the mirror that regulations.gov's API shows posts for, or that the API
+couldn't be asked about: collect.day_gaps) before a digest is written. If it doesn't, nothing is written, file= is empty, and the run exits 3
 (HELD_EXIT) so the workflow fails and its notify job opens an issue; rerun the workflow once
 the mirror has caught up (any day before the next Monday). --allow-short writes it anyway, with
-the text.mirror_short warning. A digest that carries that warning (built short before this check,
+the text.mirror_short warning; it does not override a missing day. A digest that carries that warning (built short before this check,
 or with --allow-short) is rebuilt by a plain rerun once the mirror covers the week, unless its
 email has gone out (topic-mail's Buttondown record for the edition, the week's Monday).
 """
@@ -136,6 +137,15 @@ def main() -> int:
                     f"not writing {out.name}. Rerun once the mirror has caught up.")
             print(f"HELD: {held}")
             build = False
+    if build:
+        # days after data_through are short, not missing (held above unless --allow-short, which says so)
+        if gaps := collect.day_gaps({d: n for d, n in data["days"].items() if d <= (data["data_through"] or "")}):
+            held = (f"the mirror is missing {len(gaps)} day(s) of the week {ws} to {we}: " + "; ".join(gaps)
+                    + f". Not writing {out.name}. Rerun once the mirror has the day(s).")
+            print(f"HELD: {held}")
+            build = False
+        else:
+            print("every day of the week is in the mirror: " + ", ".join(f"{d} {n:,}" for d, n in data["days"].items()))
     if build:
         out.parent.mkdir(exist_ok=True)
         samples, sample_cost = None, 0.0

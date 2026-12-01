@@ -240,17 +240,35 @@ def test_every_digest_states_its_data_through_date():
 # The Nov 16-22 digest was built on Nov 24 from a mirror with posts only through Nov 20; it was written once, with
 # the mirror_short warning, and never redone, because an existing digest meant "done".
 
-def _data(through: str) -> dict:
+def _days(**zero) -> dict:
+    """The week's posts per day in the mirror: 5 a day, except the days named (d0 = Monday ... d6 = Sunday) at 0."""
+    return {(WS + timedelta(days=i)).isoformat(): 0 if f"d{i}" in zero else 5 for i in range(7)}
+
+
+def _data(through: str, days: dict | None = None) -> dict:
     return {"week_start": WS, "week_end": WE, "today": TODAY, "candidates": [], "history": {}, "info": {}, "busiest": {},
+            "days": days if days is not None else _days(),
             "totals": {"this_week": 5, "prior_week": 1, "dockets": 1}, "data_through": through,
             "counts": [{"docket_id": "A-1", "agency": "A", "this_week": 5, "prior_week": 1, "prior_avg": 1.0}]}
 
 
-def _run(monkeypatch, tmp_path, through, *args, sent=False):
-    """run.main() for the week of WS with the mirror's data through `through`; returns (exit code, $GITHUB_OUTPUT)."""
+def _run(monkeypatch, tmp_path, through, *args, sent=False, days=None, api=None):
+    """run.main() for the week of WS with the mirror's data through `through`; returns (exit code, $GITHUB_OUTPUT).
+    `api` stands in for regulations.gov's per-day totals (a dict, or a function); never the network."""
     import run
     monkeypatch.setattr(run, "ROOT", tmp_path)
-    monkeypatch.setattr(collect, "collect", lambda today, src: _data(through))
+    monkeypatch.setattr(collect, "collect", lambda today, src: _data(through, days))
+    asked = []
+
+    def api_total(d):
+        asked.append(d)
+        if callable(api):
+            return api(d)
+        if api is None:
+            raise AssertionError(f"the API was asked about {d}, a day the mirror has posts for")
+        return api[d]
+    monkeypatch.setattr(collect, "api_day_total", api_total)
+    _run.asked = asked
     monkeypatch.setattr(run, "email_sent", lambda ws: sent)
     gh = tmp_path / "gh_output"
     gh.write_text("")
@@ -325,6 +343,79 @@ def test_email_sent_reads_buttondown_only_with_a_key_and_a_failed_read_counts_as
         raise RuntimeError("rate limited")
     monkeypatch.setattr(core, "find_edition", boom)
     assert run.email_sent(WS) is True
+
+
+# ---- 2026-12-01: a day missing from the mirror holds the week ----------------------------------------------------
+# On Dec 1 the mirror had 1,047 posts for Mon Nov 30 and 0 for Sun Nov 29, which regulations.gov's API listed 62 for.
+# covers() passed (posts dated after the week's Sunday exist), so the Nov 23-29 digest would have been built a day short.
+
+def test_day_counts_fills_every_day_of_the_week(tmp_path):
+    src = make_source(tmp_path)
+    days = collect.day_counts(duckdb.connect(), src, WS, WE)
+    assert list(days) == [(WS + timedelta(days=i)).isoformat() for i in range(7)]
+    assert all(isinstance(n, int) for n in days.values()) and sum(days.values()) > 0
+    assert collect.collect(TODAY, src)["days"] == days
+
+
+def test_day_gaps_only_asks_about_empty_days_and_flags_the_ones_the_api_has():
+    asked = []
+
+    def api(d):
+        asked.append(d)
+        return {"2026-10-31": 0, "2026-11-01": 62}[d]
+    gaps = collect.day_gaps(_days(d5=0, d6=0), api)
+    assert asked == ["2026-10-31", "2026-11-01"]                   # days with posts are never asked about
+    assert gaps == ["2026-11-01: 0 posts in the mirror, 62 on regulations.gov"]   # Sat with 0 in both is quiet
+    assert collect.day_gaps(_days(), api) == [] and asked == ["2026-10-31", "2026-11-01"]
+
+
+def test_day_gaps_counts_a_failed_api_check_as_a_gap():
+    def api(d):
+        raise OSError("HTTP Error 429: Too Many Requests")
+    gaps = collect.day_gaps(_days(d6=0), api)
+    assert len(gaps) == 1 and gaps[0].startswith("2026-11-01: 0 posts in the mirror, and regulations.gov's API could not")
+    assert "429" in gaps[0]
+
+
+def test_a_day_missing_from_the_mirror_holds_the_week(monkeypatch, tmp_path, capsys):
+    """Mirror through Nov 2 (covers() passes) but nothing for Sun Nov 1, which the API has 62 for: nothing is
+    written, no file output, exit 3."""
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d6=0), api={"2026-11-01": 62})
+    assert code == 3 and out["file"] == "" and out["written"] == "false"
+    assert not (tmp_path / "digests" / "2026-10-26.md").exists()
+    assert not (tmp_path / "digests" / "data" / "2026-10-26.csv").exists()
+    msg = capsys.readouterr().out
+    assert "HELD" in msg and "2026-11-01: 0 posts in the mirror, 62 on regulations.gov" in msg
+
+
+def test_a_weekday_missing_from_the_mirror_holds_and_allow_short_does_not_override_it(monkeypatch, tmp_path):
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--allow-short", days=_days(d2=0), api={"2026-10-28": 10819})
+    assert code == 3 and out["file"] == "" and not (tmp_path / "digests" / "2026-10-26.md").exists()
+
+
+def test_an_api_failure_on_an_empty_day_holds_the_week(monkeypatch, tmp_path):
+    def down(d):
+        raise OSError("timed out")
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d5=0), api=down)
+    assert code == 3 and out["file"] == "" and not (tmp_path / "digests" / "2026-10-26.md").exists()
+
+
+def test_a_quiet_day_with_no_posts_anywhere_is_not_a_gap(monkeypatch, tmp_path):
+    """Sat Nov 21, 2026 had 0 posts in the mirror and 0 on regulations.gov: the week is built and sent as normal."""
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", days=_days(d5=0), api={"2026-10-31": 0})
+    assert code == 0 and out["written"] == "true" and out["file"] == "digests/2026-10-26.md"
+    assert _run.asked == ["2026-10-31"]
+
+
+def test_a_full_week_never_calls_the_api(monkeypatch, tmp_path):
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02")             # api=None: any call fails the test
+    assert code == 0 and out["written"] == "true" and _run.asked == []
+
+
+def test_allow_short_checks_only_the_days_the_mirror_reaches(monkeypatch, tmp_path):
+    """Mirror through Fri Oct 30 with --allow-short: Sat and Sun are short (the warning says so), not missing."""
+    code, out = _run(monkeypatch, tmp_path, "2026-10-30", "--allow-short", days=_days(d5=0, d6=0))
+    assert code == 0 and out["written"] == "true" and _run.asked == []
 
 
 def test_titles_are_cut_at_a_word_and_never_end_on_a_function_word():

@@ -11,9 +11,18 @@ agencies often post in bulk, so a jump here can mean a backlog was released, not
 public interest. The report flags weeks where most of a docket's posts came on one day.
 
 A week is Monday to Sunday, by the date part of posted_date.
+
+A week is complete only when the mirror has posts dated after its Sunday (covers) AND no day of the week is
+missing: a day with 0 posts in the mirror is checked against regulations.gov's own API (day_gaps). The mirror can
+move past a day without ever loading it: on 2026-12-01 it had 1,047 posts for Mon Nov 30 and none of the 62 the API
+listed for Sun Nov 29, so covers() alone passed a week with a missing day.
 """
 from __future__ import annotations
 
+import json
+import os
+import urllib.parse
+import urllib.request
 from datetime import date, timedelta
 
 import duckdb
@@ -29,6 +38,49 @@ def covers(data_through: str | None, we: date) -> bool:
     """True when the mirror has posts dated after the week's last day, so it has the whole week. Posted dates are
     whole days, and posts for the week's Sunday can still be arriving until the mirror has moved past it."""
     return bool(data_through) and data_through > we.isoformat()
+
+
+API = "https://api.regulations.gov/v4/comments"
+
+
+def day_counts(con, src: str, ws: date, we: date) -> dict[str, int]:
+    """Posts in the mirror for each day of the week, every day present (0 when the mirror has none)."""
+    got = dict(con.sql(f"""SELECT substr(posted_date, 1, 10), count(*)
+        FROM read_parquet('{src}/comments.parquet')
+        WHERE substr(posted_date, 1, 10) BETWEEN '{ws}' AND '{we}' GROUP BY 1""").fetchall())
+    days = [(ws + timedelta(days=i)).isoformat() for i in range((we - ws).days + 1)]
+    return {d: int(got.get(d, 0)) for d in days}
+
+
+def api_day_total(day: str) -> int:
+    """Comments regulations.gov's API lists as posted on `day`. Uses $REGULATIONS_GOV_API_KEY, else the shared
+    DEMO_KEY (a few calls an hour; the run asks only about days the mirror has none for). Raises on any failure."""
+    key = os.environ.get("REGULATIONS_GOV_API_KEY") or "DEMO_KEY"
+    q = {"filter[postedDate][ge]": day, "filter[postedDate][le]": day, "page[size]": 5, "api_key": key}
+    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "reg-comments-weekly"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return int(json.load(r)["meta"]["totalElements"])
+
+
+def day_gaps(days: dict[str, int], api_total=None) -> list[str]:
+    """The week's missing days: each day with 0 posts in the mirror that regulations.gov's API shows posts for, or
+    that the API couldn't be asked about (a failed check holds too: the week can't be shown complete). A day with
+    0 in both is a quiet day (weekends and holidays often are), not a gap. Days the mirror has any posts for are
+    not checked: the mirror routinely runs 0-1.5% below the API, which isn't a missing day."""
+    api_total = api_total or api_day_total
+    gaps = []
+    for d, n in sorted(days.items()):
+        if n:
+            continue
+        try:
+            api = api_total(d)
+        except Exception as e:   # noqa: BLE001 - an unchecked day holds the week; the error is in the message
+            gaps.append(f"{d}: 0 posts in the mirror, and regulations.gov's API could not be checked "
+                        f"({type(e).__name__}: {str(e)[:120]})")
+            continue
+        if api:
+            gaps.append(f"{d}: 0 posts in the mirror, {api:,} on regulations.gov")
+    return gaps
 
 
 def week_bounds(today: date) -> tuple[date, date]:
@@ -136,4 +188,4 @@ def collect(today: date, src: str = SOURCE) -> dict:
     extra = ({"busiest": busiest_day(con, src, ids, ws, we), "history": history(con, src, ids),
               "info": docket_info(con, src, ids)} if ids else {"busiest": {}, "history": {}, "info": {}})
     return {"week_start": ws, "week_end": we, "today": today, "counts": counts, "candidates": cands,
-            "totals": week_totals(con, src, ws, we), "data_through": freshness(con, src, today), **extra}
+            "totals": week_totals(con, src, ws, we), "days": day_counts(con, src, ws, we), "data_through": freshness(con, src, today), **extra}
