@@ -470,3 +470,24 @@ def test_also_moving_counts_every_docket_that_met_the_rules():
     listed, left = report.also_moving({"counts": [], "today": date(2026, 11, 18)}, rows, top_n=0)
     assert [r["docket_id"] for r in listed][0] == f"C-{n - 1}"   # the busiest closes last
     assert left == n - report.ALSO_N
+
+
+def test_a_day_a_person_accepts_going_without_is_built_and_said_plainly(monkeypatch, tmp_path):
+    # 2026-12-01: a day the mirror never loads would hold the week for good; a manual run can accept it, and the
+    # email says so with regulations.gov's number
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--accept-missing", "2026-11-01",
+                     days=_days(d6=0), api={"2026-11-01": 62})
+    assert code == 0 and out["written"] == "true"
+    md = (tmp_path / "digests" / "2026-10-26.md").read_text()
+    assert "These counts leave out Nov 1" in md and "62 comments" in md
+
+
+def test_accepting_one_day_does_not_excuse_another(monkeypatch, tmp_path):
+    code, out = _run(monkeypatch, tmp_path, "2026-11-02", "--accept-missing", "2026-11-01",
+                     days=_days(d5=0, d6=0), api={"2026-10-31": 40, "2026-11-01": 62})
+    assert code == 3 and out["written"] == "false"
+
+
+def test_the_scheduled_run_never_passes_an_accepted_day():
+    wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "weekly.yml").read_text()
+    assert "ACCEPT: ${{ !inputs.scheduled && inputs.accept_missing || '' }}" in wf

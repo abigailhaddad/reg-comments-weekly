@@ -326,6 +326,13 @@ def also_line(r: dict, names: dict[str, str]) -> str:
                                  bits="; ".join(bits))
 
 
+def fmt_day(d: str) -> str:
+    """'Nov 29' from '2026-11-29'."""
+    from datetime import date as _d
+    x = _d.fromisoformat(d)
+    return f"{x:%b} {x.day}"
+
+
 def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] | None = None,
            sample_cost: float = 0.0, style: str = "table", opening: dict | None = None) -> str:
     names = names if names is not None else agency_names()
@@ -335,6 +342,8 @@ def render(data: dict, names: dict[str, str] | None = None, samples: list[dict] 
     L = ["# " + T["heading"].format(name=T["name"], week=fmt_week(ws, we)), ""]
     if style == "story":
         L += story(data, names, samples, rows, opening=opening)
+        for d, n in data.get("missing_accepted") or []:   # run.py --accept-missing: said plainly, with the number
+            L += ["", T["missing_day"].format(day=fmt_day(d), n=f"{n:,}")]
         top_n = STORY_TABLE_N
         if data["data_through"] and data["data_through"] < we.isoformat():
             L += ["", T["mirror_short"].format(date=data['data_through'])]

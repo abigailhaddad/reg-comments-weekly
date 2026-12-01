@@ -188,6 +188,8 @@ text:
   # the digest, both styles
   through: "Counts through {day}. "
   through_unknown: "Counts through: unknown. "
+  # a day a person accepted going without (run.py --accept-missing, manual runs only; 2026-12-01)
+  missing_day: "These counts leave out {day}: the comment data this email counts from never loaded it, and regulations.gov lists {n} comments posted that day."
   mirror_short: >-
     ⚠️ The mirror only has posts through {date}, before the end of this week, so the last days are missing and these
     counts are low.

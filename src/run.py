@@ -112,6 +112,9 @@ def main() -> int:
     ap.add_argument("--style", choices=("story", "table"), default="story", help="narrative digest (default) or tables only")
     ap.add_argument("--allow-short", action="store_true",
                     help="write the digest even when the mirror stops before the week's end (it says so)")
+    ap.add_argument("--accept-missing", action="append", default=[], metavar="YYYY-MM-DD",
+                    help="a day the mirror never loaded that a person has decided to go without (a manual run only); "
+                         "the email says its comments are not counted")
     ap.add_argument("--cap", type=float, help="this run's Claude spending limit in USD (default: "
                                               "spend.cap_usd_per_run in config/reg-comments-weekly.yaml)")
     a = ap.parse_args()
@@ -139,7 +142,11 @@ def main() -> int:
             build = False
     if build:
         # days after data_through are short, not missing (held above unless --allow-short, which says so)
-        if gaps := collect.day_gaps({d: n for d, n in data["days"].items() if d <= (data["data_through"] or "")}):
+        accepted = set(a.accept_missing)
+        checked = {d: n for d, n in data["days"].items() if d <= (data["data_through"] or "") and d not in accepted}
+        data["missing_accepted"] = [(d, collect.api_day_total(d)) for d in sorted(accepted)
+                                    if d in data["days"] and not data["days"][d]]
+        if gaps := collect.day_gaps(checked):
             held = (f"the mirror is missing {len(gaps)} day(s) of the week {ws} to {we}: " + "; ".join(gaps)
                     + f". Not writing {out.name}. Rerun once the mirror has the day(s).")
             print(f"HELD: {held}")
