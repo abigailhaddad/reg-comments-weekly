@@ -29,6 +29,7 @@ import re
 from datetime import date
 
 from money import rounded_from
+import spend
 from settings import CONFIG
 
 _CFG = CONFIG["opening"]   # config/reg-comments-weekly.yaml
@@ -101,8 +102,11 @@ PROMPT = _CFG["prompt"]
 
 
 def call_model(client, ftext: str) -> tuple[list[dict], float]:
-    r = client.messages.create(model=MODEL, max_tokens=4000, messages=[{"role": "user", "content": PROMPT.format(facts=ftext, voice=VOICE)}],
+    prompt = PROMPT.format(facts=ftext, voice=VOICE)
+    spend.LEDGER.check(MODEL, prompt, 4000, "opening")   # spend.CapReached: no call
+    r = client.messages.create(model=MODEL, max_tokens=4000, messages=[{"role": "user", "content": prompt}],
                                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}})
+    spend.LEDGER.add(MODEL, r.usage, "opening")
     pin, pout = PRICES[MODEL]
     cost = (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
     if r.stop_reason != "end_turn":
@@ -233,12 +237,15 @@ def problems(sentences: list[dict], f: dict, items: dict) -> list[str]:
 
 
 def write(client, data: dict, rows: list[dict], names: dict[str, str], dockets: list[str]) -> dict:
-    """{"status": kept|dropped|error|skipped, "text", "sources", "problems", "cost_usd"}. Never raises."""
+    """{"status": kept|dropped|error|skipped, "text", "sources", "problems", "cost_usd"}. Only the spending limit
+    (spend.CapReached) raises."""
     f, items = facts(data, rows, names, dockets)
     if not items:
         return {"status": "skipped", "text": None, "sources": [], "problems": ["no dockets"], "cost_usd": 0.0}
     try:
         sentences, cost = call_model(client, facts_text(f))
+    except spend.CapReached:   # the spending limit stops the run (run.py), not "no opening"
+        raise
     except Exception as exc:  # noqa: BLE001 - any failure means no opening
         return {"status": "error", "text": None, "sources": [], "problems": [f"{type(exc).__name__}: {exc}"[:300]],
                 "cost_usd": 0.0}

@@ -28,6 +28,7 @@ from datetime import date
 from pathlib import Path
 
 from collect import quote_list
+import spend
 from settings import CONFIG
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,8 +174,10 @@ class CallFailed(RuntimeError):
 
 
 def call(client, model: str, prompt: str, schema: dict) -> tuple[dict, float]:
+    spend.LEDGER.check(model, prompt, 4000, f"sample ({model})")   # spend.CapReached: no call
     r = client.messages.create(model=model, max_tokens=4000, messages=[{"role": "user", "content": prompt}],
                                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}})
+    spend.LEDGER.add(model, r.usage, f"sample ({model})")
     pin, pout = PRICES[model]
     cost = (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
     if r.stop_reason in ("refusal", "max_tokens"):
@@ -247,6 +250,8 @@ def verify_citations(client, title: str, sentences: list[dict], texts: list[str]
             for a in out["checks"]:
                 if 1 <= a["pair"] <= len(pairs) and a["pair"] not in answers:
                     answers[a["pair"]] = a
+        except spend.CapReached:   # the spending limit stops the run (run.py), not "no links"
+            raise
         except Exception as e:   # no links rather than unchecked links; the summary itself stays
             cost = getattr(e, "cost", 0.0)
             error = f"{type(e).__name__}: {e}"[:200]
@@ -285,6 +290,8 @@ def summarize_docket(client, docket: str, title: str, total: int, rows: dict[str
         second, c2 = call(client, CHECK_MODEL, CHECK_PROMPT.format(title=title or docket, body=body), CHECK_SCHEMA)
         spent += c2
         labels2 = validate(second, n)
+    except spend.CapReached:   # the spending limit stops the run (run.py), not an error line in the digest
+        raise
     except Exception as e:   # recorded in the digest, with what was already spent
         spent += getattr(e, "cost", 0.0)
         result.update(error=f"{type(e).__name__}: {e}"[:200], cost_usd=round(spent, 4))

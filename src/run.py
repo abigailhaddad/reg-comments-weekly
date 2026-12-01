@@ -31,6 +31,7 @@ from topic_mail import HELD_EXIT  # noqa: E402
 
 import collect  # noqa: E402
 import report  # noqa: E402
+import spend  # noqa: E402
 
 HELD = HELD_EXIT   # 3: the week is held, not built
 
@@ -50,7 +51,8 @@ def email_sent(ws) -> bool:
 
 
 def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
-    """A random sample summarized for each of the top dockets. A failure is recorded, not skipped."""
+    """A random sample summarized for each of the top dockets. A failure is recorded, not skipped; the spending limit
+    (spend.CapReached) raises. main writes digests/samples/<week>.json (save_samples) once the opening is done too."""
     import duckdb
 
     import sample
@@ -61,15 +63,20 @@ def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
             ids = sample.sample_ids(con, a.src, d, ws, data["week_end"], a.sample_size)
             r = sample.summarize_docket(client, d, data["info"].get(d, {}).get("title", ""), c["this_week"],
                                         sample.fetch_rows(con, a.src, ids), ids)
+        except spend.CapReached:   # the spending limit stops the run (main) before anything is written
+            raise
         except Exception as e:   # loud in the digest, never silently dropped
             r = {"docket_id": d, "error": f"{type(e).__name__}: {e}"[:200]}
         results.append(r)
         cost += r.get("cost_usd", 0.0)
+    return results, cost
+
+
+def save_samples(results: list[dict], cost: float, a, ws) -> None:
     path = ROOT / "digests" / "samples" / f"{ws}.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps({"week_start": str(ws), "sample_size": a.sample_size, "results": results,
                                 "cost_usd": round(cost, 4)}, indent=1, ensure_ascii=False))
-    return results, cost
 
 
 def written_opening(data: dict, ws) -> dict:
@@ -104,6 +111,8 @@ def main() -> int:
     ap.add_argument("--style", choices=("story", "table"), default="story", help="narrative digest (default) or tables only")
     ap.add_argument("--allow-short", action="store_true",
                     help="write the digest even when the mirror stops before the week's end (it says so)")
+    ap.add_argument("--cap", type=float, help="this run's Claude spending limit in USD (default: "
+                                              "spend.cap_usd_per_run in config/reg-comments-weekly.yaml)")
     a = ap.parse_args()
     today = date.fromisoformat(a.today) if a.today else date.today()
 
@@ -130,9 +139,19 @@ def main() -> int:
     if build:
         out.parent.mkdir(exist_ok=True)
         samples, sample_cost = None, 0.0
+        spend.LEDGER = spend.Ledger(spend.CAP_USD if a.cap is None else a.cap)   # this run's spending, from zero
+        try:
+            if a.samples:
+                samples, sample_cost = sampled_summaries(data, a, ws)
+            opening = written_opening(data, ws) if a.opening and a.style == "story" else None
+        except spend.CapReached as e:
+            # before the samples, opening, CSV or digest file is written: nothing to commit, open as an issue or
+            # email; the step and the run fail (no written=/file= output, so the later steps don't run either)
+            print(spend.error_line(e), file=sys.stderr)
+            return spend.CAP_EXIT
+        print(f"Claude spend: {json.dumps(spend.LEDGER.as_dict())}")
         if a.samples:
-            samples, sample_cost = sampled_summaries(data, a, ws)
-        opening = written_opening(data, ws) if a.opening and a.style == "story" else None
+            save_samples(samples, sample_cost, a, ws)
         csv_path = ROOT / "digests" / "data" / f"{ws}.csv"
         csv_path.parent.mkdir(exist_ok=True)
         with open(csv_path, "w", newline="", encoding="utf-8") as fh:

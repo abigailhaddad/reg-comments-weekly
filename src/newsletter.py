@@ -40,6 +40,7 @@ from topic_mail import HELD_EXIT, send  # noqa: E402
 
 import collect  # noqa: E402
 import report  # noqa: E402
+import spend  # noqa: E402
 import subject as subject_line  # noqa: E402
 from report import T  # noqa: E402
 
@@ -211,6 +212,8 @@ def main(argv=None, today: date | None = None) -> int:
     ap.add_argument("--preview-to", action="append", default=[], metavar="EMAIL",
                     help="also email a test copy of the draft to this address (repeatable)")
     ap.add_argument("--print", action="store_true", help="print the email and exit")
+    ap.add_argument("--cap", type=float, help="this run's Claude spending limit in USD (default: "
+                                              "spend.cap_usd_per_run in config/reg-comments-weekly.yaml)")
     a = ap.parse_args(argv)
     if a.example and a.mode == "send":
         ap.error("--example never sends")
@@ -218,7 +221,14 @@ def main(argv=None, today: date | None = None) -> int:
     if os.environ.get("ANTHROPIC_API_KEY"):   # the subject's model call; without a key, the fallback subject
         from sample import make_client
         client = make_client()
-    subject, body = build(a.digest, client=client)
+    # the run's limit covers the week's samples and opening (run.py) too: start from what they cost
+    spend.LEDGER = spend.Ledger(spend.CAP_USD if a.cap is None else a.cap,
+                                spent=spend.recorded(a.digest.parent, a.digest.stem))
+    try:
+        subject, body = build(a.digest, client=client)
+    except spend.CapReached as e:   # before anything is drafted or sent; the step and the run fail
+        print(spend.error_line(e), file=sys.stderr)
+        return spend.CAP_EXIT
     if a.print:
         print(subject + "\n\n" + body)
         return 0

@@ -62,6 +62,8 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Exit 4 (here or in the email step): the run's Claude spending limit was reached (src/spend.py). Nothing was
+      # written, so nothing is committed, opened as an issue or emailed; the run fails and the notify job opens an issue.
       - id: run
         name: Count last week's comments and write the digest
         if: ${{ !inputs.example }}

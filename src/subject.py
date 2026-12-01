@@ -21,6 +21,7 @@ import re
 
 from opening import ADVICE, ALLOWED_CAPS, HYPE, META, MOST_COMMENTS, QUANTITY, STANCE, norm
 from report import T
+import spend
 from settings import CONFIG
 
 _CFG = CONFIG["subject"]
@@ -123,9 +124,12 @@ def choose(options: list, top: dict, max_chars: int) -> tuple[str | None, list[d
 
 def call_model(client, top: dict) -> tuple[list[str], float]:
     prompt = _CFG["prompt"].replace("<<MAX>>", str(room())).replace("<<PREFIX>>", prefix())
+    content = prompt + "\n" + card(top)
+    spend.LEDGER.check(MODEL, content, _CFG["max_tokens"], "subject")   # spend.CapReached: no call
     r = client.messages.create(model=MODEL, max_tokens=_CFG["max_tokens"],
-                               messages=[{"role": "user", "content": prompt + "\n" + card(top)}],
+                               messages=[{"role": "user", "content": content}],
                                output_config={"effort": _CFG["effort"], "format": {"type": "json_schema", "schema": SCHEMA}})
+    spend.LEDGER.add(MODEL, r.usage, "subject")
     pin, pout = PRICES[MODEL]
     cost = (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
     if r.stop_reason != "end_turn":
@@ -135,7 +139,7 @@ def call_model(client, top: dict) -> tuple[list[str], float]:
 
 def make(top: dict | None, client=None) -> tuple[str, dict]:
     """(subject, log). top: {"title", "agency", "code", "docket"} of the email's top item, or None. client: an
-    Anthropic client, or None for no call (the fallback). Never raises."""
+    Anthropic client, or None for no call (the fallback). Only the spending limit (spend.CapReached) raises."""
     if not top:
         return T["name"], {"source": "name only: no top item"}
     log: dict = {"source": "fallback: title cut at a word"}
@@ -146,6 +150,8 @@ def make(top: dict | None, client=None) -> tuple[str, dict]:
             written, turned_down = choose(options, top, room())
             log = {"options": options, "turned_down": turned_down, "cost_usd": round(cost, 5), "model": MODEL,
                    "source": "model" if written else log["source"]}
+        except spend.CapReached:   # the spending limit stops the run (newsletter.py), not the fallback subject
+            raise
         except Exception as exc:  # noqa: BLE001 - any failure means the fallback
             log["error"] = f"{type(exc).__name__}: {exc}"[:300]
     top_text = written or cut(clean_title(top["title"]), room())
