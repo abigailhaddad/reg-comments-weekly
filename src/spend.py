@@ -9,8 +9,8 @@ way CapReached is raised and the step exits CAP_EXIT: run.py before the digest, 
 (so nothing is committed, opened as an issue or emailed), newsletter.py before the email is drafted or sent. The
 newsletter step starts from what the week's samples and opening cost (their files' cost_usd). No partial email.
 
-Prices: the config has a price table for each step (opening, sample, subject) and they disagree on Sonnet 5.5 (opening
-$3 / $15, sample $2 / $10 per million tokens); every call here is counted at the highest price any table gives.
+Prices: the config has a price table for each step (opening, sample, subject); they must agree (tests/test_spend_cap.py
+pins them to the list prices). Should they ever differ, every call here is counted at the highest price any table gives.
 """
 from __future__ import annotations
 
