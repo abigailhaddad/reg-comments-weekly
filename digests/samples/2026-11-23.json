@@ -1,0 +1,1434 @@
+{
+ "week_start": "2026-11-23",
+ "sample_size": 25,
+ "results": [
+  {
+   "docket_id": "NOAA-NMFS-2026-2410",
+   "sample_size": 25,
+   "total_posted": 15816,
+   "comment_ids": [
+    "NOAA-NMFS-2026-2410-8267",
+    "NOAA-NMFS-2026-2410-10268",
+    "NOAA-NMFS-2026-2410-3311",
+    "NOAA-NMFS-2026-2410-9726",
+    "NOAA-NMFS-2026-2410-16918",
+    "NOAA-NMFS-2026-2410-7875",
+    "NOAA-NMFS-2026-2410-10885",
+    "NOAA-NMFS-2026-2410-6930",
+    "NOAA-NMFS-2026-2410-13392",
+    "NOAA-NMFS-2026-2410-16956",
+    "NOAA-NMFS-2026-2410-13772",
+    "NOAA-NMFS-2026-2410-9809",
+    "NOAA-NMFS-2026-2410-16582",
+    "NOAA-NMFS-2026-2410-9340",
+    "NOAA-NMFS-2026-2410-13425",
+    "NOAA-NMFS-2026-2410-15871",
+    "NOAA-NMFS-2026-2410-8577",
+    "NOAA-NMFS-2026-2410-9882",
+    "NOAA-NMFS-2026-2410-17905",
+    "NOAA-NMFS-2026-2410-16816",
+    "NOAA-NMFS-2026-2410-16371",
+    "NOAA-NMFS-2026-2410-15779",
+    "NOAA-NMFS-2026-2410-11162",
+    "NOAA-NMFS-2026-2410-16128",
+    "NOAA-NMFS-2026-2410-10039"
+   ],
+   "no_text": [],
+   "readable_ids": [
+    "NOAA-NMFS-2026-2410-8267",
+    "NOAA-NMFS-2026-2410-10268",
+    "NOAA-NMFS-2026-2410-3311",
+    "NOAA-NMFS-2026-2410-9726",
+    "NOAA-NMFS-2026-2410-16918",
+    "NOAA-NMFS-2026-2410-7875",
+    "NOAA-NMFS-2026-2410-10885",
+    "NOAA-NMFS-2026-2410-6930",
+    "NOAA-NMFS-2026-2410-13392",
+    "NOAA-NMFS-2026-2410-16956",
+    "NOAA-NMFS-2026-2410-13772",
+    "NOAA-NMFS-2026-2410-9809",
+    "NOAA-NMFS-2026-2410-16582",
+    "NOAA-NMFS-2026-2410-9340",
+    "NOAA-NMFS-2026-2410-13425",
+    "NOAA-NMFS-2026-2410-15871",
+    "NOAA-NMFS-2026-2410-8577",
+    "NOAA-NMFS-2026-2410-9882",
+    "NOAA-NMFS-2026-2410-17905",
+    "NOAA-NMFS-2026-2410-16816",
+    "NOAA-NMFS-2026-2410-16371",
+    "NOAA-NMFS-2026-2410-15779",
+    "NOAA-NMFS-2026-2410-11162",
+    "NOAA-NMFS-2026-2410-16128",
+    "NOAA-NMFS-2026-2410-10039"
+   ],
+   "text_sha256": {
+    "NOAA-NMFS-2026-2410-8267": "cf61ac1913bad2b9aa58cd1f4070aba2a58669b5744dab9f8ce9098487a3289b",
+    "NOAA-NMFS-2026-2410-10268": "d87e7bf945f60e36525b960fc41c8bfd715cb0331b89e54bc3ed7b9775b40f65",
+    "NOAA-NMFS-2026-2410-3311": "8b16a3e85efd75e47893ce619b39afa0bcc16b69c412218daa3b42410c31a443",
+    "NOAA-NMFS-2026-2410-9726": "27339013110f7b2b755472fd844295d215b8ee0d74bf5fc2225e99e26e6bed4b",
+    "NOAA-NMFS-2026-2410-16918": "026400ee3c4f9c5e96f934554f4b828cfcbf69df697bff83f82095814812eb08",
+    "NOAA-NMFS-2026-2410-7875": "46c945dfe97566d707a60b235a983e0d401c2088406aaddce94e0e3112c32f80",
+    "NOAA-NMFS-2026-2410-10885": "a63a4498f7eff8df815a9b9476088f64ca0f6673ac1d0268e64ba91a47f64f18",
+    "NOAA-NMFS-2026-2410-6930": "9d9cc62afcce9ab5bd846840bc694ba540758e232f4a65fdbb20d934aed3aa98",
+    "NOAA-NMFS-2026-2410-13392": "6946adda3cd8e819e02adabbd038d124fb1bb8a0b141aa176f0a391cd5d7e623",
+    "NOAA-NMFS-2026-2410-16956": "28f1f18d69016aa954f1222599179145ee6bbd4e2e403a36fd4da7eae8b0f360",
+    "NOAA-NMFS-2026-2410-13772": "48f9b2f8ef1430e2074ed0f808bd0e948c4f9f0a042aaae53de489fe572881a9",
+    "NOAA-NMFS-2026-2410-9809": "4c09f59c3111b36d479527cef21da411d44458c9c31339ea7e2fead42384792f",
+    "NOAA-NMFS-2026-2410-16582": "798facb8d3181a99efdd9f0bb3246fc02d4f427aa4bbb0d4fed11d9a4f8e85c2",
+    "NOAA-NMFS-2026-2410-9340": "0308d7bf32f9e0a64b3b9161fada6f5918784af8a07d34ed083861621aa43c70",
+    "NOAA-NMFS-2026-2410-13425": "1900e0eb4e2195e7c27934fed9e8847dcc79049b8f3ea57331f1ec5eb997372c",
+    "NOAA-NMFS-2026-2410-15871": "2c536f9d49bd38b70542f850fe2e27475fbc498c691dec03f0e5dde46210ff00",
+    "NOAA-NMFS-2026-2410-8577": "c5dfc38b05b64ac46a35a698f2c1aa2b6895ed398e415cbdc2f2f8a0dd87cc79",
+    "NOAA-NMFS-2026-2410-9882": "e01f2b1bebc92b9ac7f80c0631fc230d9a0138c04d5dc81077a99eead39c9191",
+    "NOAA-NMFS-2026-2410-17905": "0fb59f3f3f659dcda8dfcba4c525a35d9196a999427002025744ec7d3727daa6",
+    "NOAA-NMFS-2026-2410-16816": "3dc22e001163eadddc6106fd8d5b9f0de7ad843164dce141c1656139d1b589fd",
+    "NOAA-NMFS-2026-2410-16371": "fe7d6ae8820644c5d304afda13ce78898f1b9158b9f13d1f3517bf3e76b7d31f",
+    "NOAA-NMFS-2026-2410-15779": "e9ec89efe0c9c784a171981998316144b18db860dafd01659d14cca7bbe3819b",
+    "NOAA-NMFS-2026-2410-11162": "8d5b28a28edd61e43b3855a420f962d72e8fea5be0ae495839343097247045ac",
+    "NOAA-NMFS-2026-2410-16128": "7fcb11a88f80a85b3230c39e4dc7344022c8054ac6b3fc27dc650bb0209b686c",
+    "NOAA-NMFS-2026-2410-10039": "337d5351ab1c5d63ca2b43d5ba96291d872be5bf17e3377a2984adffa0b4ea42"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "All of the sampled comments are the same form letter, and every one opposes the proposed rule to allow commercial fishing in the monument expansion. The letters argue that public waters should serve public use, research and conservation instead of private gain, and that the monument's protected status should be kept. They say the proposal disregards unrebutted scientific opinion from earlier litigation that commercial fishing would harm the monument's ecosystems and species, which are already stressed by climate change. They warn of bycatch deaths among sea turtles and sharks, pollution from abandoned gear and vessels, and indirect harm to seabirds that depend on tuna. They also contend that fleets would mainly save on operating costs with no expected increase in catch, while protected areas tend to boost fish catch outside their borders through spillover, so opening the monument could undermine broader fishery sustainability.",
+   "summary_sentences": [
+    {
+     "sentence": "All of the sampled comments are the same form letter, and every one opposes the proposed rule to allow commercial fishing in the monument expansion.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "NOAA-NMFS-2026-2410-8267"
+      },
+      {
+       "number": 2,
+       "comment_id": "NOAA-NMFS-2026-2410-10268"
+      },
+      {
+       "number": 3,
+       "comment_id": "NOAA-NMFS-2026-2410-3311"
+      }
+     ]
+    },
+    {
+     "sentence": "The letters argue that public waters should serve public use, research and conservation instead of private gain, and that the monument's protected status should be kept.",
+     "cited": [
+      1,
+      12,
+      25
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "NOAA-NMFS-2026-2410-8267"
+      },
+      {
+       "number": 12,
+       "comment_id": "NOAA-NMFS-2026-2410-9809"
+      },
+      {
+       "number": 25,
+       "comment_id": "NOAA-NMFS-2026-2410-10039"
+      }
+     ]
+    },
+    {
+     "sentence": "They say the proposal disregards unrebutted scientific opinion from earlier litigation that commercial fishing would harm the monument's ecosystems and species, which are already stressed by climate change.",
+     "cited": [
+      4,
+      5,
+      6
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 4,
+       "comment_id": "NOAA-NMFS-2026-2410-9726"
+      },
+      {
+       "number": 5,
+       "comment_id": "NOAA-NMFS-2026-2410-16918"
+      },
+      {
+       "number": 6,
+       "comment_id": "NOAA-NMFS-2026-2410-7875"
+      }
+     ]
+    },
+    {
+     "sentence": "They warn of bycatch deaths among sea turtles and sharks, pollution from abandoned gear and vessels, and indirect harm to seabirds that depend on tuna.",
+     "cited": [
+      7,
+      8,
+      9
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 7,
+       "comment_id": "NOAA-NMFS-2026-2410-10885"
+      },
+      {
+       "number": 8,
+       "comment_id": "NOAA-NMFS-2026-2410-6930"
+      },
+      {
+       "number": 9,
+       "comment_id": "NOAA-NMFS-2026-2410-13392"
+      }
+     ]
+    },
+    {
+     "sentence": "They also contend that fleets would mainly save on operating costs with no expected increase in catch, while protected areas tend to boost fish catch outside their borders through spillover, so opening the monument could undermine broader fishery sustainability.",
+     "cited": [
+      10,
+      11,
+      13
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 10,
+       "comment_id": "NOAA-NMFS-2026-2410-16956"
+      },
+      {
+       "number": 11,
+       "comment_id": "NOAA-NMFS-2026-2410-13772"
+      },
+      {
+       "number": 13,
+       "comment_id": "NOAA-NMFS-2026-2410-16582"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 15,
+    "dropped": 0,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0019,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 25,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "NOAA-NMFS-2026-2410-8267": "oppose",
+    "NOAA-NMFS-2026-2410-10268": "oppose",
+    "NOAA-NMFS-2026-2410-3311": "oppose",
+    "NOAA-NMFS-2026-2410-9726": "oppose",
+    "NOAA-NMFS-2026-2410-16918": "oppose",
+    "NOAA-NMFS-2026-2410-7875": "oppose",
+    "NOAA-NMFS-2026-2410-10885": "oppose",
+    "NOAA-NMFS-2026-2410-6930": "oppose",
+    "NOAA-NMFS-2026-2410-13392": "oppose",
+    "NOAA-NMFS-2026-2410-16956": "oppose",
+    "NOAA-NMFS-2026-2410-13772": "oppose",
+    "NOAA-NMFS-2026-2410-9809": "oppose",
+    "NOAA-NMFS-2026-2410-16582": "oppose",
+    "NOAA-NMFS-2026-2410-9340": "oppose",
+    "NOAA-NMFS-2026-2410-13425": "oppose",
+    "NOAA-NMFS-2026-2410-15871": "oppose",
+    "NOAA-NMFS-2026-2410-8577": "oppose",
+    "NOAA-NMFS-2026-2410-9882": "oppose",
+    "NOAA-NMFS-2026-2410-17905": "oppose",
+    "NOAA-NMFS-2026-2410-16816": "oppose",
+    "NOAA-NMFS-2026-2410-16371": "oppose",
+    "NOAA-NMFS-2026-2410-15779": "oppose",
+    "NOAA-NMFS-2026-2410-11162": "oppose",
+    "NOAA-NMFS-2026-2410-16128": "oppose",
+    "NOAA-NMFS-2026-2410-10039": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Public waters for conservation, not private gain",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "NOAA-NMFS-2026-2410-8267",
+      "NOAA-NMFS-2026-2410-10268",
+      "NOAA-NMFS-2026-2410-3311",
+      "NOAA-NMFS-2026-2410-9726",
+      "NOAA-NMFS-2026-2410-16918",
+      "NOAA-NMFS-2026-2410-7875",
+      "NOAA-NMFS-2026-2410-10885",
+      "NOAA-NMFS-2026-2410-6930",
+      "NOAA-NMFS-2026-2410-13392",
+      "NOAA-NMFS-2026-2410-16956",
+      "NOAA-NMFS-2026-2410-13772",
+      "NOAA-NMFS-2026-2410-9809",
+      "NOAA-NMFS-2026-2410-16582",
+      "NOAA-NMFS-2026-2410-9340",
+      "NOAA-NMFS-2026-2410-13425",
+      "NOAA-NMFS-2026-2410-15871",
+      "NOAA-NMFS-2026-2410-8577",
+      "NOAA-NMFS-2026-2410-9882",
+      "NOAA-NMFS-2026-2410-17905",
+      "NOAA-NMFS-2026-2410-16816",
+      "NOAA-NMFS-2026-2410-16371",
+      "NOAA-NMFS-2026-2410-15779",
+      "NOAA-NMFS-2026-2410-11162",
+      "NOAA-NMFS-2026-2410-16128",
+      "NOAA-NMFS-2026-2410-10039"
+     ]
+    },
+    {
+     "label": "Bycatch and harm to turtles, sharks and seabirds",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "NOAA-NMFS-2026-2410-8267",
+      "NOAA-NMFS-2026-2410-10268",
+      "NOAA-NMFS-2026-2410-3311",
+      "NOAA-NMFS-2026-2410-9726",
+      "NOAA-NMFS-2026-2410-16918",
+      "NOAA-NMFS-2026-2410-7875",
+      "NOAA-NMFS-2026-2410-10885",
+      "NOAA-NMFS-2026-2410-6930",
+      "NOAA-NMFS-2026-2410-13392",
+      "NOAA-NMFS-2026-2410-16956",
+      "NOAA-NMFS-2026-2410-13772",
+      "NOAA-NMFS-2026-2410-9809",
+      "NOAA-NMFS-2026-2410-16582",
+      "NOAA-NMFS-2026-2410-9340",
+      "NOAA-NMFS-2026-2410-13425",
+      "NOAA-NMFS-2026-2410-15871",
+      "NOAA-NMFS-2026-2410-8577",
+      "NOAA-NMFS-2026-2410-9882",
+      "NOAA-NMFS-2026-2410-17905",
+      "NOAA-NMFS-2026-2410-16816",
+      "NOAA-NMFS-2026-2410-16371",
+      "NOAA-NMFS-2026-2410-15779",
+      "NOAA-NMFS-2026-2410-11162",
+      "NOAA-NMFS-2026-2410-16128",
+      "NOAA-NMFS-2026-2410-10039"
+     ]
+    },
+    {
+     "label": "Scientific evidence ignored",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "NOAA-NMFS-2026-2410-8267",
+      "NOAA-NMFS-2026-2410-10268",
+      "NOAA-NMFS-2026-2410-3311",
+      "NOAA-NMFS-2026-2410-9726",
+      "NOAA-NMFS-2026-2410-16918",
+      "NOAA-NMFS-2026-2410-7875",
+      "NOAA-NMFS-2026-2410-10885",
+      "NOAA-NMFS-2026-2410-6930",
+      "NOAA-NMFS-2026-2410-13392",
+      "NOAA-NMFS-2026-2410-16956",
+      "NOAA-NMFS-2026-2410-13772",
+      "NOAA-NMFS-2026-2410-9809",
+      "NOAA-NMFS-2026-2410-16582",
+      "NOAA-NMFS-2026-2410-9340",
+      "NOAA-NMFS-2026-2410-13425",
+      "NOAA-NMFS-2026-2410-15871",
+      "NOAA-NMFS-2026-2410-8577",
+      "NOAA-NMFS-2026-2410-9882",
+      "NOAA-NMFS-2026-2410-17905",
+      "NOAA-NMFS-2026-2410-16816",
+      "NOAA-NMFS-2026-2410-16371",
+      "NOAA-NMFS-2026-2410-15779",
+      "NOAA-NMFS-2026-2410-11162",
+      "NOAA-NMFS-2026-2410-16128",
+      "NOAA-NMFS-2026-2410-10039"
+     ]
+    },
+    {
+     "label": "No catch gain; protected areas spill over to fisheries",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "NOAA-NMFS-2026-2410-8267",
+      "NOAA-NMFS-2026-2410-10268",
+      "NOAA-NMFS-2026-2410-3311",
+      "NOAA-NMFS-2026-2410-9726",
+      "NOAA-NMFS-2026-2410-16918",
+      "NOAA-NMFS-2026-2410-7875",
+      "NOAA-NMFS-2026-2410-10885",
+      "NOAA-NMFS-2026-2410-6930",
+      "NOAA-NMFS-2026-2410-13392",
+      "NOAA-NMFS-2026-2410-16956",
+      "NOAA-NMFS-2026-2410-13772",
+      "NOAA-NMFS-2026-2410-9809",
+      "NOAA-NMFS-2026-2410-16582",
+      "NOAA-NMFS-2026-2410-9340",
+      "NOAA-NMFS-2026-2410-13425",
+      "NOAA-NMFS-2026-2410-15871",
+      "NOAA-NMFS-2026-2410-8577",
+      "NOAA-NMFS-2026-2410-9882",
+      "NOAA-NMFS-2026-2410-17905",
+      "NOAA-NMFS-2026-2410-16816",
+      "NOAA-NMFS-2026-2410-16371",
+      "NOAA-NMFS-2026-2410-15779",
+      "NOAA-NMFS-2026-2410-11162",
+      "NOAA-NMFS-2026-2410-16128",
+      "NOAA-NMFS-2026-2410-10039"
+     ]
+    },
+    {
+     "label": "Pollution and climate stress on ecosystem",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "NOAA-NMFS-2026-2410-8267",
+      "NOAA-NMFS-2026-2410-10268",
+      "NOAA-NMFS-2026-2410-3311",
+      "NOAA-NMFS-2026-2410-9726",
+      "NOAA-NMFS-2026-2410-16918",
+      "NOAA-NMFS-2026-2410-7875",
+      "NOAA-NMFS-2026-2410-10885",
+      "NOAA-NMFS-2026-2410-6930",
+      "NOAA-NMFS-2026-2410-13392",
+      "NOAA-NMFS-2026-2410-16956",
+      "NOAA-NMFS-2026-2410-13772",
+      "NOAA-NMFS-2026-2410-9809",
+      "NOAA-NMFS-2026-2410-16582",
+      "NOAA-NMFS-2026-2410-9340",
+      "NOAA-NMFS-2026-2410-13425",
+      "NOAA-NMFS-2026-2410-15871",
+      "NOAA-NMFS-2026-2410-8577",
+      "NOAA-NMFS-2026-2410-9882",
+      "NOAA-NMFS-2026-2410-17905",
+      "NOAA-NMFS-2026-2410-16816",
+      "NOAA-NMFS-2026-2410-16371",
+      "NOAA-NMFS-2026-2410-15779",
+      "NOAA-NMFS-2026-2410-11162",
+      "NOAA-NMFS-2026-2410-16128",
+      "NOAA-NMFS-2026-2410-10039"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 25,
+   "check_n": 25,
+   "check_disagree": [],
+   "cost_usd": 0.0497
+  },
+  {
+   "docket_id": "BLM-2026-0298",
+   "sample_size": 25,
+   "total_posted": 8441,
+   "comment_ids": [
+    "BLM-2026-0298-4795",
+    "BLM-2026-0298-1738",
+    "BLM-2026-0298-5685",
+    "BLM-2026-0298-1461",
+    "BLM-2026-0298-7264",
+    "BLM-2026-0298-0881",
+    "BLM-2026-0298-5519",
+    "BLM-2026-0298-2252",
+    "BLM-2026-0298-5313",
+    "BLM-2026-0298-2858",
+    "BLM-2026-0298-6086",
+    "BLM-2026-0298-2940",
+    "BLM-2026-0298-2047",
+    "BLM-2026-0298-3237",
+    "BLM-2026-0298-7505",
+    "BLM-2026-0298-6998",
+    "BLM-2026-0298-3664",
+    "BLM-2026-0298-6659",
+    "BLM-2026-0298-2932",
+    "BLM-2026-0298-0526",
+    "BLM-2026-0298-4521",
+    "BLM-2026-0298-1290",
+    "BLM-2026-0298-6842",
+    "BLM-2026-0298-5544",
+    "BLM-2026-0298-4640"
+   ],
+   "no_text": [
+    "BLM-2026-0298-5544"
+   ],
+   "readable_ids": [
+    "BLM-2026-0298-4795",
+    "BLM-2026-0298-1738",
+    "BLM-2026-0298-5685",
+    "BLM-2026-0298-1461",
+    "BLM-2026-0298-7264",
+    "BLM-2026-0298-0881",
+    "BLM-2026-0298-5519",
+    "BLM-2026-0298-2252",
+    "BLM-2026-0298-5313",
+    "BLM-2026-0298-2858",
+    "BLM-2026-0298-6086",
+    "BLM-2026-0298-2940",
+    "BLM-2026-0298-2047",
+    "BLM-2026-0298-3237",
+    "BLM-2026-0298-7505",
+    "BLM-2026-0298-6998",
+    "BLM-2026-0298-3664",
+    "BLM-2026-0298-6659",
+    "BLM-2026-0298-2932",
+    "BLM-2026-0298-0526",
+    "BLM-2026-0298-4521",
+    "BLM-2026-0298-1290",
+    "BLM-2026-0298-6842",
+    "BLM-2026-0298-4640"
+   ],
+   "text_sha256": {
+    "BLM-2026-0298-4795": "ed3fbeea03210c84cb3dd87624937a79779ca7b0b5fa45b0630f67db880e97f6",
+    "BLM-2026-0298-1738": "cbc86ccabb518c38f2bfc61b1ff458a73fd91952e1f5cf321e5ce48ca3cc8ea6",
+    "BLM-2026-0298-5685": "2345081bf9ccb5cc39a1b98160e27c1cad051be281bb063c2ddf7fd392056e8d",
+    "BLM-2026-0298-1461": "1fec54fb962bc645af909b33a7d26977b6b9bf6b1b1f4ad13b7233cd9cf39a03",
+    "BLM-2026-0298-7264": "a54cf0ece29ea28695754143e27b7e1512ec9870a39b3ec18e6acdb8a5b6de3c",
+    "BLM-2026-0298-0881": "a441ae8f740c062d85bb2e29456c4bfbdfc4bc9c6dd02fca4876cab61e3b62ec",
+    "BLM-2026-0298-5519": "5cb4cd05be03e9b217a49a56822d308f098e87632e1c2874dc562e5b160422bb",
+    "BLM-2026-0298-2252": "d8b0471904e5d14dc6f56de854bffe130247151239cf199e7a4c82795420400e",
+    "BLM-2026-0298-5313": "ed3fbeea03210c84cb3dd87624937a79779ca7b0b5fa45b0630f67db880e97f6",
+    "BLM-2026-0298-2858": "e6220daf40ca9e0235a1b0fb8c84955730d849519e7f3dec1e3c7dcc5adb03ff",
+    "BLM-2026-0298-6086": "81fc5395f0007eba48430fa1e3e5cb8bd387d976587e970f2da7b04c4c4eb65f",
+    "BLM-2026-0298-2940": "572ce9e11f12029a3b7d68ff1e105cf15964e63fa44949475e55a266f18004f8",
+    "BLM-2026-0298-2047": "6926cf365e905c3fe76037cf8c9bfb56a52ba93e84ddb9148dca80d864820c15",
+    "BLM-2026-0298-3237": "4938262711cc0f356d8bddcba741c29ed899f2ddeef5ad20bd475fba0d52d688",
+    "BLM-2026-0298-7505": "0a4f1ab2c7e0b72e11b02c1192ad32468b7938fbe4f67e3a8ace93d454281466",
+    "BLM-2026-0298-6998": "fe588f3a34e9927aac461785b8661db93b5ea7a1d29e23bd2b7c2ec226d9d1c2",
+    "BLM-2026-0298-3664": "6a9edff1ce479abc44105148f2a88d4d264f99060681b1a899aad1f043798de9",
+    "BLM-2026-0298-6659": "7a7e59da248ac3b494a115c6accdd6564b22cae9c22f65bce6e8f72e3da9df68",
+    "BLM-2026-0298-2932": "37ac102cd0dca323417d9feefe0555381dae65850c80fc2f6c2ae148f6b7a014",
+    "BLM-2026-0298-0526": "c8580d1df0c8e25e0889267673e04b792387e4bdf9e7fad3c996c527e50e3d39",
+    "BLM-2026-0298-4521": "939cfddd5e84229c05d1bdf903dfa2bf0c1797d2e887a07c1285dc3bf7008af6",
+    "BLM-2026-0298-1290": "8bfbb1eb172ca410e595f01a9c4559c0ef7fe1f5aa069f776d3b1f5f13372981",
+    "BLM-2026-0298-6842": "0411ad9c907aaafd88428ef453900f92a3210391a986d507993df97c1b8d6327",
+    "BLM-2026-0298-4640": "b974e6d0fdac5621aca54433626fd475ff8386420f3c177bf3dbaa4c087ced19"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     9
+    ],
+    [
+     2,
+     4,
+     5,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     17,
+     18,
+     19,
+     21,
+     23,
+     24
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Nearly every commenter in this sample opposes the proposed BLM planning revisions and asks that the agency withdraw or abandon them. A dominant concern is that cutting or weakening public comment periods and participation would shut communities out of decisions about public lands that belong to everyone. Many argue the rule weakens Areas of Critical Environmental Concern by shrinking them, easing their elimination, and removing the dedicated comment period and notice for designations. Commenters also object to narrowing the range of alternatives, including conservation options, and to reduced Tribal, state and local roles and weaker science-based review, saying 'streamlining' mainly favors drilling and mining interests. One comment is unrelated spam advertising a prescription drug, and does not address the rule.",
+   "summary_sentences": [
+    {
+     "sentence": "Nearly every commenter in this sample opposes the proposed BLM planning revisions and asks that the agency withdraw or abandon them.",
+     "cited": [
+      1,
+      20,
+      22
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "BLM-2026-0298-4795"
+      },
+      {
+       "number": 20,
+       "comment_id": "BLM-2026-0298-0526"
+      },
+      {
+       "number": 22,
+       "comment_id": "BLM-2026-0298-1290"
+      }
+     ]
+    },
+    {
+     "sentence": "A dominant concern is that cutting or weakening public comment periods and participation would shut communities out of decisions about public lands that belong to everyone.",
+     "cited": [
+      2,
+      3,
+      6
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 2,
+       "comment_id": "BLM-2026-0298-1738"
+      },
+      {
+       "number": 3,
+       "comment_id": "BLM-2026-0298-5685"
+      },
+      {
+       "number": 6,
+       "comment_id": "BLM-2026-0298-0881"
+      }
+     ]
+    },
+    {
+     "sentence": "Many argue the rule weakens Areas of Critical Environmental Concern by shrinking them, easing their elimination, and removing the dedicated comment period and notice for designations.",
+     "cited": [
+      22,
+      20,
+      1
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 22,
+       "comment_id": "BLM-2026-0298-1290"
+      },
+      {
+       "number": 20,
+       "comment_id": "BLM-2026-0298-0526"
+      },
+      {
+       "number": 1,
+       "comment_id": "BLM-2026-0298-4795"
+      }
+     ]
+    },
+    {
+     "sentence": "Commenters also object to narrowing the range of alternatives, including conservation options, and to reduced Tribal, state and local roles and weaker science-based review, saying 'streamlining' mainly favors drilling and mining interests.",
+     "cited": [
+      1,
+      2,
+      6
+     ],
+     "dropped": [
+      {
+       "number": 6,
+       "comment_id": "BLM-2026-0298-0881",
+       "reason": "check model: The comment only generally opposes reduced state, local, or tribal participation and public input; it does not address narrowing alternatives, science review, or streamlining favoring drilling and mining."
+      }
+     ],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "BLM-2026-0298-4795"
+      },
+      {
+       "number": 2,
+       "comment_id": "BLM-2026-0298-1738"
+      }
+     ]
+    },
+    {
+     "sentence": "One comment is unrelated spam advertising a prescription drug, and does not address the rule.",
+     "cited": [
+      7
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 7,
+       "comment_id": "BLM-2026-0298-5519"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 12,
+    "dropped": 1,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0011,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 23,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 1
+   },
+   "labels": {
+    "BLM-2026-0298-4795": "oppose",
+    "BLM-2026-0298-1738": "oppose",
+    "BLM-2026-0298-5685": "oppose",
+    "BLM-2026-0298-1461": "oppose",
+    "BLM-2026-0298-7264": "oppose",
+    "BLM-2026-0298-0881": "oppose",
+    "BLM-2026-0298-5519": "off_topic",
+    "BLM-2026-0298-2252": "oppose",
+    "BLM-2026-0298-5313": "oppose",
+    "BLM-2026-0298-2858": "oppose",
+    "BLM-2026-0298-6086": "oppose",
+    "BLM-2026-0298-2940": "oppose",
+    "BLM-2026-0298-2047": "oppose",
+    "BLM-2026-0298-3237": "oppose",
+    "BLM-2026-0298-7505": "oppose",
+    "BLM-2026-0298-6998": "oppose",
+    "BLM-2026-0298-3664": "oppose",
+    "BLM-2026-0298-6659": "oppose",
+    "BLM-2026-0298-2932": "oppose",
+    "BLM-2026-0298-0526": "oppose",
+    "BLM-2026-0298-4521": "oppose",
+    "BLM-2026-0298-1290": "oppose",
+    "BLM-2026-0298-6842": "oppose",
+    "BLM-2026-0298-4640": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Preserve public comment and participation",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-4795",
+      "BLM-2026-0298-1738",
+      "BLM-2026-0298-5685",
+      "BLM-2026-0298-1461",
+      "BLM-2026-0298-7264",
+      "BLM-2026-0298-0881",
+      "BLM-2026-0298-2252",
+      "BLM-2026-0298-5313",
+      "BLM-2026-0298-2858",
+      "BLM-2026-0298-6086",
+      "BLM-2026-0298-2940",
+      "BLM-2026-0298-2047",
+      "BLM-2026-0298-3237",
+      "BLM-2026-0298-7505",
+      "BLM-2026-0298-6998",
+      "BLM-2026-0298-3664",
+      "BLM-2026-0298-6659",
+      "BLM-2026-0298-2932",
+      "BLM-2026-0298-0526",
+      "BLM-2026-0298-4521",
+      "BLM-2026-0298-1290",
+      "BLM-2026-0298-6842",
+      "BLM-2026-0298-4640"
+     ]
+    },
+    {
+     "label": "Protect ACECs from weakening or elimination",
+     "indices": [
+      1,
+      2,
+      4,
+      5,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-4795",
+      "BLM-2026-0298-1738",
+      "BLM-2026-0298-1461",
+      "BLM-2026-0298-7264",
+      "BLM-2026-0298-2252",
+      "BLM-2026-0298-2858",
+      "BLM-2026-0298-6086",
+      "BLM-2026-0298-2940",
+      "BLM-2026-0298-2047",
+      "BLM-2026-0298-3237",
+      "BLM-2026-0298-7505",
+      "BLM-2026-0298-6998",
+      "BLM-2026-0298-3664",
+      "BLM-2026-0298-6659",
+      "BLM-2026-0298-2932",
+      "BLM-2026-0298-0526",
+      "BLM-2026-0298-4521",
+      "BLM-2026-0298-1290",
+      "BLM-2026-0298-6842",
+      "BLM-2026-0298-4640"
+     ]
+    },
+    {
+     "label": "Keep range of alternatives, including conservation options",
+     "indices": [
+      1,
+      2,
+      4,
+      5,
+      9,
+      16
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-4795",
+      "BLM-2026-0298-1738",
+      "BLM-2026-0298-1461",
+      "BLM-2026-0298-7264",
+      "BLM-2026-0298-5313",
+      "BLM-2026-0298-6998"
+     ]
+    },
+    {
+     "label": "'Streamlining' favors drilling and mining over public interest",
+     "indices": [
+      2,
+      3,
+      4,
+      5,
+      16
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-1738",
+      "BLM-2026-0298-5685",
+      "BLM-2026-0298-1461",
+      "BLM-2026-0298-7264",
+      "BLM-2026-0298-6998"
+     ]
+    },
+    {
+     "label": "Maintain Tribal, state and local roles",
+     "indices": [
+      1,
+      6,
+      9,
+      20
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-4795",
+      "BLM-2026-0298-0881",
+      "BLM-2026-0298-5313",
+      "BLM-2026-0298-0526"
+     ]
+    },
+    {
+     "label": "Rely on science and robust environmental review",
+     "indices": [
+      1,
+      2,
+      9,
+      20
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-4795",
+      "BLM-2026-0298-1738",
+      "BLM-2026-0298-5313",
+      "BLM-2026-0298-0526"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 24,
+   "check_n": 24,
+   "check_disagree": [],
+   "cost_usd": 0.0393
+  },
+  {
+   "docket_id": "FWS-R7-ES-2026-4357",
+   "sample_size": 25,
+   "total_posted": 6606,
+   "comment_ids": [
+    "FWS-R7-ES-2026-4357-4011",
+    "FWS-R7-ES-2026-4357-2200",
+    "FWS-R7-ES-2026-4357-1376",
+    "FWS-R7-ES-2026-4357-3597",
+    "FWS-R7-ES-2026-4357-2238",
+    "FWS-R7-ES-2026-4357-6730",
+    "FWS-R7-ES-2026-4357-2992",
+    "FWS-R7-ES-2026-4357-5855",
+    "FWS-R7-ES-2026-4357-5931",
+    "FWS-R7-ES-2026-4357-6181",
+    "FWS-R7-ES-2026-4357-2781",
+    "FWS-R7-ES-2026-4357-6403",
+    "FWS-R7-ES-2026-4357-3738",
+    "FWS-R7-ES-2026-4357-0833",
+    "FWS-R7-ES-2026-4357-0237",
+    "FWS-R7-ES-2026-4357-5585",
+    "FWS-R7-ES-2026-4357-2476",
+    "FWS-R7-ES-2026-4357-4947",
+    "FWS-R7-ES-2026-4357-4405",
+    "FWS-R7-ES-2026-4357-0402",
+    "FWS-R7-ES-2026-4357-0565",
+    "FWS-R7-ES-2026-4357-0527",
+    "FWS-R7-ES-2026-4357-3759",
+    "FWS-R7-ES-2026-4357-2384",
+    "FWS-R7-ES-2026-4357-5752"
+   ],
+   "no_text": [],
+   "readable_ids": [
+    "FWS-R7-ES-2026-4357-4011",
+    "FWS-R7-ES-2026-4357-2200",
+    "FWS-R7-ES-2026-4357-1376",
+    "FWS-R7-ES-2026-4357-3597",
+    "FWS-R7-ES-2026-4357-2238",
+    "FWS-R7-ES-2026-4357-6730",
+    "FWS-R7-ES-2026-4357-2992",
+    "FWS-R7-ES-2026-4357-5855",
+    "FWS-R7-ES-2026-4357-5931",
+    "FWS-R7-ES-2026-4357-6181",
+    "FWS-R7-ES-2026-4357-2781",
+    "FWS-R7-ES-2026-4357-6403",
+    "FWS-R7-ES-2026-4357-3738",
+    "FWS-R7-ES-2026-4357-0833",
+    "FWS-R7-ES-2026-4357-0237",
+    "FWS-R7-ES-2026-4357-5585",
+    "FWS-R7-ES-2026-4357-2476",
+    "FWS-R7-ES-2026-4357-4947",
+    "FWS-R7-ES-2026-4357-4405",
+    "FWS-R7-ES-2026-4357-0402",
+    "FWS-R7-ES-2026-4357-0565",
+    "FWS-R7-ES-2026-4357-0527",
+    "FWS-R7-ES-2026-4357-3759",
+    "FWS-R7-ES-2026-4357-2384",
+    "FWS-R7-ES-2026-4357-5752"
+   ],
+   "text_sha256": {
+    "FWS-R7-ES-2026-4357-4011": "3a20c28c77cbb3eb38dd4324799d2cdd5d7d26ead1d8c059f29e497c1b87cbb2",
+    "FWS-R7-ES-2026-4357-2200": "bf14c7a91fce4e46096e84b2e515431eea8de21806ef92072e63cf452bc961bc",
+    "FWS-R7-ES-2026-4357-1376": "fcb1d95532f947deb636b259d8817e3c2e5bdfc4c54d1ca5e07d54fd9486e9c5",
+    "FWS-R7-ES-2026-4357-3597": "e02a7a8e6dd3b6855419c4ca1c772780dd441661a7a6a9e1e6b24f3061809481",
+    "FWS-R7-ES-2026-4357-2238": "0f5b233b89df07988f5ae11fd111cfdb9acb463ed3575bbd146b96a49b1ed4bf",
+    "FWS-R7-ES-2026-4357-6730": "1a37b9ac9c19d49686fe2100b71a1b804477dc2192c4ddd26467b24b2ed2e115",
+    "FWS-R7-ES-2026-4357-2992": "4b496836738718c2b8935100083c86d01e44c9086deaa3fee368cfe86a6d8929",
+    "FWS-R7-ES-2026-4357-5855": "500806314cdf66580acda0227e2a9b52e558cd69e8512f22f6d333920e21800b",
+    "FWS-R7-ES-2026-4357-5931": "0a674ebba982bd77f0ada97699d9e53f6d5efbf4bc50ed66d0ba4c04c4b8178a",
+    "FWS-R7-ES-2026-4357-6181": "c2044edb6555245f19e6ceae0b4015639e2dac5d6396068844896fd4c08f37c0",
+    "FWS-R7-ES-2026-4357-2781": "2ee9b083c3d2c0765bad96d772677b5582e0b7bfbc623aaadda2c205ef68fe3b",
+    "FWS-R7-ES-2026-4357-6403": "5f3826f00fa5c668acdf0378fb9f7d6227e4b121cbd8ee7f01ca5c5418c8ca2e",
+    "FWS-R7-ES-2026-4357-3738": "2f0a8062841b245a91bcfb03dc4dc7bc3ec9b17f98335b32905dc3aec12068ad",
+    "FWS-R7-ES-2026-4357-0833": "3c4eddf70eb357a448cf46fc30c27888af6e1872e8a17f4d14face17906a9f46",
+    "FWS-R7-ES-2026-4357-0237": "8df22675c16320027ba1661c4685a17d887f5d2c237eac2f6ceb004cc773bb12",
+    "FWS-R7-ES-2026-4357-5585": "0be1749a0b4410c105bc68dbd198ce4587c59d031c6e46073e20ff61c8b5649e",
+    "FWS-R7-ES-2026-4357-2476": "32c34b8e9c23efededdb248dd7e799b1a167c5adae14a88d66b4e686f5b8523b",
+    "FWS-R7-ES-2026-4357-4947": "c9f27ab0e275f10f003d10413bdd2809f47a70c4bf6a936ed991c13a9321a2ca",
+    "FWS-R7-ES-2026-4357-4405": "d8e2e4b0e7a13fec51b0aa39c47e62338bbf3209929a164d5b720440c289b75a",
+    "FWS-R7-ES-2026-4357-0402": "57eefbc36858bf88b428ae6b3f66696441b22c5071f0c5455400f46dcd8f3dce",
+    "FWS-R7-ES-2026-4357-0565": "852a158cd9d185e382a0b46a2c0a980b72b319aa03885116a5b4acedeb19ee80",
+    "FWS-R7-ES-2026-4357-0527": "0da08226bd98e88f64bb39c8d3019d226fc758f0e66f52f369eb4f187ce91aa3",
+    "FWS-R7-ES-2026-4357-3759": "cbb3e24268a8b8529fcb18c0b0318eded4e2b79b8088ea100b14ba4ef356673d",
+    "FWS-R7-ES-2026-4357-2384": "8de8ae190ad03c1bdbd25182efb2c4680e25208b204c81564881b2f9f3fa8163",
+    "FWS-R7-ES-2026-4357-5752": "79ed09570080cf03b7ca4440b45b25bb9cb6f03ab6dba69c61352a5b382524fb"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Every commenter in this sample opposes the proposed authorization and asks the Fish and Wildlife Service to deny it and reject seismic exploration on the Coastal Plain of the Arctic Refuge. Many argue that the Coastal Plain is important denning habitat for a declining Southern Beaufort Sea polar bear population, and that seismic vehicles could lead mothers to abandon dens or crush them. Commenters say seismic work with heavy vehicles scars fragile tundra for decades and damages vegetation that protects permafrost. Several describe seismic testing as the first step toward oil and gas drilling, and warn of harm to caribou, migratory birds, Indigenous Gwich'in communities and the climate. One commenter points to survey limits that miss many dens, while another objects to the narrowed Endangered Species Act definition of harm, which they say removes accountability for crushed dens.",
+   "summary_sentences": [
+    {
+     "sentence": "Every commenter in this sample opposes the proposed authorization and asks the Fish and Wildlife Service to deny it and reject seismic exploration on the Coastal Plain of the Arctic Refuge.",
+     "cited": [
+      1,
+      6,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-4011"
+      },
+      {
+       "number": 6,
+       "comment_id": "FWS-R7-ES-2026-4357-6730"
+      },
+      {
+       "number": 15,
+       "comment_id": "FWS-R7-ES-2026-4357-0237"
+      }
+     ]
+    },
+    {
+     "sentence": "Many argue that the Coastal Plain is important denning habitat for a declining Southern Beaufort Sea polar bear population, and that seismic vehicles could lead mothers to abandon dens or crush them.",
+     "cited": [
+      1,
+      6,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-4011"
+      },
+      {
+       "number": 6,
+       "comment_id": "FWS-R7-ES-2026-4357-6730"
+      },
+      {
+       "number": 15,
+       "comment_id": "FWS-R7-ES-2026-4357-0237"
+      }
+     ]
+    },
+    {
+     "sentence": "Commenters say seismic work with heavy vehicles scars fragile tundra for decades and damages vegetation that protects permafrost.",
+     "cited": [
+      2,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-2200"
+      },
+      {
+       "number": 15,
+       "comment_id": "FWS-R7-ES-2026-4357-0237"
+      }
+     ]
+    },
+    {
+     "sentence": "Several describe seismic testing as the first step toward oil and gas drilling, and warn of harm to caribou, migratory birds, Indigenous Gwich'in communities and the climate.",
+     "cited": [
+      1,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-4011"
+      },
+      {
+       "number": 15,
+       "comment_id": "FWS-R7-ES-2026-4357-0237"
+      }
+     ]
+    },
+    {
+     "sentence": "One commenter points to survey limits that miss many dens, while another objects to the narrowed Endangered Species Act definition of harm, which they say removes accountability for crushed dens.",
+     "cited": [
+      6,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 6,
+       "comment_id": "FWS-R7-ES-2026-4357-6730"
+      },
+      {
+       "number": 15,
+       "comment_id": "FWS-R7-ES-2026-4357-0237"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 12,
+    "dropped": 0,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0018,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 25,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "FWS-R7-ES-2026-4357-4011": "oppose",
+    "FWS-R7-ES-2026-4357-2200": "oppose",
+    "FWS-R7-ES-2026-4357-1376": "oppose",
+    "FWS-R7-ES-2026-4357-3597": "oppose",
+    "FWS-R7-ES-2026-4357-2238": "oppose",
+    "FWS-R7-ES-2026-4357-6730": "oppose",
+    "FWS-R7-ES-2026-4357-2992": "oppose",
+    "FWS-R7-ES-2026-4357-5855": "oppose",
+    "FWS-R7-ES-2026-4357-5931": "oppose",
+    "FWS-R7-ES-2026-4357-6181": "oppose",
+    "FWS-R7-ES-2026-4357-2781": "oppose",
+    "FWS-R7-ES-2026-4357-6403": "oppose",
+    "FWS-R7-ES-2026-4357-3738": "oppose",
+    "FWS-R7-ES-2026-4357-0833": "oppose",
+    "FWS-R7-ES-2026-4357-0237": "oppose",
+    "FWS-R7-ES-2026-4357-5585": "oppose",
+    "FWS-R7-ES-2026-4357-2476": "oppose",
+    "FWS-R7-ES-2026-4357-4947": "oppose",
+    "FWS-R7-ES-2026-4357-4405": "oppose",
+    "FWS-R7-ES-2026-4357-0402": "oppose",
+    "FWS-R7-ES-2026-4357-0565": "oppose",
+    "FWS-R7-ES-2026-4357-0527": "oppose",
+    "FWS-R7-ES-2026-4357-3759": "oppose",
+    "FWS-R7-ES-2026-4357-2384": "oppose",
+    "FWS-R7-ES-2026-4357-5752": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Polar bear denning and harassment risk",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-4011",
+      "FWS-R7-ES-2026-4357-2200",
+      "FWS-R7-ES-2026-4357-1376",
+      "FWS-R7-ES-2026-4357-3597",
+      "FWS-R7-ES-2026-4357-2238",
+      "FWS-R7-ES-2026-4357-6730",
+      "FWS-R7-ES-2026-4357-2992",
+      "FWS-R7-ES-2026-4357-5855",
+      "FWS-R7-ES-2026-4357-5931",
+      "FWS-R7-ES-2026-4357-6181",
+      "FWS-R7-ES-2026-4357-2781",
+      "FWS-R7-ES-2026-4357-6403",
+      "FWS-R7-ES-2026-4357-3738",
+      "FWS-R7-ES-2026-4357-0833",
+      "FWS-R7-ES-2026-4357-0237",
+      "FWS-R7-ES-2026-4357-5585",
+      "FWS-R7-ES-2026-4357-2476",
+      "FWS-R7-ES-2026-4357-4947",
+      "FWS-R7-ES-2026-4357-4405",
+      "FWS-R7-ES-2026-4357-0402",
+      "FWS-R7-ES-2026-4357-0565",
+      "FWS-R7-ES-2026-4357-0527",
+      "FWS-R7-ES-2026-4357-3759",
+      "FWS-R7-ES-2026-4357-2384",
+      "FWS-R7-ES-2026-4357-5752"
+     ]
+    },
+    {
+     "label": "Tundra and permafrost damage from heavy vehicles",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      15,
+      16
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-4011",
+      "FWS-R7-ES-2026-4357-2200",
+      "FWS-R7-ES-2026-4357-1376",
+      "FWS-R7-ES-2026-4357-3597",
+      "FWS-R7-ES-2026-4357-2238",
+      "FWS-R7-ES-2026-4357-2992",
+      "FWS-R7-ES-2026-4357-5855",
+      "FWS-R7-ES-2026-4357-5931",
+      "FWS-R7-ES-2026-4357-6181",
+      "FWS-R7-ES-2026-4357-0237",
+      "FWS-R7-ES-2026-4357-5585"
+     ]
+    },
+    {
+     "label": "Seismic testing as first step to drilling",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      15,
+      16
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-4011",
+      "FWS-R7-ES-2026-4357-2200",
+      "FWS-R7-ES-2026-4357-1376",
+      "FWS-R7-ES-2026-4357-3597",
+      "FWS-R7-ES-2026-4357-2238",
+      "FWS-R7-ES-2026-4357-2992",
+      "FWS-R7-ES-2026-4357-5855",
+      "FWS-R7-ES-2026-4357-5931",
+      "FWS-R7-ES-2026-4357-6181",
+      "FWS-R7-ES-2026-4357-0237",
+      "FWS-R7-ES-2026-4357-5585"
+     ]
+    },
+    {
+     "label": "Impacts on caribou, birds and Gwich'in communities",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      15,
+      16
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-4011",
+      "FWS-R7-ES-2026-4357-2200",
+      "FWS-R7-ES-2026-4357-1376",
+      "FWS-R7-ES-2026-4357-3597",
+      "FWS-R7-ES-2026-4357-2238",
+      "FWS-R7-ES-2026-4357-2992",
+      "FWS-R7-ES-2026-4357-5855",
+      "FWS-R7-ES-2026-4357-5931",
+      "FWS-R7-ES-2026-4357-6181",
+      "FWS-R7-ES-2026-4357-0237",
+      "FWS-R7-ES-2026-4357-5585"
+     ]
+    },
+    {
+     "label": "Weakened legal protections and survey limits",
+     "indices": [
+      6,
+      15
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-6730",
+      "FWS-R7-ES-2026-4357-0237"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 25,
+   "check_n": 25,
+   "check_disagree": [],
+   "cost_usd": 0.0375
+  }
+ ],
+ "cost_usd": 0.1265
+}

@@ -1,0 +1,101 @@
+{
+ "status": "kept",
+ "text": "The docket with the most comments is a National Oceanic and Atmospheric Administration proposal that would amend regulations that prohibit commercial fishing in the Pacific Remote Islands Marine National Monument Expansion. A Bureau of Land Management proposal would amend existing regulations that establish the procedures to prepare, revise, or amend land use plans under the Federal Land Policy and Management Act. A Centers for Medicare & Medicaid Services proposal would reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers. An Employment and Training Administration proposal would amend the regulations on certification of job opportunities offered by employers seeking to employ aliens on a permanent basis.",
+ "sources": [
+  {
+   "docket": "NOAA-NMFS-2026-2410",
+   "quote": "NMFS proposes to amend regulations that prohibit commercial fishing in the Pacific Remote Islands Marine National Monument Expansion"
+  },
+  {
+   "docket": "BLM-2026-0298",
+   "quote": "establish the procedures to prepare, revise, or amend land use plans"
+  },
+  {
+   "docket": "CMS-2026-3631",
+   "quote": "reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers"
+  },
+  {
+   "docket": "ETA-2026-0133",
+   "quote": "certification of job opportunities offered by employers seeking to employ aliens on a permanent basis"
+  }
+ ],
+ "problems": [],
+ "cost_usd": 0.0119,
+ "model": "claude-sonnet-5-5",
+ "facts": {
+  "week": {
+   "from": "2026-11-23",
+   "through": "2026-11-29"
+  },
+  "dockets": [
+   {
+    "id": "NOAA-NMFS-2026-2410",
+    "title": "Pacific Island Fisheries; Commercial Fishing in the Pacific Remote Islands Marine National Monument Expansion",
+    "agency": "National Oceanic and Atmospheric Administration",
+    "rank_by_comments_posted_this_week": 1,
+    "abstract": "NMFS proposes to amend regulations that prohibit commercial fishing in the Pacific Remote Islands Marine National Monument Expansion (PRIMNM Expansion), which comprises waters of the U.S. exclusive economic zone (EEZ) between 50 to 200 nautical miles (nmi; 93 to 370 kilometers (km)) around Johnston Atoll and Wake and Jarvis Islands. This action is necessary to conform fishing regulations with Presidential Proclamation 10918 of April 17, 2025 - Unleashing American Commercial Fishing in the Pacific, as amended by Presidential Proclamation 11035 of June 11, 2026 - Restoring American Commercial Fishing in the Pacific, and in light of a court order.",
+    "comment_period": "open until 2026-12-10",
+    "first_comment_posted": "2026-11-10"
+   },
+   {
+    "id": "BLM-2026-0298",
+    "title": "Proposed Revision of Regulations for Planning, Programming, Budgeting",
+    "agency": "Bureau of Land Management",
+    "rank_by_comments_posted_this_week": 2,
+    "abstract": "The BLM proposes to amend existing regulations that establish the procedures to prepare, revise, or amend land use plans pursuant to the Federal Land Policy and Management Act, as amended (FLPMA). We solicit comment on all aspects of this proposed rule.",
+    "comment_period": "open until 2027-01-12",
+    "first_comment_posted": "2026-11-27"
+   },
+   {
+    "id": "FWS-R7-ES-2026-4357",
+    "title": "Marine Mammals; Proposed Incidental Harassment Authorization for the Southern Beaufort Sea Stock of Polar Bears During Exploration Activities in the Arctic National Wildlife Refuge 1002 Area Alaska; Draft Environmental Assessment",
+    "agency": "Fish and Wildlife Service",
+    "rank_by_comments_posted_this_week": 3,
+    "comment_period": "open until 2026-12-18",
+    "first_comment_posted": "2026-11-18"
+   },
+   {
+    "id": "CMS-2026-3631",
+    "title": "Cutting Administrative Requirements for Excellence (CARE) in Patient Care. CMS-3484-P",
+    "agency": "Centers for Medicare & Medicaid Services",
+    "rank_by_comments_posted_this_week": 4,
+    "abstract": "This proposed rule would reform Medicare and Medicaid regulations deemed obsolete or excessively burdensome on healthcare providers and suppliers, with the objective of reducing costs, enhancing flexibility in delivering innovative care, and streamlining existing regulations. This reform seeks to enable healthcare professionals to devote more resources to improving patient care by eliminating or minimizing requirements that impede quality patient care or that divert resources away from furnishing high-quality patient care. CMS-3484-P",
+    "comment_period": "open until 2027-01-12",
+    "first_comment_posted": "2026-11-12"
+   },
+   {
+    "id": "CMS-2026-3037",
+    "title": "Request for Information: Medicare Part D Reasonable and Relevant Pharmacy Contracting Standards (CMS-4217-NC)",
+    "agency": "Centers for Medicare & Medicaid Services",
+    "rank_by_comments_posted_this_week": 7,
+    "comment_period": "ended 2026-11-24",
+    "first_comment_posted": "2026-11-05"
+   },
+   {
+    "id": "FMCSA-2026-3268",
+    "title": "Commercial Driver’s License: Nick Castello; Application for Exemption",
+    "agency": "Federal Motor Carrier Safety Administration",
+    "rank_by_comments_posted_this_week": 9,
+    "abstract": "Commercial Driver’s License: Nick Castello; Application for Exemption",
+    "comment_period": "open until 2026-12-25",
+    "first_comment_posted": "2026-11-24"
+   },
+   {
+    "id": "EPA-HQ-OPP-2009-0361",
+    "title": "Glyphosate Registration Review",
+    "agency": "Environmental Protection Agency",
+    "rank_by_comments_posted_this_week": 10,
+    "comment_period": "ended 2026-11-24"
+   },
+   {
+    "id": "ETA-2026-0133",
+    "title": "Modernizing the Labor Market Test and Improving Protections for U.S. Workers in the PERM Immigrant Visa Program",
+    "agency": "Employment and Training Administration",
+    "rank_by_comments_posted_this_week": 11,
+    "abstract": "The Department of Labor (Department) proposes to amend its regulations regarding the certification of job opportunities offered by employers seeking to employ aliens on a permanent basis in the United States. This Notice of Proposed Rulemaking strengthens the standards by which the Department receives and reviews employers’ applications for permanent labor certification and improves the integrity of the overall employment-based immigrant visa program to more effectively protect the wages and job opportunities of U.S. workers similarly employed in the United States. The proposed changes are consistent with the Secretary of Labor's statutory responsibilities under the Immigration and Nationality Act.",
+    "comment_period": "open until 2027-01-20",
+    "first_comment_posted": "2026-11-23"
+   }
+  ]
+ }
+}
