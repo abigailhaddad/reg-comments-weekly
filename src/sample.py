@@ -278,7 +278,8 @@ def summarize_docket(client, docket: str, title: str, total: int, rows: dict[str
               "readable_ids": readable, "text_sha256": {cid: hashlib.sha256(texts_by_id[cid].encode()).hexdigest() for cid in readable},
               "duplicate_groups": near_duplicate_groups(texts), "model": MODEL, "check_model": CHECK_MODEL}
     if len(texts) < 5:
-        result["error"] = f"only {len(texts)} comments had text"
+        # too few comments with text: not a failed call, so it doesn't hold the email (calls.py)
+        result.update(error=f"only {len(texts)} comments had text", too_few_texts=True)
         return result
     n = len(texts)
     body = numbered(texts)

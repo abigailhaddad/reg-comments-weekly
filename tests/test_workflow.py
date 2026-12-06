@@ -12,7 +12,7 @@ BY = {s.get("name"): s for s in STEPS if s.get("name")}
 EMAIL = "Email the digest"
 FAIL = "Fail the run if the email step failed or held a send"
 TOPIC_MAIL = "abigailhaddad/topic-mail/.github/"
-PIN = "@403906cd2f21644cdf8ec2ed8371ce395027fd9c"
+PIN = "@2ad6892030868f5195101b9b3d39ff373fc0c4ab"
 
 
 def test_email_step_sends_only_on_a_scheduled_run_with_send_enabled():
@@ -80,3 +80,15 @@ def test_thursday_with_a_friday_retry():
     assert set(WF[True]) == {"workflow_dispatch"}
     text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
     assert "Tuesday" not in text
+
+
+def test_the_samples_and_opening_are_asked_for_with_or_without_the_key():
+    # 2026-12-06: a missing key holds the send. Before, the run step passed --samples 0 and no --opening without
+    # the key, and the email went out without them. Now run.py is always asked for both; without the key it skips
+    # them and the email step holds (src/calls.py).
+    s = BY["Count last week's comments and write the digest"]
+    assert s["run"].endswith("--samples 3 --opening")
+    assert "SAMPLES" not in s["env"] and "OPENING" not in s["env"]
+    assert s["env"]["ANTHROPIC_API_KEY"] == "${{ secrets.ANTHROPIC_API_KEY }}"
+    text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly.yml").read_text()
+    assert "secrets.ANTHROPIC_API_KEY != ''" not in text

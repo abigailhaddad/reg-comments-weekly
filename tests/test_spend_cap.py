@@ -131,6 +131,7 @@ def week(monkeypatch, tmp_path):
     monkeypatch.setattr(sample, "fetch_rows", lambda *a: ROWS)
     gh = tmp_path / "gh_output"
     monkeypatch.setenv("GITHUB_OUTPUT", str(gh))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")   # without a key run.py makes no calls (the email then holds)
 
     def main(client, *args):
         monkeypatch.setattr(sample, "make_client", lambda: client)

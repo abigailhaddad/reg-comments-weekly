@@ -12,7 +12,8 @@ fits subject.max_chars and it passes these checks (empty list = fine):
 * no counting, hype, reader-advice, input-talk or commenters'-stance words (opening.py's lists), "the most
   comments" aside, which is what makes it the top item.
 Otherwise (no API key, a failed call, no option passing) the subject is the docket's title cut at a word, with no
-ellipsis and no dangling small word. With no top item the subject is the name alone.
+ellipsis and no dangling small word. With no top item the subject is the name alone. No API key or a failed call
+also holds a send (newsletter.py, 2026-12-06); no option passing the checks does not.
 """
 from __future__ import annotations
 

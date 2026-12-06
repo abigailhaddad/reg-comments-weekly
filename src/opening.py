@@ -2,7 +2,8 @@
 
 Pattern copied from tracker-weekly's opening.py: code builds the facts, Claude writes the prose from them and
 nothing else, and code checks every sentence before it is used. If any check fails the opening is left out and
-the digest goes without it.
+the digest goes without it. If the call itself fails (status "error"), the digest also goes without it, but the
+week's email is held (calls.py, 2026-12-06).
 
 The facts are the dockets the digest writes about (the top dockets and those under "Also moving"), each with its
 title, agency, the docket's abstract from regulations.gov (via the spicy-regs mirror), whether its comment period
