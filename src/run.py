@@ -7,8 +7,9 @@ already exists nothing is overwritten (a rerun must not change what was sent), u
 Outputs go to $GITHUB_OUTPUT: written=true|false, file=<digest path>.
 
 The mirror must cover the whole week (posts dated after its Sunday, collect.covers) before a digest is
-written. A day of the week the mirror has no posts for is filled from regulations.gov's API when the API
-lists comments for it (collect.collect, src/fill.py). If the mirror doesn't cover the week, or a day can't
+written. Every day of the week is compared with regulations.gov's API total; a day the mirror has no posts for, or is short on
+beyond a small tolerance, is counted from the API's list (collect.collect, src/fill.py), and digests/data/<week>.meta.json
+says which days were corrected. If the mirror doesn't cover the week, or a day can't
 be filled (the API fails, or what it lists doesn't add up to its own total for the day), nothing is
 written, file= is empty, and the run exits 3 (HELD_EXIT) so the workflow fails and its notify job opens
 an issue; rerun the workflow once the mirror has caught up or the API answers (any day before the next
@@ -173,7 +174,9 @@ def main() -> int:
     if build:
         print("posts per day in the mirror: " + ", ".join(f"{d} {n:,}" for d, n in data["days"].items()))
         for d, n in (data.get("filled") or {}).items():
-            print(f"filled {d} from regulations.gov: {n:,} comments")
+            was = (data.get("corrected") or {}).get(d)
+            print(f"filled {d} from regulations.gov: {n:,} comments" if not was else
+                  f"corrected {d} from regulations.gov: the mirror had {was['mirror']:,}, the API lists {n:,}")
         if data.get("api_requests"):
             print(f"regulations.gov requests: {data['api_requests']}")
     if build:
@@ -207,6 +210,11 @@ def main() -> int:
             w.writerow(["docket_id", "agency", "posted_this_week", "posted_prior_week", "mean_posted_prior_4_weeks"])
             w.writerows([c["docket_id"], c["agency"], c["this_week"], c["prior_week"], round(c["prior_avg"], 2)]
                         for c in data["counts"])
+        meta = {"week_start": str(ws), "week_end": str(we), "data_through": data["data_through"],
+                "mirror_days": data["days"], "api_days": data.get("api_days") or {},
+                "filled_whole_days": {d: n for d, n in (data.get("filled") or {}).items() if d not in (data.get("corrected") or {})},
+                "corrected_days": data.get("corrected") or {}, "api_requests": data.get("api_requests", 0)}
+        (ROOT / "digests" / "data" / f"{ws}.meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         # the digest goes last: an existing digest means "done", so a run that fails earlier can be retried
         out.write_text(report.render(data, samples=samples, sample_cost=sample_cost, style=a.style,
                                       opening=opening), encoding="utf-8")

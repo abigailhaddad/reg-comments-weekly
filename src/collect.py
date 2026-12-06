@@ -12,6 +12,10 @@ public interest. The report flags weeks where most of a docket's posts came on o
 
 A week is Monday to Sunday, by the date part of posted_date.
 
+Every day of the week the mirror has reached is compared with the API's total for it (2026-12-05: the mirror also
+loads days only in part, -1.1% over the week of Oct 26, up to -2.7% a day). A day the mirror is short on by more than
+fill.TOLERANCE is replaced by the API's full list, and the run's data says which (`corrected`).
+
 A week is complete only when the mirror has posts dated after its Sunday (covers). The mirror can also move past a
 day without ever loading it: on 2026-12-01 it had 1,047 posts for Mon Nov 30 and none of the 62 the API listed for Sun
 Nov 29. So each day of the week with 0 posts in the mirror is asked about at regulations.gov's own API, and a day the
@@ -54,10 +58,13 @@ def week_bounds(today: date) -> tuple[date, date]:
     return end - timedelta(days=6), end
 
 
-def comments_rel(src: str, filled: bool = False) -> str:
+def comments_rel(src: str, filled: bool = False, replaced: tuple | list = ()) -> str:
     """The comments the week is counted from: the mirror's, plus the rows filled from regulations.gov (the `filled`
-    table, collect.collect) for days the mirror never loaded."""
+    table, collect.collect) for days the mirror never loaded or loaded only in part. The mirror's own rows for a day in
+    `replaced` are left out: the filled table holds that day whole."""
     mirror = f"SELECT docket_id, agency_code, posted_date FROM read_parquet('{src}/comments.parquet')"
+    if replaced:
+        mirror += f" WHERE substr(posted_date, 1, 10) NOT IN ({quote_list(list(replaced))})"
     return f"({mirror} UNION ALL SELECT docket_id, agency_code, posted_date FROM filled)" if filled else f"({mirror})"
 
 
@@ -152,23 +159,25 @@ def docket_info(con, src: str, ids: list[str]) -> dict[str, dict]:
 
 
 def collect(today: date, src: str = SOURCE, api=None, allow_short: bool = False) -> dict:
-    """The week's counts. Days of the week with 0 posts in the mirror, up to the mirror's latest day, are asked about
-    at regulations.gov and filled from it (`api`: a fill.Api; tests pass a fake), but only when the mirror covers the
-    week or `allow_short` (a run that will hold anyway asks nothing). Raises fill.FillError when a day can't be
-    filled or the filled counts don't add up to the API's totals."""
+    """The week's counts. Each day of the week, up to the mirror's latest day, is compared with regulations.gov's total
+    for it (`api`: a fill.Api; tests pass a fake), but only when the mirror covers the week or `allow_short` (a run
+    that will hold anyway asks nothing). A day with 0 posts in the mirror, or short of the API beyond fill.is_short, is
+    counted from the API's list instead (`filled`; `corrected` is the part of it the mirror had in part). Raises
+    fill.FillError when the API can't be asked, a day can't be filled or the counts don't add up to the API's totals."""
     con = duckdb.connect()
     ws, we = week_bounds(today)
     days, through = day_counts(con, src, ws, we), freshness(con, src, today)
-    filled, frows = {}, []
+    filled, frows, api_days = {}, [], {}
     if covers(through, we) or allow_short:
-        empty = {d: n for d, n in days.items() if d <= (through or "")}
-        if any(not n for n in empty.values()):
+        checked = {d: n for d, n in days.items() if d <= (through or "")}
+        if checked:
             api = api or fill.Api()
-            filled, frows = fill.fill_days(empty, api)
+            filled, frows, api_days = fill.fill_days(checked, api)
+    corrected = {d: {"mirror": days[d], "api": n} for d, n in filled.items() if days[d]}
     con.execute("CREATE TABLE filled(docket_id VARCHAR, agency_code VARCHAR, posted_date VARCHAR)")
     if frows:
         con.executemany("INSERT INTO filled VALUES (?, ?, ?)", [(dk, ag, d + "T05:00:00Z") for d, dk, ag in frows])
-    rel = comments_rel(src, filled=True)
+    rel = comments_rel(src, filled=True, replaced=list(corrected))
     counts = weekly_counts(con, rel, ws, we)
     totals = week_totals(con, rel, ws, we)
     if filled:   # the filled days now hold exactly the API's totals, and the week adds up
@@ -176,10 +185,11 @@ def collect(today: date, src: str = SOURCE, api=None, allow_short: bool = False)
             WHERE substr(posted_date, 1, 10) IN ({quote_list(list(filled))}) GROUP BY 1""").fetchall())
         if any(now.get(d, 0) != n for d, n in filled.items()):
             raise fill.FillError(f"after filling, the days count {now}; regulations.gov lists {filled}")
-        if totals["this_week"] != sum(days.values()) + sum(filled.values()) or \
+        kept = sum(n for d, n in days.items() if d not in filled)
+        if totals["this_week"] != kept + sum(filled.values()) or \
                 sum(c["this_week"] for c in counts) != totals["this_week"]:
             raise fill.FillError(f"after filling, the week's total {totals['this_week']:,} doesn't match the mirror's "
-                                 f"{sum(days.values()):,} plus the {sum(filled.values()):,} filled")
+                                 f"{kept:,} on the days it has plus the {sum(filled.values()):,} filled")
     cands = [c for c in counts if c["this_week"] >= MIN_CANDIDATE]
     ids = [c["docket_id"] for c in cands]
     extra = ({"busiest": busiest_day(con, rel, ids, ws, we), "history": history(con, rel, ids),
@@ -189,7 +199,7 @@ def collect(today: date, src: str = SOURCE, api=None, allow_short: bool = False)
         for d in sorted({dk for _, dk, _ in frows} & set(ids) - known):
             extra["info"][d] = fill.docket_details(api, d)   # a docket the mirror's tables don't have yet
     return {"week_start": ws, "week_end": we, "today": today, "counts": counts, "candidates": cands,
-            "totals": totals, "days": days, "filled": filled, "data_through": through,
+            "totals": totals, "days": days, "filled": filled, "corrected": corrected, "api_days": api_days, "data_through": through,
             "api_requests": getattr(api, "requests", 0), **extra}
 
 
