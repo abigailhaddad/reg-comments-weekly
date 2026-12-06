@@ -12,7 +12,7 @@ BY = {s.get("name"): s for s in STEPS if s.get("name")}
 EMAIL = "Email the digest"
 FAIL = "Fail the run if the email step failed or held a send"
 TOPIC_MAIL = "abigailhaddad/topic-mail/.github/"
-PIN = "@8d24c394a3452ce4b65a9f5e5da492d1d0c4ae3e"
+PIN = "@15335284bae4b61bf3212f8d4fb349de39259eed"
 
 
 def test_email_step_sends_only_on_a_scheduled_run_with_send_enabled():

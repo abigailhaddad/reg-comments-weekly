@@ -31,8 +31,9 @@ name: Weekly comment counts
 # The newsletter-cron Worker's dispatch, scheduled: true, is the scheduled run (a plain manual run only drafts).
 #
 # Secrets: ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID, BUTTONDOWN_API_KEY (the Federal Data Stories list),
-# PREVIEW_TO (optional), REGULATIONS_GOV_API_KEY (needed only when a day of the week has 0 posts in the mirror: the
-# day is checked and filled from regulations.gov; without the key such a week holds). Variable (optional): SEND_ENABLED.
+# PREVIEW_TO (optional), REGULATIONS_GOV_API_KEY (needed every run: each day of the week is compared with
+# regulations.gov's own total, and a day the mirror has none of or is short on is filled; without the key the run
+# holds). Variable (optional): SEND_ENABLED.
 
 on:
   workflow_dispatch:
@@ -84,7 +85,7 @@ jobs:
           # asked for whether or not the key is set: without it run.py skips them and the email step holds the send
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          # a day the mirror has no posts for is checked and filled from regulations.gov's API (src/fill.py)
+          # each day of the week is compared with regulations.gov's API total, and a short or empty one is filled (src/fill.py)
           REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
         run: python src/run.py ${{ inputs.force && '--force' || '' }} --samples 3 --opening
 
@@ -126,7 +127,7 @@ jobs:
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@8d24c394a3452ce4b65a9f5e5da492d1d0c4ae3e
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@15335284bae4b61bf3212f8d4fb349de39259eed
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
@@ -183,7 +184,7 @@ jobs:
   notify:
     needs: weekly
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@8d24c394a3452ce4b65a9f5e5da492d1d0c4ae3e
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@15335284bae4b61bf3212f8d4fb349de39259eed
     permissions:
       issues: write
     with:

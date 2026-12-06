@@ -15,6 +15,11 @@ Limits, checked 2026-12-01: 250 results a page, and page[number] above 40 is ref
 10,000 each, halving a window until it fits. The rate limit is 1,000 requests an hour per key; a run stops at
 MAX_REQUESTS.
 
+A day the mirror loaded only in part is caught the same way (2026-12-05): every day of the week up to the mirror's
+last day is compared with the API's total, and a day the mirror is short on by more than the tolerance is replaced by
+the API's full list. The repo's own check of the week of Oct 26 found the mirror -1.1% over the week and up to -2.7% on
+a day (proof/api-check-2026-10-26.md), on days that were not empty, which only the empty-day fill missed.
+
 Any failure raises FillError, and the run holds: a list that doesn't add up to the API's own total for the day, a
 duplicate, an id that doesn't end in a numeric segment, or a request that fails.
 """
@@ -33,7 +38,9 @@ API_ROOT = "https://api.regulations.gov/v4/"
 PAGE_SIZE = 250
 MAX_PAGES = 40                     # the API refuses page[number] > 40
 MAX_PER_QUERY = PAGE_SIZE * MAX_PAGES
-MAX_REQUESTS = 400                 # per run; the key allows 1,000 an hour
+MAX_REQUESTS = 700                 # per run; the key allows 1,000 an hour (a 70,000-comment week listed whole is ~300)
+TOLERANCE_SHARE = 0.001            # a mirror day this far under the API's total (or by TOLERANCE_MIN) is within noise
+TOLERANCE_MIN = 2
 SORT = "lastModifiedDate,documentId"   # a fixed order, so pages don't overlap
 COMMENT_ID = re.compile(r"^(.+?)(?:-DRAFT)?-(\d+)$")
 STAMP = "%Y-%m-%d %H:%M:%S"
@@ -147,20 +154,24 @@ def comments_on(api, day: str, expected: int) -> list[tuple[str, str]]:
     return [(r["id"], r["attributes"].get("agencyId") or "") for r in rows]
 
 
-def fill_days(days: dict[str, int], api) -> tuple[dict[str, int], list[tuple[str, str, str]]]:
-    """For each day with 0 posts in the mirror: the API's total, and if it has any, every comment as
-    (posted day, docket id, agency). Returns ({filled day: API total}, rows). Raises FillError."""
-    filled, rows = {}, []
+def is_short(mirror: int, total: int) -> bool:
+    """True when the mirror has fewer posts for a day than the API, by more than the tolerance."""
+    return total - mirror > max(TOLERANCE_MIN, TOLERANCE_SHARE * total)
+
+
+def fill_days(days: dict[str, int], api) -> tuple[dict[str, int], list[tuple[str, str, str]], dict[str, int]]:
+    """Asks the API for each day's total. A day the mirror has 0 posts for, or is short on beyond the tolerance, is
+    listed whole: returns ({day: API total}, rows (posted day, docket id, agency), {every day: API total}). The caller
+    drops the mirror's own rows for a day that has any. Raises FillError."""
+    filled, rows, totals = {}, [], {}
     for d, n in sorted(days.items()):
-        if n:
-            continue
-        total = api.day_total(d)
-        if not total:
-            continue   # a quiet day: 0 in the mirror and on regulations.gov
+        total = totals[d] = api.day_total(d)
+        if not total or not (n == 0 or is_short(n, total)):
+            continue   # quiet (0 in both), or the mirror has the day
         got = comments_on(api, d, total)
         rows += [(d, docket_of(cid), agency) for cid, agency in got]
         filled[d] = total
-    return filled, rows
+    return filled, rows, totals
 
 
 def docket_details(api, docket_id: str) -> dict:
