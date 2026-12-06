@@ -3,4 +3,4 @@ anthropic
 markdown-it-py
 nh3
 pyyaml
-topic-mail @ git+https://github.com/abigailhaddad/topic-mail@2ad6892030868f5195101b9b3d39ff373fc0c4ab
+topic-mail @ git+https://github.com/abigailhaddad/topic-mail@afb669023da7264360579969c7f1ed7086425790

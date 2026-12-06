@@ -124,7 +124,7 @@ jobs:
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@2ad6892030868f5195101b9b3d39ff373fc0c4ab
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@afb669023da7264360579969c7f1ed7086425790
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
@@ -167,7 +167,7 @@ jobs:
   notify:
     needs: weekly
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@2ad6892030868f5195101b9b3d39ff373fc0c4ab
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@afb669023da7264360579969c7f1ed7086425790
     permissions:
       issues: write
     with:
