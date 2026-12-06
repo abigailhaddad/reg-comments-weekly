@@ -154,7 +154,7 @@ VERIFY_PROMPT = _CFG["verify_prompt"]
 
 
 def make_client():
-    import anthropic
+    from topic_mail import anthropic_client   # retries overloads and rate limits for minutes, not seconds
     env = ROOT / ".env"
     if env.exists():
         for line in env.read_text().splitlines():
@@ -162,7 +162,7 @@ def make_client():
                 if line.startswith(name + "=") and not os.environ.get(name):
                     os.environ[name] = line.split("=", 1)[1].strip().strip('"').strip("'")
     ws = os.environ.get("ANTHROPIC_WORKSPACE_ID")
-    return anthropic.Anthropic(default_headers={"anthropic-workspace-id": ws} if ws else None)
+    return anthropic_client(default_headers={"anthropic-workspace-id": ws} if ws else None)
 
 
 class CallFailed(RuntimeError):

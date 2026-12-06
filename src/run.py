@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from topic_mail import HELD_EXIT, LLMCheck  # noqa: E402
+from topic_mail import HELD_EXIT, LLMCheck, retry_waited  # noqa: E402
 
 import calls  # noqa: E402
 import collect  # noqa: E402
@@ -197,7 +197,7 @@ def main() -> int:
             # email; the step and the run fail (no written=/file= output, so the later steps don't run either)
             print(spend.error_line(e), file=sys.stderr)
             return spend.CAP_EXIT
-        print(f"Claude spend: {json.dumps(spend.LEDGER.as_dict())}")
+        print(f"Claude spend: {json.dumps(spend.LEDGER.as_dict())}; retry_waited_s {retry_waited():.1f}")
         if a.samples:
             save_samples(samples, sample_cost, a, ws)
         csv_path = ROOT / "digests" / "data" / f"{ws}.csv"

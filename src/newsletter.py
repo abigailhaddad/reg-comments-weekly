@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from topic_mail import HELD_EXIT, HeldSend, LLMCheck, send  # noqa: E402
+from topic_mail import HELD_EXIT, HeldSend, LLMCheck, retry_waited, send  # noqa: E402
 
 import calls  # noqa: E402
 import collect  # noqa: E402
@@ -195,7 +195,7 @@ def build(md_path: Path, names: dict | None = None, client=None, llm=None) -> tu
     claude_wrote = any(p.startswith(static("sample_in_n")) for f in featured for p in f["paras"])
     out.append(report.how_line(claude_wrote))
     subject, log = subject_line.make(top_item(featured, rows, names), client)
-    print(json.dumps({"subject": subject, **log}), file=sys.stderr)
+    print(json.dumps({"subject": subject, **log, "retry_waited_s": round(retry_waited(), 1)}), file=sys.stderr)
     if llm is not None:
         if "error" in log:
             llm.failed("subject", log["error"])
@@ -231,6 +231,16 @@ def mark_held(md_path: Path, why: str | None) -> None:
     f.write_text(why.strip() + "\n", encoding="utf-8")
 
 
+def edition_sent(edition: str) -> bool:
+    """True when Buttondown has this edition sent or scheduled. A failed lookup is False: send() looks again and
+    reports the problem itself."""
+    try:
+        import topic_mail.core as core
+        return any(e.get("status") in core.DONE for e in core.find_edition(TOPIC, edition))
+    except Exception:   # noqa: BLE001
+        return False
+
+
 def main(argv=None, today: date | None = None) -> int:
     ap = argparse.ArgumentParser(prog="newsletter.py")
     ap.add_argument("digest", type=Path, help="digests/<week start>.md")
@@ -245,6 +255,12 @@ def main(argv=None, today: date | None = None) -> int:
     if a.example and a.mode == "send":
         ap.error("--example never sends")
     llm = LLMCheck()   # no ANTHROPIC_API_KEY, or any failed call behind the email, holds a send
+    if a.mode == "send" and not a.example and edition_sent(a.digest.stem):
+        # the automatic retry after a send: no subject call (it would cost money, and in an outage wait for retries
+        # to no purpose), nothing to hold. send() would skip the email either way.
+        print(f"the week's email has already gone out; nothing to do (week {a.digest.stem})", file=sys.stderr)
+        mark_held(a.digest, None)
+        return 0
     calls.record(llm, a.digest.parent, a.digest.stem)   # the week's samples and opening, from run.py's files
     client = None
     if llm.available:   # the subject's model call; without a key, the fallback subject (and a send holds)

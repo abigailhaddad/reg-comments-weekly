@@ -175,6 +175,33 @@ def test_a_rerun_of_a_week_already_sent_exits_0_even_with_a_failed_call(monkeypa
     assert buttondown == []
 
 
+def test_a_rerun_of_a_sent_week_makes_no_subject_call_and_clears_the_marker(monkeypatch, tmp_path, buttondown):
+    """The automatic retry after a send: nothing is called, written or held."""
+    buttondown.state["existing"] = [{"id": "em_0", "status": "sent", "absolute_url": "u"}]
+    md = week_files(tmp_path)
+    N.mark_held(md, "model calls: stale")
+    c = FakeClient()
+    assert email(monkeypatch, md, c) == 0
+    assert c.calls == [] and buttondown == [] and not N.held_marker(md).exists()
+
+
+def test_a_rerun_of_a_held_week_still_sends(monkeypatch, tmp_path, buttondown):
+    """The retry after a hold: the earlier run left only a draft, so the email is built and goes out."""
+    buttondown.state["existing"] = [{"id": "em_0", "status": "draft"}]
+    c = FakeClient()
+    assert email(monkeypatch, week_files(tmp_path), c) == 0
+    assert c.calls == ["subject"] and went_out(buttondown)
+
+
+def test_the_model_client_is_topic_mails_retrying_one(monkeypatch):
+    import topic_mail
+    made = []
+    monkeypatch.setattr(topic_mail, "anthropic_client", lambda **kw: made.append(kw) or "retrying client")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "ws_1")
+    assert sample.make_client() == "retrying client"
+    assert made == [{"default_headers": {"anthropic-workspace-id": "ws_1"}}]
+
+
 def test_calls_record_reads_the_files():
     llm = LLMCheck(env=None)
     calls.record(llm, ROOT / "digests", WEEK)
