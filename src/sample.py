@@ -154,7 +154,7 @@ VERIFY_PROMPT = _CFG["verify_prompt"]
 
 
 def make_client():
-    import anthropic
+    from topic_mail import anthropic_client   # retries overloads and rate limits for minutes, not seconds
     env = ROOT / ".env"
     if env.exists():
         for line in env.read_text().splitlines():
@@ -162,7 +162,7 @@ def make_client():
                 if line.startswith(name + "=") and not os.environ.get(name):
                     os.environ[name] = line.split("=", 1)[1].strip().strip('"').strip("'")
     ws = os.environ.get("ANTHROPIC_WORKSPACE_ID")
-    return anthropic.Anthropic(default_headers={"anthropic-workspace-id": ws} if ws else None)
+    return anthropic_client(default_headers={"anthropic-workspace-id": ws} if ws else None)
 
 
 class CallFailed(RuntimeError):
@@ -278,7 +278,8 @@ def summarize_docket(client, docket: str, title: str, total: int, rows: dict[str
               "readable_ids": readable, "text_sha256": {cid: hashlib.sha256(texts_by_id[cid].encode()).hexdigest() for cid in readable},
               "duplicate_groups": near_duplicate_groups(texts), "model": MODEL, "check_model": CHECK_MODEL}
     if len(texts) < 5:
-        result["error"] = f"only {len(texts)} comments had text"
+        # too few comments with text: not a failed call, so it doesn't hold the email (calls.py)
+        result.update(error=f"only {len(texts)} comments had text", too_few_texts=True)
         return result
     n = len(texts)
     body = numbered(texts)

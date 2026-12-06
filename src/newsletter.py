@@ -6,7 +6,8 @@
 The email is built from two committed files: the digest (digests/<week>.md) and its CSV (digests/data/<week>.csv).
 It reuses the digest's own text (the featured dockets' count lines, sample sentences and sample summaries, and the
 "Also moving" lines). Its one model call is for the subject (src/subject.py): no date, the name and a short version
-of the top item; without ANTHROPIC_API_KEY, or if no option passes the checks, the top docket's title cut at a word. It changes what the house rules ask:
+of the top item; if no option passes the checks, the top docket's title cut at a word. Without ANTHROPIC_API_KEY, or
+if the call fails, the draft gets that same subject, but a send is held (below). It changes what the house rules ask:
 * the lead is one sentence with one number (the week's total, the sum of the CSV, the same as the digest's intro);
 * the busiest docket goes under a "Top item" heading; each docket is shown by its docket ID, linked to
   regulations.gov, with its short title unlinked. The ID comes from the CSV: the row with the docket's agency and
@@ -18,7 +19,10 @@ Every word added here is in text: in config/reg-comments-weekly.yaml.
 topic_mail sends only to subscribers tagged text.email_topic, always saves and checks a draft first, and never
 sends the same edition (the week's Monday) twice. --example labels the draft text.email_example and gives it its
 own edition. A send is held (saved as a draft, reason on stderr, exit code 3 so the workflow run fails) when the
-digest says the mirror stopped before the week's end, or when the digest isn't for the last complete week.
+digest says the mirror stopped before the week's end, or when the digest isn't for the last complete week, or
+(2026-12-05, topic_mail.LLMCheck) when any model call behind the email failed after its retries or there is no
+ANTHROPIC_API_KEY (one sampled docket whose mirror read failed is logged, not held, unless more than half fail): the subject call here, and the week's samples and opening as run.py saved them (calls.py). An
+edition that has already gone out is left alone: a rerun with a failed call then exits 0, not 3.
 
 Named newsletter.py, not email.py: src/ is on sys.path, and an email.py there would shadow the standard library.
 """
@@ -27,7 +31,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 import re
 import sys
 from datetime import date
@@ -36,8 +39,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from topic_mail import HELD_EXIT, send  # noqa: E402
+from topic_mail import HELD_EXIT, HeldSend, LLMCheck, retry_waited, send  # noqa: E402
 
+import calls  # noqa: E402
 import collect  # noqa: E402
 import report  # noqa: E402
 import spend  # noqa: E402
@@ -155,9 +159,10 @@ def also_entry(line: str, rows: list[dict], names: dict) -> str | None:
     return f"- [{d}]({docket_url(d)}) · {m.group('title')} {rest}" if d else None
 
 
-def build(md_path: Path, names: dict | None = None, client=None) -> tuple[str, str]:
+def build(md_path: Path, names: dict | None = None, client=None, llm=None) -> tuple[str, str]:
     """(subject, body) for the digest at md_path. client: an Anthropic client for the subject (subject.py), or
-    None for the subject without a model call."""
+    None for the subject without a model call. llm: the run's topic_mail.LLMCheck; a failed subject call is
+    recorded on it."""
     names = names if names is not None else report.agency_names()
     ws = date.fromisoformat(md_path.stem)
     md = md_path.read_text(encoding="utf-8")
@@ -190,7 +195,12 @@ def build(md_path: Path, names: dict | None = None, client=None) -> tuple[str, s
     claude_wrote = any(p.startswith(static("sample_in_n")) for f in featured for p in f["paras"])
     out.append(report.how_line(claude_wrote))
     subject, log = subject_line.make(top_item(featured, rows, names), client)
-    print(json.dumps({"subject": subject, **log}), file=sys.stderr)
+    print(json.dumps({"subject": subject, **log, "retry_waited_s": round(retry_waited(), 1)}), file=sys.stderr)
+    if llm is not None:
+        if "error" in log:
+            llm.failed("subject", log["error"])
+        elif "model" in log:
+            llm.ok()
     return subject, "\n".join(out)
 
 
@@ -202,6 +212,33 @@ def held_reason(md_path: Path, today: date) -> str | None:
     if md_path.stem != week.isoformat():
         return f"the digest is for the week of {md_path.stem}, not the last complete week ({week})"
     return None
+
+
+def held_marker(md_path: Path) -> Path:
+    """digests/held/<week>.txt: the week's email was held, so the site leaves its digest out (owner, 2026-12-05:
+    a held week publishes nothing). The weekly workflow commits it; a later run that sends or drafts the week
+    without holding deletes it."""
+    return md_path.parent / "held" / f"{md_path.stem}.txt"
+
+
+def mark_held(md_path: Path, why: str | None) -> None:
+    """Write the week's held marker (why) or, with why None, delete it."""
+    f = held_marker(md_path)
+    if why is None:
+        f.unlink(missing_ok=True)
+        return
+    f.parent.mkdir(exist_ok=True)
+    f.write_text(why.strip() + "\n", encoding="utf-8")
+
+
+def edition_sent(edition: str) -> bool:
+    """True when Buttondown has this edition sent or scheduled. A failed lookup is False: send() looks again and
+    reports the problem itself."""
+    try:
+        import topic_mail.core as core
+        return any(e.get("status") in core.DONE for e in core.find_edition(TOPIC, edition))
+    except Exception:   # noqa: BLE001
+        return False
 
 
 def main(argv=None, today: date | None = None) -> int:
@@ -217,30 +254,58 @@ def main(argv=None, today: date | None = None) -> int:
     a = ap.parse_args(argv)
     if a.example and a.mode == "send":
         ap.error("--example never sends")
+    llm = LLMCheck()   # no ANTHROPIC_API_KEY, or any failed call behind the email, holds a send
+    if a.mode == "send" and not a.example and edition_sent(a.digest.stem):
+        # the automatic retry after a send: no subject call (it would cost money, and in an outage wait for retries
+        # to no purpose), nothing to hold. send() would skip the email either way.
+        print(f"the week's email has already gone out; nothing to do (week {a.digest.stem})", file=sys.stderr)
+        mark_held(a.digest, None)
+        return 0
+    calls.record(llm, a.digest.parent, a.digest.stem)   # the week's samples and opening, from run.py's files
     client = None
-    if os.environ.get("ANTHROPIC_API_KEY"):   # the subject's model call; without a key, the fallback subject
+    if llm.available:   # the subject's model call; without a key, the fallback subject (and a send holds)
         from sample import make_client
         client = make_client()
     # the run's limit covers the week's samples and opening (run.py) too: start from what they cost
     spend.LEDGER = spend.Ledger(spend.CAP_USD if a.cap is None else a.cap,
                                 spent=spend.recorded(a.digest.parent, a.digest.stem))
     try:
-        subject, body = build(a.digest, client=client)
+        subject, body = build(a.digest, client=client, llm=llm)
     except spend.CapReached as e:   # before anything is drafted or sent; the step and the run fail
         print(spend.error_line(e), file=sys.stderr)
         return spend.CAP_EXIT
     if a.print:
         print(subject + "\n\n" + body)
         return 0
-    mode, held = a.mode, False
+    mode, held, short = a.mode, False, None
     if mode == "send" and (why := held_reason(a.digest, today or date.today())):
         print(f"NOT SENDING; saving a draft: {why}", file=sys.stderr)
         mode, held = "draft", True
+        # a short digest stays off the site too; one that's only not last week's is an older, already
+        # published digest and stays on it
+        short = why if report.built_short(a.digest.read_text(encoding="utf-8")) else None
     if a.example:
         subject = T["email_example"] + subject
     edition = a.digest.stem + ("-example" if a.example else "")
-    r = send(TOPIC, subject[:250], body, edition=edition, mode=mode, preview_to=a.preview_to or None)
+    try:
+        r = send(TOPIC, subject[:250], body, edition=edition, mode=mode, preview_to=a.preview_to or None, llm=llm)
+    except HeldSend as e:   # a failed or missing model call: send() saved a draft instead (reason on stderr)
+        r = e.result
+        print(json.dumps({k: r.get(k) for k in ("action", "id", "status", "url")}))
+        if str(r.get("action", "")).startswith("skipped: already sent"):
+            print("the week's email has already gone out; nothing to hold", file=sys.stderr)
+            if not a.example:
+                mark_held(a.digest, None)
+            return 0
+        if not a.example:
+            mark_held(a.digest, "model calls: " + " | ".join(e.problems))
+        return HELD
     print(json.dumps({k: r.get(k) for k in ("action", "id", "status", "url")}))
+    if not a.example and mode != "dry-run":
+        # sent or drafted cleanly: off the held list. A draft-mode run whose model calls failed (send() holds only a
+        # send) stays off the site as well.
+        failed = llm.problems
+        mark_held(a.digest, short or ("model calls: " + " | ".join(failed) if failed else None))
     return HELD if held else 0
 
 

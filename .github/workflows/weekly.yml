@@ -3,14 +3,22 @@ name: Weekly comment counts
 # Thursdays 9:00 am Eastern, with a Friday 9:00 am retry (from 2026-12-03). The
 # newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts both runs at those Eastern times with a
 # dispatch, scheduled: true; there is no GitHub schedule. The Friday run matters
-# only when Thursday's held: an unsent short digest is rebuilt, a sent one is left alone and topic-mail never sends
+# only when Thursday's held: an unsent digest that was short or whose model calls failed is rebuilt, a sent one is
+# left alone and topic-mail never sends
 # an edition twice. The spicy-regs mirror updates nightly, so by Thursday it has the previous Monday-to-Sunday week.
-# Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. Sampled summaries run only if an ANTHROPIC_API_KEY secret exists.
+# Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. The digest's
+# sampled summaries and opening, and the email's subject, are model calls (ANTHROPIC_API_KEY). Since 2026-12-05 any of
+# those calls that fails after its retries, or a missing key, holds the send (topic_mail.LLMCheck); one sampled docket
+# whose mirror read failed doesn't, unless more than half do: the digest is
+# still committed (digests/held/<week>.txt marks it, so the website leaves it out), the email is saved as a draft
+# and the run fails. The Friday retry rebuilds such a digest unless
+# its email has gone out (src/run.py, src/calls.py).
 # Then the week's email, the "Regulations.gov weekly" topic of the Federal Data Stories newsletter
 # (src/newsletter.py, via topic-mail). A scheduled run sends it only when the repository variable SEND_ENABLED
 # is "true"; otherwise it saves a checked Buttondown draft. A manual run with example: true skips the rest and
 # saves an "[Example]" draft of the newest digest, with a test copy to the PREVIEW_TO secret if set. A held
-# send (the mirror stopped before the week's end, or the digest isn't last week's) is saved as a draft and the
+# send (the mirror stopped before the week's end, the digest isn't last week's, or a model call failed or had no
+# key) is saved as a draft and the
 # run fails at the end. The digest itself is written only once the mirror has posts dated after the week's
 # Sunday. A day of the week with 0 posts in the mirror that regulations.gov's API lists comments for is filled from
 # the API (src/fill.py); if it can't be (the API fails, or its list doesn't add up to its own total for the day), or
@@ -72,15 +80,13 @@ jobs:
         name: Count last week's comments and write the digest
         if: ${{ !inputs.example }}
         env:
+          # sampled summaries for the top 3 dockets and the checked opening paragraph (src/sample.py, src/opening.py),
+          # asked for whether or not the key is set: without it run.py skips them and the email step holds the send
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
-          # sampled summaries only when the API key secret exists
-          SAMPLES: ${{ secrets.ANTHROPIC_API_KEY != '' && '3' || '0' }}
-          # the checked opening paragraph, also only with the key (src/opening.py)
-          OPENING: ${{ secrets.ANTHROPIC_API_KEY != '' && '--opening' || '' }}
           # a day the mirror has no posts for is checked and filled from regulations.gov's API (src/fill.py)
           REGULATIONS_GOV_API_KEY: ${{ secrets.REGULATIONS_GOV_API_KEY }}
-        run: python src/run.py ${{ inputs.force && '--force' || '' }} --samples "$SAMPLES" $OPENING
+        run: python src/run.py ${{ inputs.force && '--force' || '' }} --samples 3 --opening
 
       - name: Commit the digest and CSV
         if: steps.run.outputs.written == 'true'
@@ -120,11 +126,12 @@ jobs:
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@403906cd2f21644cdf8ec2ed8371ce395027fd9c
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@8d24c394a3452ce4b65a9f5e5da492d1d0c4ae3e
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
-          # the subject's one model call (src/subject.py); without the key the subject is the top title cut at a word
+          # the subject's one model call (src/subject.py); without the key, or if any model call behind the email
+          # failed, a send is held (exit 3: draft saved, this step fails, the last step fails the run)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
         with:
@@ -138,6 +145,20 @@ jobs:
           example-args: --example
           preview-required: "false"
           skip-if-unconfigured: "true"
+
+      # A held week stays off the website (owner, 2026-12-05): the email step writes digests/held/<week>.txt when it
+      # holds (a failed or missing model call, or a digest built short) and deletes it when the week goes out or is
+      # drafted cleanly; the site build skips a digest with a marker. Committed here, before the site workflow runs
+      # (it starts when this run completes).
+      - name: Commit the held marker
+        if: ${{ always() && !inputs.example && steps.run.outputs.file != '' }}
+        env:
+          WEEK: ${{ steps.run.outputs.week }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A digests/held 2>/dev/null || true   # nothing to add when no week was ever held
+          git diff --cached --quiet || { git commit -m "Held marker, week of $WEEK"; git pull --rebase -q origin main; git push; }
 
       # GitHub disables scheduled workflows in a public repo after 60 days with no commits.
       # If the newest commit is 45+ days old, add an empty one on main so the schedule survives.
@@ -162,7 +183,7 @@ jobs:
   notify:
     needs: weekly
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@403906cd2f21644cdf8ec2ed8371ce395027fd9c
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@8d24c394a3452ce4b65a9f5e5da492d1d0c4ae3e
     permissions:
       issues: write
     with:

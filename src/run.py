@@ -16,6 +16,12 @@ Monday). --allow-short writes a short week anyway, with the text.mirror_short wa
 overrides a day that couldn't be filled. A digest that carries that warning (built short before this check,
 or with --allow-short) is rebuilt by a plain rerun once the mirror covers the week, unless its
 email has gone out (topic-mail's Buttondown record for the edition, the week's Monday).
+
+Model calls (2026-12-06): any call behind the samples or opening that fails after its retries, or no
+ANTHROPIC_API_KEY, holds the email (newsletter.py, via calls.py and topic_mail.LLMCheck). The digest is still
+written, with the failure said in it, and committed. A digest whose samples or opening failed, or never ran, is
+rebuilt by a plain rerun (the Friday retry) unless its email has gone out, the same as a short digest. Without a
+key no call is tried: the digest is written without samples or opening, and the email holds.
 """
 from __future__ import annotations
 
@@ -30,8 +36,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from topic_mail import HELD_EXIT  # noqa: E402
+from topic_mail import HELD_EXIT, LLMCheck, retry_waited  # noqa: E402
 
+import calls  # noqa: E402
 import collect  # noqa: E402
 import fill  # noqa: E402
 import report  # noqa: E402
@@ -64,9 +71,15 @@ def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
     for c in data["counts"][:a.samples]:
         d = c["docket_id"]
         try:
-            ids = sample.sample_ids(con, a.src, d, ws, data["week_end"], a.sample_size)
-            r = sample.summarize_docket(client, d, data["info"].get(d, {}).get("title", ""), c["this_week"],
-                                        sample.fetch_rows(con, a.src, ids), ids)
+            try:
+                ids = sample.sample_ids(con, a.src, d, ws, data["week_end"], a.sample_size)
+                rows = sample.fetch_rows(con, a.src, ids)
+            except spend.CapReached:
+                raise
+            except Exception as e:   # this docket's mirror read failed: the mirror's side, not a model call (calls.py)
+                results.append({"docket_id": d, "error": f"{type(e).__name__}: {e}"[:200], "mirror_error": True})
+                continue
+            r = sample.summarize_docket(client, d, data["info"].get(d, {}).get("title", ""), c["this_week"], rows, ids)
         except spend.CapReached:   # the spending limit stops the run (main) before anything is written
             raise
         except Exception as e:   # loud in the digest, never silently dropped
@@ -104,6 +117,14 @@ def written_opening(data: dict, ws) -> dict:
     return o
 
 
+def call_problems(ws, a) -> list[str]:
+    """The failed or missing model calls behind the existing digest for the week (calls.py); empty when none."""
+    llm = LLMCheck(env=None)
+    calls.record(llm, ROOT / "digests", ws.isoformat(), samples=bool(a.samples),
+                 opening=a.opening and a.style == "story")
+    return llm.problems
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", help="pretend today is this ISO date (default: today)")
@@ -125,14 +146,17 @@ def main() -> int:
     written, held, build = False, None, True
     short = out.exists() and report.built_short(out.read_text(encoding="utf-8"))
     if out.exists() and not a.force:
-        if not short:
+        why = "was built before the mirror covered the week" if short else None
+        if not why and (failed := call_problems(ws, a)):
+            why = "has model calls that failed or didn't run (" + " | ".join(failed) + ")"
+        if not why:
             print(f"{out.name} already exists; not overwriting")
             build = False
         elif email_sent(ws):
-            print(f"{out.name} was built before the mirror covered the week, but its email has gone out; not rebuilding")
+            print(f"{out.name} {why}, but its email has gone out; not rebuilding")
             build = False
         else:
-            print(f"{out.name} was built before the mirror covered the week and its email hasn't gone out; rebuilding")
+            print(f"{out.name} {why} and its email hasn't gone out; rebuilding")
     if build:
         try:
             data = collect.collect(today, a.src, allow_short=a.allow_short)
@@ -156,16 +180,24 @@ def main() -> int:
         out.parent.mkdir(exist_ok=True)
         samples, sample_cost = None, 0.0
         spend.LEDGER = spend.Ledger(spend.CAP_USD if a.cap is None else a.cap)   # this run's spending, from zero
+        opening, want_opening = None, a.opening and a.style == "story"
+        if (a.samples or want_opening) and not LLMCheck().available:
+            # nothing to call with: no samples or opening, and no file for them, so the email holds (calls.py)
+            print("no ANTHROPIC_API_KEY: writing the digest without sampled summaries or opening; the email will be held",
+                  file=sys.stderr)
+            a.samples, want_opening = 0, False
+            for kind in ("samples", "openings"):   # an earlier run's files would no longer match the digest
+                (ROOT / "digests" / kind / f"{ws}.json").unlink(missing_ok=True)
         try:
             if a.samples:
                 samples, sample_cost = sampled_summaries(data, a, ws)
-            opening = written_opening(data, ws) if a.opening and a.style == "story" else None
+            opening = written_opening(data, ws) if want_opening else None
         except spend.CapReached as e:
             # before the samples, opening, CSV or digest file is written: nothing to commit, open as an issue or
             # email; the step and the run fail (no written=/file= output, so the later steps don't run either)
             print(spend.error_line(e), file=sys.stderr)
             return spend.CAP_EXIT
-        print(f"Claude spend: {json.dumps(spend.LEDGER.as_dict())}")
+        print(f"Claude spend: {json.dumps(spend.LEDGER.as_dict())}; retry_waited_s {retry_waited():.1f}")
         if a.samples:
             save_samples(samples, sample_cost, a, ws)
         csv_path = ROOT / "digests" / "data" / f"{ws}.csv"

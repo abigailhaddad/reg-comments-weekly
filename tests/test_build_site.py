@@ -95,3 +95,14 @@ def test_description_once_on_the_index_and_repo_folders_are_links(tmp_path):
     out = build_site.render("see `proof/` and `digests/samples/`")
     assert '<a href="https://github.com/abigailhaddad/reg-comments-weekly/tree/main/proof">proof/</a>' in out
     assert "tree/main/digests/samples\">digests/samples/</a>" in out
+
+
+def test_a_held_week_is_left_off_the_site(tmp_path, capsys):
+    d = make_digests(tmp_path)
+    (d / "held").mkdir()
+    (d / "held" / "2026-11-02.txt").write_text("model calls: no ANTHROPIC_API_KEY\n", encoding="utf-8")
+    out = tmp_path / "_site"
+    items = build_site.build(args(d, out))
+    assert [i["day"] for i in items] == ["2026-10-26"]
+    assert not (out / "2026-11-02.html").exists()
+    assert "2026-11-02.md: held (model calls: no ANTHROPIC_API_KEY)" in capsys.readouterr().out
