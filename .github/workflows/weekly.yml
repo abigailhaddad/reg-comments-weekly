@@ -1,4 +1,7 @@
 name: Weekly comment counts
+# '[scheduled]' marks the run that counts as the scheduled one (the newsletter-cron Worker's dispatch, scheduled: true): the Worker's watchdog and topic-mail's missed-runs check count only marked runs, so a
+# manual test run doesn't hide a missed scheduled run.
+run-name: ${{ inputs.scheduled && format('{0} [scheduled]', github.workflow) || github.workflow }}
 
 # Thursdays 9:00 am Eastern, with a Friday 9:00 am retry (from 2026-12-03). The
 # newsletter-cron Worker (abigailhaddad/topic-mail cron-trigger/) starts both runs at those Eastern times with a
