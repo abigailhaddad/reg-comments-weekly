@@ -7,8 +7,9 @@ name: Weekly comment counts
 # left alone and topic-mail never sends
 # an edition twice. The spicy-regs mirror updates nightly, so by Thursday it has the previous Monday-to-Sunday week.
 # Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. The digest's
-# sampled summaries and opening, and the email's subject, are model calls (ANTHROPIC_API_KEY). Since 2026-12-06 any of
-# those calls that fails after its retries, or a missing key, holds the send (topic_mail.LLMCheck): the digest is
+# sampled summaries and opening, and the email's subject, are model calls (ANTHROPIC_API_KEY). Since 2026-12-05 any of
+# those calls that fails after its retries, or a missing key, holds the send (topic_mail.LLMCheck); one sampled docket
+# whose mirror read failed doesn't, unless more than half do: the digest is
 # still committed (digests/held/<week>.txt marks it, so the website leaves it out), the email is saved as a draft
 # and the run fails. The Friday retry rebuilds such a digest unless
 # its email has gone out (src/run.py, src/calls.py).
@@ -125,7 +126,7 @@ jobs:
       - name: Email the digest
         id: newsletter
         continue-on-error: true
-        uses: abigailhaddad/topic-mail/.github/actions/send-mode@afb669023da7264360579969c7f1ed7086425790
+        uses: abigailhaddad/topic-mail/.github/actions/send-mode@d4556fd10caed3981a26777a7c57f3b7b53f206c
         env:
           EXAMPLE_RUN: ${{ inputs.example }}
           DIGEST_FILE: ${{ steps.run.outputs.file }}
@@ -182,7 +183,7 @@ jobs:
   notify:
     needs: weekly
     if: always()
-    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@afb669023da7264360579969c7f1ed7086425790
+    uses: abigailhaddad/topic-mail/.github/workflows/notify.yml@d4556fd10caed3981a26777a7c57f3b7b53f206c
     permissions:
       issues: write
     with:

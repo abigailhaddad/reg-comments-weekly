@@ -20,8 +20,8 @@ topic_mail sends only to subscribers tagged text.email_topic, always saves and c
 sends the same edition (the week's Monday) twice. --example labels the draft text.email_example and gives it its
 own edition. A send is held (saved as a draft, reason on stderr, exit code 3 so the workflow run fails) when the
 digest says the mirror stopped before the week's end, or when the digest isn't for the last complete week, or
-(2026-12-06, topic_mail.LLMCheck) when any model call behind the email failed after its retries or there is no
-ANTHROPIC_API_KEY: the subject call here, and the week's samples and opening as run.py saved them (calls.py). An
+(2026-12-05, topic_mail.LLMCheck) when any model call behind the email failed after its retries or there is no
+ANTHROPIC_API_KEY (one sampled docket whose mirror read failed is logged, not held, unless more than half fail): the subject call here, and the week's samples and opening as run.py saved them (calls.py). An
 edition that has already gone out is left alone: a rerun with a failed call then exits 0, not 3.
 
 Named newsletter.py, not email.py: src/ is on sys.path, and an email.py there would shadow the standard library.

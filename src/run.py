@@ -71,9 +71,15 @@ def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
     for c in data["counts"][:a.samples]:
         d = c["docket_id"]
         try:
-            ids = sample.sample_ids(con, a.src, d, ws, data["week_end"], a.sample_size)
-            r = sample.summarize_docket(client, d, data["info"].get(d, {}).get("title", ""), c["this_week"],
-                                        sample.fetch_rows(con, a.src, ids), ids)
+            try:
+                ids = sample.sample_ids(con, a.src, d, ws, data["week_end"], a.sample_size)
+                rows = sample.fetch_rows(con, a.src, ids)
+            except spend.CapReached:
+                raise
+            except Exception as e:   # this docket's mirror read failed: the mirror's side, not a model call (calls.py)
+                results.append({"docket_id": d, "error": f"{type(e).__name__}: {e}"[:200], "mirror_error": True})
+                continue
+            r = sample.summarize_docket(client, d, data["info"].get(d, {}).get("title", ""), c["this_week"], rows, ids)
         except spend.CapReached:   # the spending limit stops the run (main) before anything is written
             raise
         except Exception as e:   # loud in the digest, never silently dropped

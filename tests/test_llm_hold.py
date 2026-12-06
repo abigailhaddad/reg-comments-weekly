@@ -119,7 +119,6 @@ def test_no_api_key_holds_the_send(monkeypatch, tmp_path, buttondown, capsys):
 
 @pytest.mark.parametrize("samples, opening, why", [
     ({"results": [{"docket_id": "D-1", "error": "CallFailed: claude-sonnet-5-5: max_tokens"}]}, None, "D-1"),
-    ({"results": [{"docket_id": "D-1", "error": "OSError: mirror read failed"}]}, None, "mirror read failed"),
     ({"results": [{"docket_id": "D-1", "summary": "x", "citations": {"verify_error": "APIError: overloaded"}}]},
      None, "citation check"),
     (None, {"status": "error", "problems": ["APIConnectionError: down"]}, "opening"),
@@ -130,6 +129,37 @@ def test_a_failed_or_missing_sample_or_opening_holds_the_send(monkeypatch, tmp_p
                                                               opening, why):
     assert email(monkeypatch, week_files(tmp_path, samples, opening), FakeClient()) == 3
     assert not went_out(buttondown) and why in capsys.readouterr().err
+
+
+def test_one_docket_whose_mirror_read_failed_is_logged_and_does_not_hold(monkeypatch, tmp_path, buttondown, capsys):
+    ok = {"docket_id": "D-2", "summary": "x"}
+    samples = {"results": [{"docket_id": "D-1", "error": "OSError: mirror read failed", "mirror_error": True}, ok, ok]}
+    assert email(monkeypatch, week_files(tmp_path, samples), FakeClient()) == 0
+    assert went_out(buttondown) and "item failed" in capsys.readouterr().err
+
+
+def test_a_mirror_read_error_in_an_older_samples_file_counts_the_same(monkeypatch, tmp_path, buttondown):
+    samples = {"results": [{"docket_id": "D-1", "error": "OSError: mirror read failed"}] + [{"docket_id": "D-2"}] * 2}
+    assert email(monkeypatch, week_files(tmp_path, samples), FakeClient()) == 0 and went_out(buttondown)
+
+
+def test_more_than_half_the_sampled_dockets_failing_to_read_holds(monkeypatch, tmp_path, buttondown, capsys):
+    bad = {"error": "OSError: mirror read failed", "mirror_error": True}
+    samples = {"results": [{"docket_id": "D-1", **bad}, {"docket_id": "D-2", **bad}, {"docket_id": "D-3"}]}
+    assert email(monkeypatch, week_files(tmp_path, samples), FakeClient()) == 3
+    assert not went_out(buttondown) and "more than 50%" in capsys.readouterr().err
+
+
+def test_half_the_sampled_dockets_failing_to_read_does_not_hold(monkeypatch, tmp_path, buttondown):
+    bad = {"error": "OSError: mirror read failed", "mirror_error": True}
+    samples = {"results": [{"docket_id": "D-1", **bad}, {"docket_id": "D-2"}]}
+    assert email(monkeypatch, week_files(tmp_path, samples), FakeClient()) == 0 and went_out(buttondown)
+
+
+def test_an_api_error_in_a_sample_holds_even_with_one_sampled_docket_among_many(monkeypatch, tmp_path, buttondown):
+    samples = {"results": [{"docket_id": f"D-{i}"} for i in range(9)]
+               + [{"docket_id": "D-X", "error": "APIConnectionError: down"}]}
+    assert email(monkeypatch, week_files(tmp_path, samples), FakeClient()) == 3 and not went_out(buttondown)
 
 
 def test_a_dropped_opening_and_too_few_texts_do_not_hold(monkeypatch, tmp_path, buttondown):
