@@ -1,6 +1,7 @@
 name: Website and RSS feed
 
-# Publishes every digest in digests/ as a web page, plus an index and feed.xml (RSS 2.0),
+# Publishes every digest in digests/ as a web page, plus an index and feed.xml (RSS 2.0), except a week whose
+# email was held (digests/held/<week>.txt, written by src/newsletter.py),
 # to the Cloudflare Pages project named by the CLOUDFLARE_PROJECT variable (default
 # reg-comments-weekly), served at https://reg-comments-weekly.abigailhaddad.com/
 # Runs after each weekly run (whatever its outcome: it publishes what is on main), on
@@ -16,7 +17,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["digests/*.md", "about.md", "src/build_site.py", "config/reg-comments-weekly.yaml", ".github/workflows/site.yml"]
+    paths: ["digests/*.md", "digests/held/*", "about.md", "src/build_site.py", "config/reg-comments-weekly.yaml", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:

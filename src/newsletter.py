@@ -214,6 +214,23 @@ def held_reason(md_path: Path, today: date) -> str | None:
     return None
 
 
+def held_marker(md_path: Path) -> Path:
+    """digests/held/<week>.txt: the week's email was held, so the site leaves its digest out (owner, 2026-12-05:
+    a held week publishes nothing). The weekly workflow commits it; a later run that sends or drafts the week
+    without holding deletes it."""
+    return md_path.parent / "held" / f"{md_path.stem}.txt"
+
+
+def mark_held(md_path: Path, why: str | None) -> None:
+    """Write the week's held marker (why) or, with why None, delete it."""
+    f = held_marker(md_path)
+    if why is None:
+        f.unlink(missing_ok=True)
+        return
+    f.parent.mkdir(exist_ok=True)
+    f.write_text(why.strip() + "\n", encoding="utf-8")
+
+
 def main(argv=None, today: date | None = None) -> int:
     ap = argparse.ArgumentParser(prog="newsletter.py")
     ap.add_argument("digest", type=Path, help="digests/<week start>.md")
@@ -244,10 +261,13 @@ def main(argv=None, today: date | None = None) -> int:
     if a.print:
         print(subject + "\n\n" + body)
         return 0
-    mode, held = a.mode, False
+    mode, held, short = a.mode, False, None
     if mode == "send" and (why := held_reason(a.digest, today or date.today())):
         print(f"NOT SENDING; saving a draft: {why}", file=sys.stderr)
         mode, held = "draft", True
+        # a short digest stays off the site too; one that's only not last week's is an older, already
+        # published digest and stays on it
+        short = why if report.built_short(a.digest.read_text(encoding="utf-8")) else None
     if a.example:
         subject = T["email_example"] + subject
     edition = a.digest.stem + ("-example" if a.example else "")
@@ -258,9 +278,18 @@ def main(argv=None, today: date | None = None) -> int:
         print(json.dumps({k: r.get(k) for k in ("action", "id", "status", "url")}))
         if str(r.get("action", "")).startswith("skipped: already sent"):
             print("the week's email has already gone out; nothing to hold", file=sys.stderr)
+            if not a.example:
+                mark_held(a.digest, None)
             return 0
+        if not a.example:
+            mark_held(a.digest, "model calls: " + " | ".join(e.problems))
         return HELD
     print(json.dumps({k: r.get(k) for k in ("action", "id", "status", "url")}))
+    if not a.example and mode != "dry-run":
+        # sent or drafted cleanly: off the held list. A draft-mode run whose model calls failed (send() holds only a
+        # send) stays off the site as well.
+        failed = llm.problems
+        mark_held(a.digest, short or ("model calls: " + " | ".join(failed) if failed else None))
     return HELD if held else 0
 
 

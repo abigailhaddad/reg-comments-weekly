@@ -9,7 +9,8 @@ name: Weekly comment counts
 # Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. The digest's
 # sampled summaries and opening, and the email's subject, are model calls (ANTHROPIC_API_KEY). Since 2026-12-06 any of
 # those calls that fails after its retries, or a missing key, holds the send (topic_mail.LLMCheck): the digest is
-# still committed, the email is saved as a draft and the run fails. The Friday retry rebuilds such a digest unless
+# still committed (digests/held/<week>.txt marks it, so the website leaves it out), the email is saved as a draft
+# and the run fails. The Friday retry rebuilds such a digest unless
 # its email has gone out (src/run.py, src/calls.py).
 # Then the week's email, the "Regulations.gov weekly" topic of the Federal Data Stories newsletter
 # (src/newsletter.py, via topic-mail). A scheduled run sends it only when the repository variable SEND_ENABLED
@@ -143,6 +144,20 @@ jobs:
           example-args: --example
           preview-required: "false"
           skip-if-unconfigured: "true"
+
+      # A held week stays off the website (owner, 2026-12-05): the email step writes digests/held/<week>.txt when it
+      # holds (a failed or missing model call, or a digest built short) and deletes it when the week goes out or is
+      # drafted cleanly; the site build skips a digest with a marker. Committed here, before the site workflow runs
+      # (it starts when this run completes).
+      - name: Commit the held marker
+        if: ${{ always() && !inputs.example && steps.run.outputs.file != '' }}
+        env:
+          WEEK: ${{ steps.run.outputs.week }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A digests/held 2>/dev/null || true   # nothing to add when no week was ever held
+          git diff --cached --quiet || { git commit -m "Held marker, week of $WEEK"; git pull --rebase -q origin main; git push; }
 
       # GitHub disables scheduled workflows in a public repo after 60 days with no commits.
       # If the newest commit is 45+ days old, add an empty one on main so the schedule survives.

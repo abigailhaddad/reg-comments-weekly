@@ -18,6 +18,8 @@ Which files become pages:
     samples/, .json) is not published; the script prints what it skipped.
   * a digest whose first line is "NOTHING NEW" is skipped, the same rule the
     weekly workflow uses for not opening an issue.
+  * a digest whose week's email was held (digests/held/<YYYY-MM-DD>.txt, written by
+    src/newsletter.py) is skipped until a run sends the week and deletes the marker.
 
 The markdown is rendered with markdown-it-py (CommonMark plus tables, with
 newlines as line breaks, so <details> blocks, tables and line breaks render
@@ -121,6 +123,10 @@ def collect(digests: Path) -> tuple[list[dict], list[str]]:
             skipped.append(f"{rel}: NOTHING NEW (no issue is opened for these either)")
             continue
         day = m.group(1)
+        held = digests / "held" / f"{day}.txt"   # newsletter.held_marker: the week's email was held
+        if held.exists():
+            skipped.append(f"{rel}: held ({held.read_text(encoding='utf-8').strip()})")
+            continue
         items.append({
             "day": day,
             "file": rel,

@@ -213,3 +213,45 @@ def test_no_key_writes_the_digest_without_calls_and_friday_rebuilds_it(week_run,
     assert "the email will be held" in capsys.readouterr().err
     code, out = week_run(tmp_path, c)                              # Friday, with the key
     assert out["written"] == "true" and c.calls == ["label", "check", "verify"]
+
+
+# ---------- a held week stays off the website (owner, 2026-12-05) ----------
+
+def marker(md):
+    return md.parent / "held" / f"{md.stem}.txt"
+
+
+def test_a_held_send_writes_the_held_marker(monkeypatch, tmp_path, buttondown):
+    md = week_files(tmp_path)
+    assert email(monkeypatch, md, Broken()) == 3
+    assert "subject: ConnectionError" in marker(md).read_text()
+
+
+def test_a_failed_call_in_draft_mode_writes_the_marker_too(monkeypatch, tmp_path, buttondown):
+    md = week_files(tmp_path)
+    assert email(monkeypatch, md, Broken(), mode="draft") == 0
+    assert marker(md).exists()
+
+
+def test_a_clean_send_after_a_hold_deletes_the_marker(monkeypatch, tmp_path, buttondown):
+    md = week_files(tmp_path)
+    assert email(monkeypatch, md, Broken()) == 3 and marker(md).exists()
+    assert email(monkeypatch, md, FakeClient()) == 0 and went_out(buttondown)
+    assert not marker(md).exists()
+
+
+def test_an_already_sent_week_is_never_marked(monkeypatch, tmp_path, buttondown):
+    buttondown.state["existing"] = [{"id": "em_0", "status": "sent", "absolute_url": "u"}]
+    md = week_files(tmp_path)
+    assert email(monkeypatch, md, Broken()) == 0 and not marker(md).exists()
+
+
+def test_an_example_or_dry_run_leaves_the_marker_alone(monkeypatch, tmp_path, buttondown):
+    md = week_files(tmp_path)
+    marker(md).parent.mkdir()
+    marker(md).write_text("held earlier\n")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setattr(sample, "make_client", lambda: FakeClient())
+    assert N.main([str(md), "--mode", "draft", "--example"], today=TODAY) == 0
+    assert N.main([str(md), "--mode", "dry-run"], today=TODAY) == 0
+    assert marker(md).read_text() == "held earlier\n"
