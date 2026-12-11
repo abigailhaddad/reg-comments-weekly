@@ -158,7 +158,7 @@ def test_story_style_leads_with_prose_and_puts_the_table_after_it():
     assert "|" not in head.replace("A / title", "")              # no table before the numbers section
     assert "| Docket |" in tail
     assert "of the week's posts came on Oct 30, so this looks like a batch release" in head
-    assert "## Also moving" in head and "new in the past four weeks (first comment Oct 26)" in head
+    assert "## " + report.T["also_heading"] in head and "new in the past four weeks (first comment Oct 26)" in head
     assert "2026-" not in head                                   # dates are written for people, not as ISO strings
 
 
