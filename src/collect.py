@@ -27,14 +27,27 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+import os
+
 import duckdb
 
 import fill
 from settings import CONFIG
 
-SOURCE = "https://r2.spicy-regs.dev"
+# Where the three parquet files live: a base URL or a folder. MIRROR_SRC overrides it (a test run, a local copy).
+SOURCE = os.environ.get("MIRROR_SRC") or "https://r2.spicy-regs.dev"
 N_PRIOR = CONFIG["selection"]["n_prior"]                # prior weeks averaged to judge a jump
 MIN_CANDIDATE = CONFIG["selection"]["min_candidate"]    # comments in the week before a docket is considered
+
+
+def connect():
+    """A DuckDB connection. With HF_TOKEN set, requests to huggingface.co carry it as a bearer token, so a private
+    Hugging Face dataset can be read; the token is never printed and goes only to that host."""
+    con = duckdb.connect()
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if token:
+        con.execute("CREATE SECRET hf_mirror (TYPE http, BEARER_TOKEN ?, SCOPE 'https://huggingface.co/')", [token])
+    return con
 
 
 def covers(data_through: str | None, we: date) -> bool:
@@ -164,7 +177,7 @@ def collect(today: date, src: str = SOURCE, api=None, allow_short: bool = False)
     that will hold anyway asks nothing). A day with 0 posts in the mirror, or short of the API beyond fill.is_short, is
     counted from the API's list instead (`filled`; `corrected` is the part of it the mirror had in part). Raises
     fill.FillError when the API can't be asked, a day can't be filled or the counts don't add up to the API's totals."""
-    con = duckdb.connect()
+    con = connect()
     ws, we = week_bounds(today)
     days, through = day_counts(con, src, ws, we), freshness(con, src, today)
     filled, frows, api_days = {}, [], {}
