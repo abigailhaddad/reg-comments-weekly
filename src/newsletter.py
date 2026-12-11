@@ -208,6 +208,8 @@ def build(md_path: Path, names: dict | None = None, client=None, llm=None) -> tu
     if llm is not None:
         if "error" in log:
             llm.failed("subject", log["error"])
+        elif log.get("held"):   # no option passed the checks and the judge twice: a raw title is not sent
+            llm.failed("subject", "no subject option passed the checks; the title cut at a word is not sent")
         elif "model" in log:
             llm.ok()
     return subject, "\n".join(out)

@@ -94,7 +94,7 @@ def went_out(writes) -> bool:
 def test_every_call_working_sends(monkeypatch, tmp_path, buttondown):
     c = FakeClient()
     assert email(monkeypatch, week_files(tmp_path), c) == 0
-    assert c.calls == ["subject"] and went_out(buttondown)
+    assert c.calls == ["subject", "subject"] and went_out(buttondown)
 
 
 def test_a_failed_subject_call_holds_the_send_and_saves_the_draft(monkeypatch, tmp_path, buttondown, capsys):
@@ -190,7 +190,7 @@ def test_a_rerun_of_a_held_week_still_sends(monkeypatch, tmp_path, buttondown):
     buttondown.state["existing"] = [{"id": "em_0", "status": "draft"}]
     c = FakeClient()
     assert email(monkeypatch, week_files(tmp_path), c) == 0
-    assert c.calls == ["subject"] and went_out(buttondown)
+    assert c.calls == ["subject", "subject"] and went_out(buttondown)
 
 
 def test_the_model_client_is_topic_mails_retrying_one(monkeypatch):

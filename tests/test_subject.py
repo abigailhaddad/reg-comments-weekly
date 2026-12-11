@@ -22,17 +22,30 @@ PREFIX = "Regulations.gov comments: "
 class FakeClient:
     """Stands in for anthropic.Anthropic: returns the given options (or raises) and records the prompt."""
 
-    def __init__(self, options=None, exc=None, stop="end_turn"):
+    def __init__(self, options=None, exc=None, stop="end_turn", rounds=None, reject=()):
+        """options: what every call gives (or rounds: one list per call). reject: subjects the judge says are
+        unsupported."""
         self.options, self.exc, self.stop, self.prompts = options, exc, stop, []
+        self.rounds, self.reject, self.calls, self.judged = rounds, set(reject), 0, []
         self.messages = self
 
     def create(self, **kw):
-        self.prompts.append(kw["messages"][0]["content"])
+        import json
+        content = kw["messages"][0]["content"]
+        self.prompts.append(content)
         if self.exc:
             raise self.exc
-        import json
-        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=1000, output_tokens=50),
-                               content=[SimpleNamespace(type="text", text=json.dumps({"options": self.options}))])
+        usage = SimpleNamespace(input_tokens=1000, output_tokens=50)
+        if "SUBJECT: " in content:   # the judge
+            subj = content.rsplit("SUBJECT: ", 1)[1]
+            self.judged.append(subj)
+            out = {"supported": subj not in self.reject, "unsupported": "" if subj not in self.reject else "made up"}
+        else:
+            opts = self.rounds[min(self.calls, len(self.rounds) - 1)] if self.rounds else self.options
+            self.calls += 1
+            out = {"options": opts}
+        return SimpleNamespace(stop_reason=self.stop, usage=usage,
+                               content=[SimpleNamespace(type="text", text=json.dumps(out))])
 
 
 def test_the_words_and_model_are_in_the_yaml():
@@ -65,6 +78,36 @@ def test_first_option_that_fits_and_passes_wins():
     assert subj == PREFIX + "Census residence criteria proposal"
     reasons = [t["reason"] for t in log["turned_down"]]
     assert "calls it 'rules'" in reasons[0] and reasons[1].startswith("longer than 44 characters")
+    assert c.judged == ["Census residence criteria proposal"]   # only an option that passed the checks is judged
+
+
+def test_plain_words_the_docket_does_not_use_are_fine_but_the_judge_decides():
+    c = FakeClient(["Census count near the border", "Census residence criteria"], reject={"Census count near the border"})
+    subj, log = S.make(TOP, c)
+    assert subj == PREFIX + "Census residence criteria"
+    assert log["turned_down"] == [{"value": "Census count near the border", "reason": "judge: made up"}]
+    assert "held" not in log
+
+
+def test_the_model_is_asked_again_once_when_no_option_passes():
+    c = FakeClient(rounds=[["Census count near the border"], ["Census residence criteria"]],
+                   reject={"Census count near the border"})
+    subj, log = S.make(TOP, c)
+    assert subj == PREFIX + "Census residence criteria" and c.calls == 2 and "held" not in log
+
+
+def test_no_option_after_the_retry_is_the_title_and_holds_the_send():
+    c = FakeClient(["Census count near the border"], reject={"Census count near the border"})
+    subj, log = S.make(TOP, c)
+    assert c.calls == 2 and subj == PREFIX + "Decennial Census of the Population"
+    assert log["held"] is True and log["source"].startswith("fallback")
+
+
+def test_the_card_carries_the_docket_text():
+    top = dict(TOP, about="Sets who counts as a resident of a place.")
+    c = FakeClient(["Census residence criteria"])
+    S.make(top, c)
+    assert "About (the digest's own text): Sets who counts as a resident of a place." in c.prompts[0]
 
 
 def test_each_check():
@@ -72,8 +115,7 @@ def test_each_check():
     assert S.problems("Census residence criteria draws the most comments", TOP) == []   # the top item's fact
     assert S.problems("USBC residence criteria proposal", TOP) == []                    # the agency code
     assert "has a number" in S.problems("Census residence criteria, 37,741 comments", TOP)
-    assert any("name not in" in p for p in S.problems("Census residence criteria from Commerce", TOP))
-    assert any("word not in" in p for p in S.problems("Census to count only citizens", TOP))
+    assert S.problems("Census to count only citizens", TOP) == []   # no vocabulary check; the judge decides
     assert any("calls it 'rule'" in p for p in S.problems("HHS vaccine categories rule", RFI))
     assert any("calls it 'proposal'" in p for p in S.problems("HHS vaccine categories proposal", RFI))
     assert S.problems("HHS vaccine categories request", RFI) == []                      # its title says Request
@@ -81,12 +123,11 @@ def test_each_check():
     assert any("counting word" in p for p in S.problems("Thousands weigh in on Census residence criteria", TOP))
     assert any("stance" in p for p in S.problems("Census residence criteria opposed", TOP))
     assert any("exclamation" in p for p in S.problems("Census residence criteria!", TOP))
-    assert any("word not in" in p for p in S.problems("Census residence criteria week of Nov", TOP))
 
 
 def test_model_failures_fall_back_to_the_title_cut_at_a_word():
     for c in (FakeClient(exc=RuntimeError("boom")), FakeClient(["x"], stop="max_tokens"),
-              FakeClient(["Census to count only citizens"]), FakeClient([])):
+              FakeClient(["Census to count only citizens"], reject={"Census to count only citizens"}), FakeClient([])):
         subj, log = S.make(TOP, c)
         assert subj == PREFIX + "Decennial Census of the Population", log
         assert log["source"].startswith("fallback")
