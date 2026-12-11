@@ -143,12 +143,6 @@ subject:
   max_chars: 70
   max_tokens: 1500
   effort: low
-  # words a subject may use that aren't in the docket's title or agency name (every other word must be there,
-  # allowing for word endings: "proposed"/"proposal", "plan"/"plans"; subject.py)
-  # (one string, split on spaces: in a YAML list, a bare "on" would be read as true)
-  words: >-
-    a an the of on for to in at by with and from about over under as its would could may new plan plans draws drew
-    most comments comment docket public
   # what the model sees after the prompt: the top docket only
   card: |-
     Title: {title}
@@ -170,12 +164,16 @@ subject:
     - Call it a proposal, rule, final rule or request only if its title does.
     - You may end with "draws the most comments" if it fits.
     - No numbers, no date, no counts or quantity words (many, thousands), no emoji, no question or exclamation marks, no hype or judgment words (major, controversial, sweeping), and nothing about how commenters feel.
-    - Use names and abbreviations only as written below (you may use the agency abbreviation).
+    - Use names and abbreviations only as written below (you may use the agency abbreviation). Ordinary plain words are fine.
     - Plain words, sentence case, no ending period.
 
     Give THREE options, best first (the clearest for a newcomer), each a complete subject of up to <<MAX>> characters; make the last clearly short (about 30 characters).
 
     DOCKET
+  judge_prompt: |-
+    You check one email subject line against the federal docket it describes. The docket's title, agency, ID and its own text are below the subject line's rules.
+
+    Answer supported = true only if everything the subject says or implies is supported by that docket information: the subject, place, animals, products, activities and kind of document (proposal, rule, request). Plain-language rewording of supported facts is fine ("harassment authorization" may be called permission to disturb animals only if the text says so). Say supported = false if the subject names or implies a place, group, action, purpose or outcome the information does not support, calls the document something it is not, or would mislead a reader about what the docket is. If false, put the unsupported part in "unsupported" (a few words); if true, leave it empty.
 
 # text: every word a reader sees in the digest (report.py) and on the website and RSS feed (build_site.py).
 # {placeholders} are filled by the code; Markdown and HTML go in as written. A value that starts with a space is

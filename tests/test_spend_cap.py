@@ -48,6 +48,8 @@ class FakeClient:
             what, ans = "check", {"labels": [{"index": i, "stance": "oppose"} for i in range(1, 6)]}
         elif "checks" in props:
             what, ans = "verify", {"checks": [{"pair": 1, "makes_point": True, "reason": "yes"}]}
+        elif "supported" in props:   # the subject judge
+            what, ans = "subject", {"supported": True, "unsupported": ""}
         elif "options" in props:
             what, ans = "subject", {"options": ["Agency plan drew the most comments"]}
         else:
@@ -209,8 +211,8 @@ def test_the_email_step_counts_the_weeks_recorded_spend(email, monkeypatch, tmp_
     md = digest_copy(tmp_path, samples_usd=0.15, opening_usd=0.10)
     monkeypatch.setattr(sample, "make_client", lambda: FakeClient())
     assert N.main([str(md), "--mode", "draft"], today=date(2026, 11, 24)) == 0 and email == ["draft"]
-    assert spend.LEDGER.usd == pytest.approx(0.25 + (1_000 * 0.1 + 100 * 0.5) / 1e6)
-    assert spend.LEDGER.calls == 1
+    assert spend.LEDGER.usd == pytest.approx(0.25 + 2 * (1_000 * 0.1 + 100 * 0.5) / 1e6)   # the subject and its judge
+    assert spend.LEDGER.calls == 2
 
 
 def test_the_email_step_does_not_run_after_a_failed_run_step():

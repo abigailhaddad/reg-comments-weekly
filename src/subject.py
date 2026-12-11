@@ -3,24 +3,24 @@ with the most comments posted this week, with no date (the email's own date show
 federal-ja-documents (digest/model.subject_options, verify.choose_subject, render.subject).
 
 One cheap model call (the subject: stage in config/reg-comments-weekly.yaml) sees only the top docket's title,
-agency, docket ID and the docket's own digest text (its abstract and sample summary) and gives up to three options, best first. An option is used only if the whole subject
-fits subject.max_chars and it passes these checks (empty list = fine):
+agency, docket ID and the docket's own digest text (its abstract and sample summary) and gives up to three options,
+best first. An option is used only if the whole subject fits subject.max_chars, passes the mechanical checks below
+(empty list = fine), and a second model call (the judge) says everything it claims is supported by that same text.
+Plain words the text doesn't use are fine; there is no vocabulary list.
 * no digits at all (house rule: no counts in the subject), no question or exclamation marks;
-* every capitalised word is in the docket's title, agency name or code, docket ID or about text (opening.ALLOWED_CAPS aside);
-* every other word is there too, allowing for word endings, or in subject.words;
 * "proposed", "final", "interim", "rule", "regulation", "request" only when the title says so;
 * no counting, hype, reader-advice, input-talk or commenters'-stance words (opening.py's lists), "the most
   comments" aside, which is what makes it the top item.
-Otherwise (no API key, a failed call, no option passing) the subject is the docket's title cut at a word, with no
-ellipsis and no dangling small word. With no top item the subject is the name alone. No API key or a failed call
-also holds a send (newsletter.py, 2026-12-06); no option passing the checks does not.
+If no option passes, the model is asked once more. Still none (or no API key, or a failed call): the subject is the
+docket's title cut at a word, with no ellipsis and no dangling small word, and a send is held (newsletter.py) so a
+raw title never goes to subscribers. With no top item the subject is the name alone.
 """
 from __future__ import annotations
 
 import json
 import re
 
-from opening import ADVICE, ALLOWED_CAPS, HYPE, META, MOST_COMMENTS, QUANTITY, STANCE, norm
+from opening import ADVICE, HYPE, META, MOST_COMMENTS, QUANTITY, STANCE, norm
 from report import T
 import spend
 from settings import CONFIG
@@ -29,14 +29,15 @@ _CFG = CONFIG["subject"]
 MODEL = _CFG["model"]
 MAX_CHARS = _CFG["max_chars"]
 PRICES = {k: tuple(v) for k, v in _CFG["prices"].items()}
-EXTRA_WORDS = {w.casefold() for w in _CFG["words"].split()}
+ATTEMPTS = 2   # rounds of options before the fallback
 KIND = re.compile(r"\b(propos\w*|final|interim|rules?|regulations?|requests?)\b", re.I)
-WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
 # Words a shortened subject should not end on ("... under unusual and" reads as broken); from federal-ja-documents.
 DANGLING = frozenset({"a", "an", "and", "or", "of", "the", "for", "on", "in", "to", "at", "by", "with", "under",
                       "after", "from", "as", "its", "their", "while", "amid", "up"})
 SCHEMA = {"type": "object", "properties": {"options": {"type": "array", "items": {"type": "string"}}},
           "required": ["options"], "additionalProperties": False}
+JUDGE_SCHEMA = {"type": "object", "properties": {"supported": {"type": "boolean"}, "unsupported": {"type": "string"}},
+                "required": ["supported", "unsupported"], "additionalProperties": False}
 
 
 def prefix() -> str:
@@ -71,17 +72,9 @@ def cut(s: str, n: int) -> str:
     return " ".join(words).rstrip(",;:—–-& ")
 
 
-def _same_word(w: str, known: set[str]) -> bool:
-    if w in known or w in EXTRA_WORDS or w.rstrip("s") in known or w + "s" in known:
-        return True
-    return len(w) >= 6 and any(len(k) >= 6 and k[:6] == w[:6] for k in known)
-
-
 def problems(text: str, top: dict) -> list[str]:
-    """What is wrong with a model-written subject (without the prefix) for the top docket."""
+    """What the mechanical checks find wrong with a model-written subject (without the prefix) for the top docket."""
     out = []
-    hay = card(top)
-    known = {w.casefold() for w in WORD.findall(hay)}
     if re.search(r"\d", text):
         out.append("has a number")
     if re.search(r"[!?]", text):
@@ -95,33 +88,7 @@ def problems(text: str, top: dict) -> list[str]:
     for m in KIND.finditer(text):
         if m.group(0).casefold()[:6] not in title:
             out.append(f"calls it {m.group(0)!r}, which its title doesn't")
-    for i, w in enumerate(WORD.findall(text)):
-        w2 = re.sub(r"['’]s$", "", w)
-        c = w2.casefold()
-        if w2[0].isupper() and i > 0:   # a name (the first word is capitalised anyway: sentence case)
-            if c not in known and c not in ALLOWED_CAPS:
-                out.append(f"name not in the docket: {w2!r}")
-        elif not _same_word(c, known):
-            out.append(f"word not in the docket: {w2!r}")
     return out
-
-
-def choose(options: list, top: dict, max_chars: int) -> tuple[str | None, list[dict]]:
-    """(the first option that fits max_chars and has no problems, or None; the options turned down, with why)."""
-    turned_down = []
-    for o in options or []:
-        o = " ".join(str(o or "").split()).rstrip(".")
-        if o.startswith(prefix().strip()):
-            o = o[len(prefix().strip()):].strip()
-        if not o:
-            continue
-        p = problems(o, top)
-        if len(o) > max_chars:
-            p.insert(0, f"longer than {max_chars} characters ({len(o)})")
-        if not p:
-            return o, turned_down
-        turned_down.append({"value": o, "reason": "; ".join(p)})
-    return None, turned_down
 
 
 def call_model(client, top: dict) -> tuple[list[str], float]:
@@ -139,6 +106,22 @@ def call_model(client, top: dict) -> tuple[list[str], float]:
     return [str(x) for x in json.loads("".join(b.text for b in r.content if b.type == "text"))["options"]], cost
 
 
+def judge(client, top: dict, text: str) -> tuple[bool, str, float]:
+    """(whether the subject says only what the docket's own text supports, what isn't supported, cost). A plain-words
+    rewording of a supported fact passes; a place, action, name or claim the text doesn't support doesn't."""
+    content = _CFG["judge_prompt"] + "\n" + card(top) + "\n\nSUBJECT: " + text
+    spend.LEDGER.check(MODEL, content, _CFG["max_tokens"], "subject")
+    r = client.messages.create(model=MODEL, max_tokens=_CFG["max_tokens"], messages=[{"role": "user", "content": content}],
+                               output_config={"effort": _CFG["effort"], "format": {"type": "json_schema", "schema": JUDGE_SCHEMA}})
+    spend.LEDGER.add(MODEL, r.usage, "subject")
+    pin, pout = PRICES[MODEL]
+    cost = (r.usage.input_tokens * pin + r.usage.output_tokens * pout) / 1e6
+    if r.stop_reason != "end_turn":
+        raise RuntimeError(f"judge stop_reason={r.stop_reason}")
+    v = json.loads("".join(b.text for b in r.content if b.type == "text"))
+    return bool(v["supported"]), str(v["unsupported"]), cost
+
+
 def make(top: dict | None, client=None) -> tuple[str, dict]:
     """(subject, log). top: {"title", "agency", "code", "docket"} of the email's top item, or None. client: an
     Anthropic client, or None for no call (the fallback). Only the spending limit (spend.CapReached) raises."""
@@ -148,10 +131,34 @@ def make(top: dict | None, client=None) -> tuple[str, dict]:
     written = None
     if client is not None:
         try:
-            options, cost = call_model(client, top)
-            written, turned_down = choose(options, top, room())
+            options, turned_down, cost = [], [], 0.0
+            for _ in range(ATTEMPTS):
+                new, c = call_model(client, top)
+                options += new
+                cost += c
+                for o in new:
+                    o = " ".join(str(o or "").split()).rstrip(".")
+                    if o.startswith(prefix().strip()):
+                        o = o[len(prefix().strip()):].strip()
+                    if not o:
+                        continue
+                    why = problems(o, top)
+                    if len(o) > room():
+                        why.insert(0, f"longer than {room()} characters ({len(o)})")
+                    if not why:
+                        ok, unsupported, c = judge(client, top, o)
+                        cost += c
+                        if ok:
+                            written = o
+                            break
+                        why = [f"judge: {unsupported}"]
+                    turned_down.append({"value": o, "reason": "; ".join(why)})
+                if written:
+                    break
             log = {"options": options, "turned_down": turned_down, "cost_usd": round(cost, 5), "model": MODEL,
                    "source": "model" if written else log["source"]}
+            if not written:
+                log["held"] = True   # a raw title is not a subject to send (newsletter.py holds)
         except spend.CapReached:   # the spending limit stops the run (newsletter.py), not the fallback subject
             raise
         except Exception as exc:  # noqa: BLE001 - any failure means the fallback
