@@ -65,10 +65,8 @@ def email_sent(ws) -> bool:
 def sampled_summaries(data: dict, a, ws) -> tuple[list[dict], float]:
     """A random sample summarized for each of the top dockets. A failure is recorded, not skipped; the spending limit
     (spend.CapReached) raises. main writes digests/samples/<week>.json (save_samples) once the opening is done too."""
-    import duckdb
-
     import sample
-    con, client, results, cost = duckdb.connect(), sample.make_client(), [], 0.0
+    con, client, results, cost = collect.connect(), sample.make_client(), [], 0.0
     for c in data["counts"][:a.samples]:
         d = c["docket_id"]
         try:

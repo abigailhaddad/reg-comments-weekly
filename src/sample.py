@@ -27,6 +27,9 @@ import re
 from datetime import date
 from pathlib import Path
 
+import urllib.parse
+
+import fill
 from collect import quote_list
 import spend
 from settings import CONFIG
@@ -51,11 +54,23 @@ def sample_ids(con, src: str, docket: str, ws: date, we: date, n: int) -> list[s
     return [r[0] for r in rows]
 
 
-def fetch_rows(con, src: str, ids: list[str]) -> dict[str, dict]:
-    rows = con.sql(f"""
-        SELECT comment_id, comment, text_content FROM read_parquet('{src}/comments.parquet')
-        WHERE comment_id IN ({quote_list(ids)})""").fetchall()
-    return {r[0]: {"comment": r[1] or "", "text_content": r[2] or ""} for r in rows}
+def fetch_rows(con, src: str, ids: list[str], api=None) -> dict[str, dict]:
+    """Each sampled comment's text. A mirror that carries the text columns is read as before; one that doesn't (the
+    slim mirror keeps ids, dockets, agencies and dates only) is asked for just these comments, one request each, at
+    regulations.gov. The API has no extracted attachment text, so a comment that only points to an attachment has
+    none and is left out of the sample's text (usable_text)."""
+    cols = {r[0] for r in con.sql(f"DESCRIBE SELECT * FROM read_parquet('{src}/comments.parquet')").fetchall()}
+    if {"comment", "text_content"} <= cols:
+        rows = con.sql(f"""
+            SELECT comment_id, comment, text_content FROM read_parquet('{src}/comments.parquet')
+            WHERE comment_id IN ({quote_list(ids)})""").fetchall()
+        return {r[0]: {"comment": r[1] or "", "text_content": r[2] or ""} for r in rows}
+    api = api or fill.Api()
+    out = {}
+    for cid in ids:
+        attrs = api.get(f"comments/{urllib.parse.quote(cid)}", {})["data"]["attributes"]
+        out[cid] = {"comment": attrs.get("comment") or "", "text_content": ""}
+    return out
 
 
 # ---- cleaning ----------------------------------------------------------------

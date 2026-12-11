@@ -6,7 +6,7 @@ the digest goes without it. If the call itself fails (status "error"), the diges
 week's email is held (calls.py, 2026-12-06).
 
 The facts are the dockets the digest writes about (the top dockets and those under "Also moving"), each with its
-title, agency, the docket's abstract from regulations.gov (via the spicy-regs mirror), whether its comment period
+title, agency, the docket's abstract from regulations.gov (via the mirror), whether its comment period
 is open, and its rank by comments posted this week. No comment text and no comment counts go in: the opening
 says what the rules are, and the counts stay in the code-written lines below it.
 
