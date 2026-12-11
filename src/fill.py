@@ -1,6 +1,6 @@
 """Fill a day the mirror never loaded from regulations.gov's own API.
 
-The spicy-regs mirror sometimes moves past a day without loading it (on 2026-12-01 it had none of the 62 comments the
+A mirror can move past a day without loading it (on 2026-12-01 the one then in use had none of the 62 comments the
 API listed for Sun Nov 29). For each day of the week with 0 posts in the mirror, collect.collect asks the API how
 many comments were posted that day; if any, it lists every one of them here and counts them per docket.
 

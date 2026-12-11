@@ -1,4 +1,4 @@
-"""Weekly comment counts per docket, from the spicy-regs mirror of regulations.gov.
+"""Weekly comment counts per docket, from the reg-comments-mirror dataset of regulations.gov data.
 
 Reads three parquet files over HTTP range requests (no download; the API key is needed only to fill a missing day):
   comments.parquet   one row per comment: docket_id, agency_code, posted_date, receive_date, ...
@@ -35,7 +35,7 @@ import fill
 from settings import CONFIG
 
 # Where the three parquet files live: a base URL or a folder. MIRROR_SRC overrides it (a test run, a local copy).
-SOURCE = os.environ.get("MIRROR_SRC") or "https://r2.spicy-regs.dev"
+SOURCE = os.environ.get("MIRROR_SRC") or "https://huggingface.co/datasets/abigailhaddad/reg-comments-mirror/resolve/main"
 N_PRIOR = CONFIG["selection"]["n_prior"]                # prior weeks averaged to judge a jump
 MIN_CANDIDATE = CONFIG["selection"]["min_candidate"]    # comments in the week before a docket is considered
 

@@ -1,6 +1,6 @@
 # Filling a missing day: is a comment's docket its id minus the last segment?
 
-Checked 2026-12-01 against the spicy-regs mirror as of that day and regulations.gov's v4 comments API. src/fill.py
+Checked 2026-12-01 against the mirror the digest was reading as of that day and regulations.gov's v4 comments API. src/fill.py
 counts a day the mirror never loaded from the API's comment list, which has no docket id; it takes the docket from the
 comment id (`FS-2026-0199-0803` -> `FS-2026-0199`; `ED-2025-OPE-0016-DRAFT-7212` -> `ED-2025-OPE-0016`).
 

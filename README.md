@@ -7,7 +7,7 @@ A weekly look at which regulations.gov dockets are drawing public comments: the 
 - Website and RSS feed: [reg-comments-weekly.abigailhaddad.com](https://reg-comments-weekly.abigailhaddad.com)
 - How this is made: [reg-comments-weekly.abigailhaddad.com/about](https://reg-comments-weekly.abigailhaddad.com/about)
 - Sign up (Federal Data Stories, topic "Regulations.gov weekly"): [data-stories.abigailhaddad.com](https://data-stories.abigailhaddad.com/#subscribe)
-- Data source: the [spicy-regs](https://github.com/civictechdc/spicy-regs) mirror of regulations.gov
+- Data source: [reg-comments-mirror](https://github.com/abigailhaddad/reg-comments-mirror), a mirror of regulations.gov's comment data, kept up to date from the regulations.gov API
 
 ## How it works
 

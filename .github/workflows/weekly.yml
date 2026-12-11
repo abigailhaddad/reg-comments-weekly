@@ -8,7 +8,7 @@ run-name: ${{ inputs.scheduled && format('{0} [scheduled]', github.workflow) || 
 # dispatch, scheduled: true; there is no GitHub schedule. The Friday run matters
 # only when Thursday's held: an unsent digest that was short or whose model calls failed is rebuilt, a sent one is
 # left alone and topic-mail never sends
-# an edition twice. The spicy-regs mirror updates nightly, so by Thursday it has the previous Monday-to-Sunday week.
+# an edition twice. The mirror is refreshed each week before this run, so by Thursday it has the previous Monday-to-Sunday week.
 # Writes the digest and a CSV of every docket, commits them, and opens an issue so it arrives by email. The digest's
 # sampled summaries and opening, and the email's subject, are model calls (ANTHROPIC_API_KEY). Since 2026-12-05 any of
 # those calls that fails after its retries, or a missing key, holds the send (topic_mail.LLMCheck); one sampled docket

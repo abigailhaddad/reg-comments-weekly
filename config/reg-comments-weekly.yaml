@@ -185,7 +185,7 @@ text:
   site_title: Regulations.gov comments, weekly
   site_description: >-
     Which Regulations.gov dockets drew comments each week: the busiest, new ones, sudden jumps, and comment periods
-    about to close. Counts come from the spicy-regs mirror. Unofficial; not affiliated with Regulations.gov.
+    about to close. Counts come from a mirror of regulations.gov's data (reg-comments-mirror). Unofficial; not affiliated with Regulations.gov.
   # the digest, both styles
   through: "Counts through {day}. "
   through_unknown: "Counts through: unknown. "

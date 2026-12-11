@@ -41,7 +41,7 @@ def test_build_publishes_about_and_links_it(tmp_path):
               "--site-url", "https://example.test/", "--repo-url", "https://github.com/x/repo"]
     build_site.build(build_site.parse_args(common + ["--out", str(tmp_path / "a"), "--about", str(ROOT / "about.md")]))
     about = (tmp_path / "a" / "about.html").read_text()
-    assert "<h1>How this is made</h1>" in about and "spicy-regs" in about
+    assert "<h1>How this is made</h1>" in about and "reg-comments-mirror" in about
     assert 'href="about.html"' in (tmp_path / "a" / "index.html").read_text()
     build_site.build(build_site.parse_args(common + ["--out", str(tmp_path / "b")]))
     assert not (tmp_path / "b" / "about.html").exists()
