@@ -1,0 +1,1114 @@
+{
+ "week_start": "2026-11-30",
+ "sample_size": 25,
+ "results": [
+  {
+   "docket_id": "FWS-R7-ES-2026-4357",
+   "sample_size": 25,
+   "total_posted": 16581,
+   "comment_ids": [
+    "FWS-R7-ES-2026-4357-8091",
+    "FWS-R7-ES-2026-4357-17006",
+    "FWS-R7-ES-2026-4357-8201",
+    "FWS-R7-ES-2026-4357-21286",
+    "FWS-R7-ES-2026-4357-18675",
+    "FWS-R7-ES-2026-4357-21933",
+    "FWS-R7-ES-2026-4357-16108",
+    "FWS-R7-ES-2026-4357-10139",
+    "FWS-R7-ES-2026-4357-10821",
+    "FWS-R7-ES-2026-4357-8120",
+    "FWS-R7-ES-2026-4357-22761",
+    "FWS-R7-ES-2026-4357-21313",
+    "FWS-R7-ES-2026-4357-9970",
+    "FWS-R7-ES-2026-4357-17373",
+    "FWS-R7-ES-2026-4357-20822",
+    "FWS-R7-ES-2026-4357-19687",
+    "FWS-R7-ES-2026-4357-13410",
+    "FWS-R7-ES-2026-4357-12556",
+    "FWS-R7-ES-2026-4357-15364",
+    "FWS-R7-ES-2026-4357-22913",
+    "FWS-R7-ES-2026-4357-23244",
+    "FWS-R7-ES-2026-4357-14077",
+    "FWS-R7-ES-2026-4357-20712",
+    "FWS-R7-ES-2026-4357-8695",
+    "FWS-R7-ES-2026-4357-8246"
+   ],
+   "no_text": [],
+   "readable_ids": [
+    "FWS-R7-ES-2026-4357-8091",
+    "FWS-R7-ES-2026-4357-17006",
+    "FWS-R7-ES-2026-4357-8201",
+    "FWS-R7-ES-2026-4357-21286",
+    "FWS-R7-ES-2026-4357-18675",
+    "FWS-R7-ES-2026-4357-21933",
+    "FWS-R7-ES-2026-4357-16108",
+    "FWS-R7-ES-2026-4357-10139",
+    "FWS-R7-ES-2026-4357-10821",
+    "FWS-R7-ES-2026-4357-8120",
+    "FWS-R7-ES-2026-4357-22761",
+    "FWS-R7-ES-2026-4357-21313",
+    "FWS-R7-ES-2026-4357-9970",
+    "FWS-R7-ES-2026-4357-17373",
+    "FWS-R7-ES-2026-4357-20822",
+    "FWS-R7-ES-2026-4357-19687",
+    "FWS-R7-ES-2026-4357-13410",
+    "FWS-R7-ES-2026-4357-12556",
+    "FWS-R7-ES-2026-4357-15364",
+    "FWS-R7-ES-2026-4357-22913",
+    "FWS-R7-ES-2026-4357-23244",
+    "FWS-R7-ES-2026-4357-14077",
+    "FWS-R7-ES-2026-4357-20712",
+    "FWS-R7-ES-2026-4357-8695",
+    "FWS-R7-ES-2026-4357-8246"
+   ],
+   "text_sha256": {
+    "FWS-R7-ES-2026-4357-8091": "77aa773733381f0cdad248f179dac19424f451e93d69a5c95a593e31b6c815c4",
+    "FWS-R7-ES-2026-4357-17006": "6f46171665e1fbe5feb0e0c7d11e95a07baaa3911c8836cbce50126f28e2bcd9",
+    "FWS-R7-ES-2026-4357-8201": "21f7112701552b7772be692ace193cce3a202a1e7f96a6ef2af62f0f653eeadd",
+    "FWS-R7-ES-2026-4357-21286": "8f88379fd965332e04d0d95f6c3c78bb6fd82381a3cf9ab56695d591ae3d4d3b",
+    "FWS-R7-ES-2026-4357-18675": "bba9a600972c38da63b6e311874f6afef92de25a5ef1077f6ec64687801d0faf",
+    "FWS-R7-ES-2026-4357-21933": "bd1fb47ea7510f4944e7d5c9d4f1bd0273ff32a46e5bcfa9308eb7d80f466cfb",
+    "FWS-R7-ES-2026-4357-16108": "515ba15533511ae4e361bab3310bb313584517f387235932c4be3819221969b3",
+    "FWS-R7-ES-2026-4357-10139": "9d0616b7b479b32a625ce4d362c7f355d2fc104f0ad7c457d37c975fcfe68826",
+    "FWS-R7-ES-2026-4357-10821": "4d8a616edf3b47dcf4088d3236f6aefc6cb4d6847db51df315ac0afbaa6b3089",
+    "FWS-R7-ES-2026-4357-8120": "f6d0de570e6af6d0f7d6e2b309494eb0c837e753d7b8d5a475b27c279e5a5952",
+    "FWS-R7-ES-2026-4357-22761": "13cc5d6ef4beddbd22d96e5c0b6ddebbd846867e792fafbb4e01a77017cafb1a",
+    "FWS-R7-ES-2026-4357-21313": "784667c23d116bf6eaa5e6fcb13691f3cd521ccd20b17213771a3c3ff283a058",
+    "FWS-R7-ES-2026-4357-9970": "ff9fa09c261b7b83aa928337d4738ab3ffa4f75066c4b21d4c84c71aedc38442",
+    "FWS-R7-ES-2026-4357-17373": "6935bb6f151b5b44c9df86f656d2bdccd2f6ba28067f68c66fea620f2c88be38",
+    "FWS-R7-ES-2026-4357-20822": "5e4fe149fe0f0559ec8b4870d0ec9c567ac9cc4b0fd807ebead72871a5e2d904",
+    "FWS-R7-ES-2026-4357-19687": "a31321dab1e069a2e4c7b2835b28ed1907f8a14eed3529aa75ab1b718f42179e",
+    "FWS-R7-ES-2026-4357-13410": "bdce144ebbe4ef8f619407586724152e02e685acfd406a0c0464911361c2b88b",
+    "FWS-R7-ES-2026-4357-12556": "ad207448f340dc8d13b6331051ac79c962f301c128b0fabd9de4306120df52b1",
+    "FWS-R7-ES-2026-4357-15364": "a279e5ca3cf9db1512bfd669d6951c3d47fcdcbb8dcdc2c1307a75456ddd373d",
+    "FWS-R7-ES-2026-4357-22913": "36f115bb26b2702fd2ca64de5e4bb93317581c11dee9435b8e44cf79d832afc0",
+    "FWS-R7-ES-2026-4357-23244": "afa42ccec171004386ebc76374e7a322c685f7ad677beeedabe9e7567b31f61c",
+    "FWS-R7-ES-2026-4357-14077": "bf19a62197b6d5cf1d9567cef4384373797a7fb651c1ce50260a1d2825b1dd29",
+    "FWS-R7-ES-2026-4357-20712": "add9559a1d83b8e43da0649211c934578d2110fcc15f6738759026757bc8160c",
+    "FWS-R7-ES-2026-4357-8695": "a8c7f9d982f1d5dfba0c01ac9f87dcbcae762b0a2aef7cc9d4b97dee3e4810fc",
+    "FWS-R7-ES-2026-4357-8246": "da48ba007aa9c56673772f09148ccbd15cf9fd9fa3608c8bac370c242c9daebe"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     3,
+     10,
+     24,
+     25
+    ],
+    [
+     4,
+     5,
+     6,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Every commenter in this sample opposes the proposed authorization and asks the Fish and Wildlife Service to reject seismic exploration on the Arctic Refuge Coastal Plain. Many argue that seismic work with heavy vehicles scars the fragile tundra for decades and damages permafrost-protecting vegetation, and that it is the first step toward oil and gas drilling. A central worry is polar bear denning: the Southern Beaufort Sea population is already declining, and seismic activity could crush dens or cause mothers to abandon them; one comment adds that infrared den detection misses many dens. Commenters also point to harm to the Porcupine Caribou Herd, migratory birds, and Indigenous communities such as the Gwich'in who depend on them. Some add wider arguments: that the narrowed Endangered Species Act definition of harm removes accountability for oil companies, that lease sales have drawn little industry interest, and that fossil fuels must stay in the ground to limit climate change.",
+   "summary_sentences": [
+    {
+     "sentence": "Every commenter in this sample opposes the proposed authorization and asks the Fish and Wildlife Service to reject seismic exploration on the Arctic Refuge Coastal Plain.",
+     "cited": [
+      4,
+      2,
+      1
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 4,
+       "comment_id": "FWS-R7-ES-2026-4357-21286"
+      },
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-17006"
+      },
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-8091"
+      }
+     ]
+    },
+    {
+     "sentence": "Many argue that seismic work with heavy vehicles scars the fragile tundra for decades and damages permafrost-protecting vegetation, and that it is the first step toward oil and gas drilling.",
+     "cited": [
+      4,
+      1,
+      10
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 4,
+       "comment_id": "FWS-R7-ES-2026-4357-21286"
+      },
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-8091"
+      },
+      {
+       "number": 10,
+       "comment_id": "FWS-R7-ES-2026-4357-8120"
+      }
+     ]
+    },
+    {
+     "sentence": "A central worry is polar bear denning: the Southern Beaufort Sea population is already declining, and seismic activity could crush dens or cause mothers to abandon them; one comment adds that infrared den detection misses many dens.",
+     "cited": [
+      2,
+      4,
+      6
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-17006"
+      },
+      {
+       "number": 4,
+       "comment_id": "FWS-R7-ES-2026-4357-21286"
+      },
+      {
+       "number": 6,
+       "comment_id": "FWS-R7-ES-2026-4357-21933"
+      }
+     ]
+    },
+    {
+     "sentence": "Commenters also point to harm to the Porcupine Caribou Herd, migratory birds, and Indigenous communities such as the Gwich'in who depend on them.",
+     "cited": [
+      5,
+      1,
+      24
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 5,
+       "comment_id": "FWS-R7-ES-2026-4357-18675"
+      },
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-8091"
+      },
+      {
+       "number": 24,
+       "comment_id": "FWS-R7-ES-2026-4357-8695"
+      }
+     ]
+    },
+    {
+     "sentence": "Some add wider arguments: that the narrowed Endangered Species Act definition of harm removes accountability for oil companies, that lease sales have drawn little industry interest, and that fossil fuels must stay in the ground to limit climate change.",
+     "cited": [
+      1,
+      2,
+      7
+     ],
+     "dropped": [
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-8091",
+       "reason": "check model: The comment makes only the Endangered Species Act accountability point; it does not address lease sales' lack of industry interest or the need to keep fossil fuels in the ground."
+      },
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-17006",
+       "reason": "check model: The comment makes only the point about little industry interest in lease sales; it does not address the Endangered Species Act definition or keeping fossil fuels in the ground."
+      },
+      {
+       "number": 7,
+       "comment_id": "FWS-R7-ES-2026-4357-16108",
+       "reason": "check model: The comment makes only the fossil-fuels-must-stay-in-the-ground point; it does not address the Endangered Species Act definition or lease sales."
+      }
+     ],
+     "kept": []
+    }
+   ],
+   "citations": {
+    "kept": 12,
+    "dropped": 3,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0023,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 25,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "FWS-R7-ES-2026-4357-8091": "oppose",
+    "FWS-R7-ES-2026-4357-17006": "oppose",
+    "FWS-R7-ES-2026-4357-8201": "oppose",
+    "FWS-R7-ES-2026-4357-21286": "oppose",
+    "FWS-R7-ES-2026-4357-18675": "oppose",
+    "FWS-R7-ES-2026-4357-21933": "oppose",
+    "FWS-R7-ES-2026-4357-16108": "oppose",
+    "FWS-R7-ES-2026-4357-10139": "oppose",
+    "FWS-R7-ES-2026-4357-10821": "oppose",
+    "FWS-R7-ES-2026-4357-8120": "oppose",
+    "FWS-R7-ES-2026-4357-22761": "oppose",
+    "FWS-R7-ES-2026-4357-21313": "oppose",
+    "FWS-R7-ES-2026-4357-9970": "oppose",
+    "FWS-R7-ES-2026-4357-17373": "oppose",
+    "FWS-R7-ES-2026-4357-20822": "oppose",
+    "FWS-R7-ES-2026-4357-19687": "oppose",
+    "FWS-R7-ES-2026-4357-13410": "oppose",
+    "FWS-R7-ES-2026-4357-12556": "oppose",
+    "FWS-R7-ES-2026-4357-15364": "oppose",
+    "FWS-R7-ES-2026-4357-22913": "oppose",
+    "FWS-R7-ES-2026-4357-23244": "oppose",
+    "FWS-R7-ES-2026-4357-14077": "oppose",
+    "FWS-R7-ES-2026-4357-20712": "oppose",
+    "FWS-R7-ES-2026-4357-8695": "oppose",
+    "FWS-R7-ES-2026-4357-8246": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Polar bear den destruction and population decline",
+     "indices": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-17006",
+      "FWS-R7-ES-2026-4357-21286",
+      "FWS-R7-ES-2026-4357-18675",
+      "FWS-R7-ES-2026-4357-21933",
+      "FWS-R7-ES-2026-4357-16108",
+      "FWS-R7-ES-2026-4357-10139",
+      "FWS-R7-ES-2026-4357-10821",
+      "FWS-R7-ES-2026-4357-22761",
+      "FWS-R7-ES-2026-4357-21313",
+      "FWS-R7-ES-2026-4357-9970",
+      "FWS-R7-ES-2026-4357-17373",
+      "FWS-R7-ES-2026-4357-20822",
+      "FWS-R7-ES-2026-4357-19687",
+      "FWS-R7-ES-2026-4357-13410",
+      "FWS-R7-ES-2026-4357-12556",
+      "FWS-R7-ES-2026-4357-15364",
+      "FWS-R7-ES-2026-4357-22913",
+      "FWS-R7-ES-2026-4357-23244",
+      "FWS-R7-ES-2026-4357-14077",
+      "FWS-R7-ES-2026-4357-20712"
+     ]
+    },
+    {
+     "label": "Tundra and permafrost damage from heavy seismic vehicles",
+     "indices": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      10,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-8091",
+      "FWS-R7-ES-2026-4357-8201",
+      "FWS-R7-ES-2026-4357-21286",
+      "FWS-R7-ES-2026-4357-18675",
+      "FWS-R7-ES-2026-4357-21933",
+      "FWS-R7-ES-2026-4357-8120",
+      "FWS-R7-ES-2026-4357-8695",
+      "FWS-R7-ES-2026-4357-8246"
+     ]
+    },
+    {
+     "label": "Seismic testing as first step to oil and gas development",
+     "indices": [
+      1,
+      3,
+      4,
+      7,
+      10,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-8091",
+      "FWS-R7-ES-2026-4357-8201",
+      "FWS-R7-ES-2026-4357-21286",
+      "FWS-R7-ES-2026-4357-16108",
+      "FWS-R7-ES-2026-4357-8120",
+      "FWS-R7-ES-2026-4357-8695",
+      "FWS-R7-ES-2026-4357-8246"
+     ]
+    },
+    {
+     "label": "Impacts on caribou, birds, and Indigenous communities",
+     "indices": [
+      1,
+      3,
+      4,
+      5,
+      10,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-8091",
+      "FWS-R7-ES-2026-4357-8201",
+      "FWS-R7-ES-2026-4357-21286",
+      "FWS-R7-ES-2026-4357-18675",
+      "FWS-R7-ES-2026-4357-8120",
+      "FWS-R7-ES-2026-4357-8695",
+      "FWS-R7-ES-2026-4357-8246"
+     ]
+    },
+    {
+     "label": "Weakened Endangered Species Act harm definition",
+     "indices": [
+      1,
+      3,
+      10,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-8091",
+      "FWS-R7-ES-2026-4357-8201",
+      "FWS-R7-ES-2026-4357-8120",
+      "FWS-R7-ES-2026-4357-8695",
+      "FWS-R7-ES-2026-4357-8246"
+     ]
+    },
+    {
+     "label": "Climate change concerns",
+     "indices": [
+      1,
+      4,
+      7
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-8091",
+      "FWS-R7-ES-2026-4357-21286",
+      "FWS-R7-ES-2026-4357-16108"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 25,
+   "check_n": 25,
+   "check_disagree": [],
+   "cost_usd": 0.0417
+  },
+  {
+   "docket_id": "USCBP-2026-0298",
+   "sample_size": 25,
+   "total_posted": 8959,
+   "comment_ids": [
+    "USCBP-2026-0298-6327",
+    "USCBP-2026-0298-0457",
+    "USCBP-2026-0298-7488",
+    "USCBP-2026-0298-7480",
+    "USCBP-2026-0298-6715",
+    "USCBP-2026-0298-1527",
+    "USCBP-2026-0298-4803",
+    "USCBP-2026-0298-6140",
+    "USCBP-2026-0298-5249",
+    "USCBP-2026-0298-8073",
+    "USCBP-2026-0298-1731",
+    "USCBP-2026-0298-6965",
+    "USCBP-2026-0298-7583",
+    "USCBP-2026-0298-6472",
+    "USCBP-2026-0298-3668",
+    "USCBP-2026-0298-4521",
+    "USCBP-2026-0298-6339",
+    "USCBP-2026-0298-6989",
+    "USCBP-2026-0298-1418",
+    "USCBP-2026-0298-1108",
+    "USCBP-2026-0298-3172",
+    "USCBP-2026-0298-5380",
+    "USCBP-2026-0298-8995",
+    "USCBP-2026-0298-3531",
+    "USCBP-2026-0298-0434"
+   ],
+   "no_text": [
+    "USCBP-2026-0298-7480",
+    "USCBP-2026-0298-4803"
+   ],
+   "readable_ids": [
+    "USCBP-2026-0298-6327",
+    "USCBP-2026-0298-0457",
+    "USCBP-2026-0298-7488",
+    "USCBP-2026-0298-6715",
+    "USCBP-2026-0298-1527",
+    "USCBP-2026-0298-6140",
+    "USCBP-2026-0298-5249",
+    "USCBP-2026-0298-8073",
+    "USCBP-2026-0298-1731",
+    "USCBP-2026-0298-6965",
+    "USCBP-2026-0298-7583",
+    "USCBP-2026-0298-6472",
+    "USCBP-2026-0298-3668",
+    "USCBP-2026-0298-4521",
+    "USCBP-2026-0298-6339",
+    "USCBP-2026-0298-6989",
+    "USCBP-2026-0298-1418",
+    "USCBP-2026-0298-1108",
+    "USCBP-2026-0298-3172",
+    "USCBP-2026-0298-5380",
+    "USCBP-2026-0298-8995",
+    "USCBP-2026-0298-3531",
+    "USCBP-2026-0298-0434"
+   ],
+   "text_sha256": {
+    "USCBP-2026-0298-6327": "38035f225381e19327eed017ebd5b6e9f441490afc529daab92605a080a39095",
+    "USCBP-2026-0298-0457": "b62ba8c30b0bec6ae967851099e4becd7ecee7660bde6b38514d5fd20d8dbee1",
+    "USCBP-2026-0298-7488": "410fab2a167dfa35602c4c95b1b297145a39d6524db73d5f40960945c7c81bb6",
+    "USCBP-2026-0298-6715": "f7deef5b4acf3db42c127570cb53db00d20d7875475527c1368ddaeab8a0ba2d",
+    "USCBP-2026-0298-1527": "7e9b3e11ca2f763d320e053119e52d87e5cd8e59b5ce2e0e257dd03a7d0c06c6",
+    "USCBP-2026-0298-6140": "f33fc837ed0688bdbadaa5fb11b2e5b6babab173464c1c563c0d07c5b6701452",
+    "USCBP-2026-0298-5249": "529e83902298eee54563f94d1808047f546c932a33ce01e000ed970a5528b726",
+    "USCBP-2026-0298-8073": "b0d661a8331b714be6cab24b9989072077929a179b9491f4b52ab038b4e43c39",
+    "USCBP-2026-0298-1731": "d4190486eb25b7de7117e6ec153bb944729b0841af217d38107a79b41feeed31",
+    "USCBP-2026-0298-6965": "7e934c10ae0623f3744c58404fe8e3cfa828b9b09f60ecda96d749d5b6ec8e38",
+    "USCBP-2026-0298-7583": "8e16fe71b24f67737605ecd105e861511c1bd1fdf65db4edde1246341f6fa657",
+    "USCBP-2026-0298-6472": "2e50c785097aa7f42aa95db76730f28db08dba63e2fd01b826ff04e547388051",
+    "USCBP-2026-0298-3668": "4abd518fde76fd16d06850d3e318d28491d15a731c9bd2c1f07cea5dfbc05290",
+    "USCBP-2026-0298-4521": "c41d41c9a1b97d717c91b929989078fae05266ffc4133bb57c91a6d430201da5",
+    "USCBP-2026-0298-6339": "d448f26d9fba0e885ed6c4a45b1ac6c2abc43a9b747d2e88e083fe99cbdfbe7f",
+    "USCBP-2026-0298-6989": "fbe7f2cef184cac7b576042ce596dd89e1ecb3a9058aa2d637fb7c36278871de",
+    "USCBP-2026-0298-1418": "5f99b6d5e46744247a9f4ef306b2d75749c8e2120d3747358172f68661a14331",
+    "USCBP-2026-0298-1108": "419b6c152ac6c5f111181a5f41d82223bc45d27bfcb9cc4b3e18fe0bc53434fe",
+    "USCBP-2026-0298-3172": "0d9bb840db12c134f9d8b4473bf746d61523bba555e5eb5ed62942ac7849ced3",
+    "USCBP-2026-0298-5380": "569f95cb1c176b437829f27bbe26d3dcadd63e6c211091152284a16f55130ad5",
+    "USCBP-2026-0298-8995": "16c9d0a716251f76a976615afc51cd8d7a9dd9dab9692b1fae66f126967710ca",
+    "USCBP-2026-0298-3531": "e90b712bbd3338a801640ccce4625579d56ec316e5af288a2ea67098cc514308",
+    "USCBP-2026-0298-0434": "af24889b49f4733d92c74ea7aa978141d42b1b78fde3a7d81a328059067fd35e"
+   },
+   "duplicate_groups": [],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Nearly every commenter in this sample opposes the proposal, arguing that new requirements for low-value shipments would fall hardest on small businesses and individual shoppers rather than on large corporations. Many say added brokerage, bonding, processing fees or higher minimum thresholds would make small orders, including from foreign sellers, financially unviable and push owners to stop shipping or close. Several people worry about consumers who depend on shipped medication and necessities, and about rising costs for people on fixed or low incomes during an affordability squeeze. Others frame the rule as favoring large corporations, hurting entrepreneurship and international trade, and some redirect anger to unrelated issues such as tariffs, wealthy elites or prosecutions.",
+   "summary_sentences": [
+    {
+     "sentence": "Nearly every commenter in this sample opposes the proposal, arguing that new requirements for low-value shipments would fall hardest on small businesses and individual shoppers rather than on large corporations.",
+     "cited": [
+      1,
+      12,
+      23
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "USCBP-2026-0298-6327"
+      },
+      {
+       "number": 12,
+       "comment_id": "USCBP-2026-0298-6472"
+      },
+      {
+       "number": 23,
+       "comment_id": "USCBP-2026-0298-0434"
+      }
+     ]
+    },
+    {
+     "sentence": "Many say added brokerage, bonding, processing fees or higher minimum thresholds would make small orders, including from foreign sellers, financially unviable and push owners to stop shipping or close.",
+     "cited": [
+      3,
+      17,
+      18
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 3,
+       "comment_id": "USCBP-2026-0298-7488"
+      },
+      {
+       "number": 17,
+       "comment_id": "USCBP-2026-0298-1418"
+      },
+      {
+       "number": 18,
+       "comment_id": "USCBP-2026-0298-1108"
+      }
+     ]
+    },
+    {
+     "sentence": "Several people worry about consumers who depend on shipped medication and necessities, and about rising costs for people on fixed or low incomes during an affordability squeeze.",
+     "cited": [
+      4,
+      7,
+      11
+     ],
+     "dropped": [
+      {
+       "number": 4,
+       "comment_id": "USCBP-2026-0298-6715",
+       "reason": "check model: The comment mentions relying on shipped medication and opposes the proposal, but does not raise fixed-income or low-income cost concerns; the point is only touched on."
+      }
+     ],
+     "kept": [
+      {
+       "number": 7,
+       "comment_id": "USCBP-2026-0298-5249"
+      },
+      {
+       "number": 11,
+       "comment_id": "USCBP-2026-0298-7583"
+      }
+     ]
+    },
+    {
+     "sentence": "Others frame the rule as favoring large corporations, hurting entrepreneurship and international trade, and some redirect anger to unrelated issues such as tariffs, wealthy elites or prosecutions.",
+     "cited": [
+      6,
+      9,
+      21
+     ],
+     "dropped": [
+      {
+       "number": 6,
+       "comment_id": "USCBP-2026-0298-6140",
+       "reason": "check model: The comment says the law favors large corporations and hurts small businesses, but does not address entrepreneurship and trade framed broadly or redirecting anger to unrelated issues; it matches only part of the sentence."
+      }
+     ],
+     "kept": [
+      {
+       "number": 9,
+       "comment_id": "USCBP-2026-0298-1731"
+      },
+      {
+       "number": 21,
+       "comment_id": "USCBP-2026-0298-8995"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 10,
+    "dropped": 2,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0008,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 21,
+    "mixed": 0,
+    "unclear": 1,
+    "off_topic": 1
+   },
+   "labels": {
+    "USCBP-2026-0298-6327": "oppose",
+    "USCBP-2026-0298-0457": "oppose",
+    "USCBP-2026-0298-7488": "oppose",
+    "USCBP-2026-0298-6715": "oppose",
+    "USCBP-2026-0298-1527": "oppose",
+    "USCBP-2026-0298-6140": "oppose",
+    "USCBP-2026-0298-5249": "oppose",
+    "USCBP-2026-0298-8073": "off_topic",
+    "USCBP-2026-0298-1731": "oppose",
+    "USCBP-2026-0298-6965": "oppose",
+    "USCBP-2026-0298-7583": "oppose",
+    "USCBP-2026-0298-6472": "oppose",
+    "USCBP-2026-0298-3668": "oppose",
+    "USCBP-2026-0298-4521": "oppose",
+    "USCBP-2026-0298-6339": "oppose",
+    "USCBP-2026-0298-6989": "oppose",
+    "USCBP-2026-0298-1418": "oppose",
+    "USCBP-2026-0298-1108": "oppose",
+    "USCBP-2026-0298-3172": "unclear",
+    "USCBP-2026-0298-5380": "oppose",
+    "USCBP-2026-0298-8995": "oppose",
+    "USCBP-2026-0298-3531": "oppose",
+    "USCBP-2026-0298-0434": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Harm to small businesses",
+     "indices": [
+      1,
+      2,
+      6,
+      12,
+      13,
+      15,
+      16,
+      18,
+      23
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-6327",
+      "USCBP-2026-0298-0457",
+      "USCBP-2026-0298-6140",
+      "USCBP-2026-0298-6472",
+      "USCBP-2026-0298-3668",
+      "USCBP-2026-0298-6339",
+      "USCBP-2026-0298-6989",
+      "USCBP-2026-0298-1108",
+      "USCBP-2026-0298-0434"
+     ]
+    },
+    {
+     "label": "Added fees and costs make small shipments unviable",
+     "indices": [
+      3,
+      5,
+      14,
+      17,
+      18
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-7488",
+      "USCBP-2026-0298-1527",
+      "USCBP-2026-0298-4521",
+      "USCBP-2026-0298-1418",
+      "USCBP-2026-0298-1108"
+     ]
+    },
+    {
+     "label": "Access to medication and necessities",
+     "indices": [
+      4,
+      7,
+      11,
+      13,
+      18
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-6715",
+      "USCBP-2026-0298-5249",
+      "USCBP-2026-0298-7583",
+      "USCBP-2026-0298-3668",
+      "USCBP-2026-0298-1108"
+     ]
+    },
+    {
+     "label": "Affordability and burden on ordinary consumers",
+     "indices": [
+      9,
+      10,
+      11,
+      16,
+      20
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-1731",
+      "USCBP-2026-0298-6965",
+      "USCBP-2026-0298-7583",
+      "USCBP-2026-0298-6989",
+      "USCBP-2026-0298-5380"
+     ]
+    },
+    {
+     "label": "Favors large corporations over small actors",
+     "indices": [
+      2,
+      6,
+      9
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-0457",
+      "USCBP-2026-0298-6140",
+      "USCBP-2026-0298-1731"
+     ]
+    },
+    {
+     "label": "Tariffs and trade effects",
+     "indices": [
+      15,
+      18,
+      21
+     ],
+     "comment_ids": [
+      "USCBP-2026-0298-6339",
+      "USCBP-2026-0298-1108",
+      "USCBP-2026-0298-8995"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 22,
+   "check_n": 23,
+   "check_disagree": [
+    {
+     "comment_id": "USCBP-2026-0298-8073",
+     "main": "off_topic",
+     "check": "unclear"
+    }
+   ],
+   "cost_usd": 0.0183
+  },
+  {
+   "docket_id": "IRS-2026-1354",
+   "sample_size": 25,
+   "total_posted": 6023,
+   "comment_ids": [
+    "IRS-2026-1354-34044",
+    "IRS-2026-1354-34693",
+    "IRS-2026-1354-34303",
+    "IRS-2026-1354-33195",
+    "IRS-2026-1354-34793",
+    "IRS-2026-1354-30494",
+    "IRS-2026-1354-30805",
+    "IRS-2026-1354-30631",
+    "IRS-2026-1354-30975",
+    "IRS-2026-1354-34337",
+    "IRS-2026-1354-31741",
+    "IRS-2026-1354-31449",
+    "IRS-2026-1354-33046",
+    "IRS-2026-1354-34901",
+    "IRS-2026-1354-29442",
+    "IRS-2026-1354-32850",
+    "IRS-2026-1354-29592",
+    "IRS-2026-1354-30230",
+    "IRS-2026-1354-30176",
+    "IRS-2026-1354-29910",
+    "IRS-2026-1354-34017",
+    "IRS-2026-1354-33956",
+    "IRS-2026-1354-31232",
+    "IRS-2026-1354-34591",
+    "IRS-2026-1354-32873"
+   ],
+   "no_text": [
+    "IRS-2026-1354-34693"
+   ],
+   "readable_ids": [
+    "IRS-2026-1354-34044",
+    "IRS-2026-1354-34303",
+    "IRS-2026-1354-33195",
+    "IRS-2026-1354-34793",
+    "IRS-2026-1354-30494",
+    "IRS-2026-1354-30805",
+    "IRS-2026-1354-30631",
+    "IRS-2026-1354-30975",
+    "IRS-2026-1354-34337",
+    "IRS-2026-1354-31741",
+    "IRS-2026-1354-31449",
+    "IRS-2026-1354-33046",
+    "IRS-2026-1354-34901",
+    "IRS-2026-1354-29442",
+    "IRS-2026-1354-32850",
+    "IRS-2026-1354-29592",
+    "IRS-2026-1354-30230",
+    "IRS-2026-1354-30176",
+    "IRS-2026-1354-29910",
+    "IRS-2026-1354-34017",
+    "IRS-2026-1354-33956",
+    "IRS-2026-1354-31232",
+    "IRS-2026-1354-34591",
+    "IRS-2026-1354-32873"
+   ],
+   "text_sha256": {
+    "IRS-2026-1354-34044": "944ea789288937b229ab6f5a5264d9937838b7113a9422c31d52eecba001a1d3",
+    "IRS-2026-1354-34303": "96be5411f47d32b6892311a8179dc134ba0ea4b2dad237471f49df5d689d855c",
+    "IRS-2026-1354-33195": "e25484ae2eee13263c10cd7f03c73eb8d4ff007d2c18c1dc36652383bd2c818f",
+    "IRS-2026-1354-34793": "d37e855c22ec352ce6b1279c74d320b5783e39c28cfb6c128c2bc0bb29c19686",
+    "IRS-2026-1354-30494": "cd7b0b8ae8d553f88f7fb497472d4ce1dd4b8681f3a2692d97dffb1731db25bb",
+    "IRS-2026-1354-30805": "b98dbab197d6906e62232ae97da88c90c160107fc196c6fbf1d9a956fb67c657",
+    "IRS-2026-1354-30631": "ab31ca356d11182b308738508907cb29a3daf1268ef6063852c3e5e5e6330b54",
+    "IRS-2026-1354-30975": "c08a6c134e2d8d3b6de1c1314a893562e11f00b586b708f50362b00bdf9d7347",
+    "IRS-2026-1354-34337": "fbe4f85edd1e31ff79d1af5224c4f81ab3c28301bf23a7a0586b0aa3304e1e07",
+    "IRS-2026-1354-31741": "c8daf5ea1164a8feff44a3b72fc7b7bd47f246abecabfb41ff467df11d84ec48",
+    "IRS-2026-1354-31449": "c857b40b4fbf2755470441b9e35217ffff1fbbe6976b588f38a554c71750809a",
+    "IRS-2026-1354-33046": "2b6a83f51e4d8e40ec19793c53e72e9e636b05923c7c9ffb90702427115ee286",
+    "IRS-2026-1354-34901": "9b87bc55352a7f41e28e38febcd4d2579afe9ace95e6a4aa1ae674c1f0ef1c22",
+    "IRS-2026-1354-29442": "074fede99647b25c9929cf394348f2c3d1a42ec2178569618232e821e9cdec55",
+    "IRS-2026-1354-32850": "e7fda4dd84c58493eff2f7d8d6fbced8058cedde0e3ca9fe5a29635c4af75447",
+    "IRS-2026-1354-29592": "1bdb8f76a009fbd4220db75c621b7287d9bddb8592db0ef3b3f0e9c3a4fe0592",
+    "IRS-2026-1354-30230": "12ec211e10ac8e945a89bfcf3e9a5a1fe11c549558fd433bae26081ecdbc98ba",
+    "IRS-2026-1354-30176": "2a7652095eea2338cbab3a5d4432e0a921ae8d02830897ccd30a0ad1bc00c2ea",
+    "IRS-2026-1354-29910": "a06fc4e5d63bcf98f9969a5eaa57cf30914701fe568eee95d578df86a8b1286a",
+    "IRS-2026-1354-34017": "dbb5b990a9c8a33282bae5d05a419273313eb264bb840e7e12d4adf8de87b29e",
+    "IRS-2026-1354-33956": "b6a8c9d28ec1eb459b6eb39e904471ed930dbf6f029d8c6dc49e3eb05c77ed09",
+    "IRS-2026-1354-31232": "e4ad4d5741239ed56691965df47f503fa376718cac30dd86454c282704050ff1",
+    "IRS-2026-1354-34591": "39e1e17f8f6de41b5a8ba07dae4f6938cb63678cde00087941805f1622d55e31",
+    "IRS-2026-1354-32873": "3902ea4a7416248dd4322f86626cff19ad19d9db53ab66e54d018d4e4fb6dc75"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     2,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     15,
+     17,
+     18,
+     19,
+     21,
+     22,
+     23,
+     24
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Most commenters in this sample submit a shared form letter that calls the credit a nationwide private school voucher system, says it drains resources from public schools, and asks for it to be repealed. The form letter adds that, for as long as the program exists, the rules should give states authority to oversee and regulate scholarship-granting organizations and participating schools, so states can guard against discrimination, waste and fraud. Other opponents ask Treasury to withdraw the proposed rule, arguing that it sends public money to private and religious schools without civil rights or academic accountability, and that the benefits would go mainly to wealthier families. One teacher argues that vouchers are meant to weaken public education and take opportunities from students, and defends the schools where they taught. The two supporters are a commenter who wants parents to choose among education options because spending has not improved test scores, and a homeschooling parent who asks for protection of religious liberty and for clear guidance on eligibility and covered expenses for home education.",
+   "summary_sentences": [
+    {
+     "sentence": "Most commenters in this sample submit a shared form letter that calls the credit a nationwide private school voucher system, says it drains resources from public schools, and asks for it to be repealed.",
+     "cited": [
+      1,
+      5,
+      8
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "IRS-2026-1354-34044"
+      },
+      {
+       "number": 5,
+       "comment_id": "IRS-2026-1354-30494"
+      },
+      {
+       "number": 8,
+       "comment_id": "IRS-2026-1354-30975"
+      }
+     ]
+    },
+    {
+     "sentence": "The form letter adds that, for as long as the program exists, the rules should give states authority to oversee and regulate scholarship-granting organizations and participating schools, so states can guard against discrimination, waste and fraud.",
+     "cited": [
+      1,
+      2,
+      15
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "IRS-2026-1354-34044"
+      },
+      {
+       "number": 2,
+       "comment_id": "IRS-2026-1354-34303"
+      },
+      {
+       "number": 15,
+       "comment_id": "IRS-2026-1354-32850"
+      }
+     ]
+    },
+    {
+     "sentence": "Other opponents ask Treasury to withdraw the proposed rule, arguing that it sends public money to private and religious schools without civil rights or academic accountability, and that the benefits would go mainly to wealthier families.",
+     "cited": [
+      4,
+      14
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 4,
+       "comment_id": "IRS-2026-1354-34793"
+      },
+      {
+       "number": 14,
+       "comment_id": "IRS-2026-1354-29442"
+      }
+     ]
+    },
+    {
+     "sentence": "One teacher argues that vouchers are meant to weaken public education and take opportunities from students, and defends the schools where they taught.",
+     "cited": [
+      3
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 3,
+       "comment_id": "IRS-2026-1354-33195"
+      }
+     ]
+    },
+    {
+     "sentence": "The two supporters are a commenter who wants parents to choose among education options because spending has not improved test scores, and a homeschooling parent who asks for protection of religious liberty and for clear guidance on eligibility and covered expenses for home education.",
+     "cited": [
+      16,
+      20
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 16,
+       "comment_id": "IRS-2026-1354-29592"
+      },
+      {
+       "number": 20,
+       "comment_id": "IRS-2026-1354-34017"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 11,
+    "dropped": 0,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.001,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 2,
+    "oppose": 22,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "IRS-2026-1354-34044": "oppose",
+    "IRS-2026-1354-34303": "oppose",
+    "IRS-2026-1354-33195": "oppose",
+    "IRS-2026-1354-34793": "oppose",
+    "IRS-2026-1354-30494": "oppose",
+    "IRS-2026-1354-30805": "oppose",
+    "IRS-2026-1354-30631": "oppose",
+    "IRS-2026-1354-30975": "oppose",
+    "IRS-2026-1354-34337": "oppose",
+    "IRS-2026-1354-31741": "oppose",
+    "IRS-2026-1354-31449": "oppose",
+    "IRS-2026-1354-33046": "oppose",
+    "IRS-2026-1354-34901": "oppose",
+    "IRS-2026-1354-29442": "oppose",
+    "IRS-2026-1354-32850": "oppose",
+    "IRS-2026-1354-29592": "support",
+    "IRS-2026-1354-30230": "oppose",
+    "IRS-2026-1354-30176": "oppose",
+    "IRS-2026-1354-29910": "oppose",
+    "IRS-2026-1354-34017": "support",
+    "IRS-2026-1354-33956": "oppose",
+    "IRS-2026-1354-31232": "oppose",
+    "IRS-2026-1354-34591": "oppose",
+    "IRS-2026-1354-32873": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Drains funding and support from public schools",
+     "indices": [
+      1,
+      3,
+      4,
+      5,
+      8,
+      14
+     ],
+     "comment_ids": [
+      "IRS-2026-1354-34044",
+      "IRS-2026-1354-33195",
+      "IRS-2026-1354-34793",
+      "IRS-2026-1354-30494",
+      "IRS-2026-1354-30975",
+      "IRS-2026-1354-29442"
+     ]
+    },
+    {
+     "label": "Rules should defer to state oversight and regulation",
+     "indices": [
+      1,
+      2,
+      5,
+      8,
+      15,
+      24
+     ],
+     "comment_ids": [
+      "IRS-2026-1354-34044",
+      "IRS-2026-1354-34303",
+      "IRS-2026-1354-30494",
+      "IRS-2026-1354-30975",
+      "IRS-2026-1354-32850",
+      "IRS-2026-1354-32873"
+     ]
+    },
+    {
+     "label": "Lack of accountability and risk of fraud or discrimination",
+     "indices": [
+      1,
+      4,
+      14
+     ],
+     "comment_ids": [
+      "IRS-2026-1354-34044",
+      "IRS-2026-1354-34793",
+      "IRS-2026-1354-29442"
+     ]
+    },
+    {
+     "label": "Benefits wealthier families and private or religious schools",
+     "indices": [
+      1,
+      14
+     ],
+     "comment_ids": [
+      "IRS-2026-1354-34044",
+      "IRS-2026-1354-29442"
+     ]
+    },
+    {
+     "label": "Parent choice and need for clear eligibility guidance",
+     "indices": [
+      16,
+      20
+     ],
+     "comment_ids": [
+      "IRS-2026-1354-29592",
+      "IRS-2026-1354-34017"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 23,
+   "check_n": 24,
+   "check_disagree": [
+    {
+     "comment_id": "IRS-2026-1354-34017",
+     "main": "support",
+     "check": "unclear"
+    }
+   ],
+   "cost_usd": 0.0392
+  }
+ ],
+ "cost_usd": 0.0992
+}
