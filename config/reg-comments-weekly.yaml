@@ -165,14 +165,15 @@ subject:
 
     Rules:
     - At most <<MAX>> characters, counting spaces. Shorter is fine.
-    - Say what the docket is, using only words and facts in its title and agency below. No outside knowledge. The title may be cut off at "...": do not guess the rest.
+    - Say in plain English what the docket is about, so a reader who has never heard of it gets it. Prefer the concrete subject (the place, animal, product or activity) over agency jargon in the title. Use only facts in the title, agency and "About" text below. No outside knowledge. The title may be cut off at "...": do not guess the rest.
+    - Do not copy the title if it is jargon; the first option should be the clearest one, not the longest.
     - Call it a proposal, rule, final rule or request only if its title does.
     - You may end with "draws the most comments" if it fits.
     - No numbers, no date, no counts or quantity words (many, thousands), no emoji, no question or exclamation marks, no hype or judgment words (major, controversial, sweeping), and nothing about how commenters feel.
     - Use names and abbreviations only as written below (you may use the agency abbreviation).
     - Plain words, sentence case, no ending period.
 
-    Give THREE options, from longest to shortest, each a complete subject. The first may be up to <<MAX>> characters; make the last clearly short (about 30 characters).
+    Give THREE options, best first (the clearest for a newcomer), each a complete subject of up to <<MAX>> characters; make the last clearly short (about 30 characters).
 
     DOCKET
 
@@ -225,7 +226,9 @@ text:
     mixed: were mixed
     unclear: were unclear
     off_topic: were off topic
-  also_heading: Also moving
+  also_heading: New, jumping or closing soon
+  # the heading digests written before 2026-12-11 use; the email reads those digests too (newsletter.parse)
+  also_heading_old: Also moving
   also_left_one: "{n} more docket new, jumping or closing soon is in the table below or this week's CSV."
   also_left_many: "{n} more dockets new, jumping or closing soon are in the table below or this week's CSV."
   also_line: "**{title}** ({agency}): {bits}."
@@ -293,9 +296,9 @@ text:
   email_lead: >-
     {comments} comments were posted on regulations.gov this week.
   email_top_heading: Top item
-  email_more_heading: Also drawing the most comments
+  email_more_heading: Other busy dockets this week
   email_everything: "[The week's page]({url}) has the table of the busiest dockets and the rest of the list."
-  # under the featured dockets and under "Also moving", only when the email leaves dockets out (counts, no dates)
+  # under the featured dockets and under the "New, jumping or closing soon" list, only when the email leaves dockets out (counts, no dates)
   email_featured_of: "These {shown} drew the most comments posted this week, of {total} dockets with any."
   email_also_left_one: "{n} more docket new, jumping or closing soon is not listed here."
   email_also_left_many: "{n} more dockets new, jumping or closing soon are not listed here."

@@ -3,10 +3,10 @@ with the most comments posted this week, with no date (the email's own date show
 federal-ja-documents (digest/model.subject_options, verify.choose_subject, render.subject).
 
 One cheap model call (the subject: stage in config/reg-comments-weekly.yaml) sees only the top docket's title,
-agency and docket ID and gives up to three options, longest first. An option is used only if the whole subject
+agency, docket ID and the docket's own digest text (its abstract and sample summary) and gives up to three options, best first. An option is used only if the whole subject
 fits subject.max_chars and it passes these checks (empty list = fine):
 * no digits at all (house rule: no counts in the subject), no question or exclamation marks;
-* every capitalised word is in the docket's title, agency name or code, or docket ID (opening.ALLOWED_CAPS aside);
+* every capitalised word is in the docket's title, agency name or code, docket ID or about text (opening.ALLOWED_CAPS aside);
 * every other word is there too, allowing for word endings, or in subject.words;
 * "proposed", "final", "interim", "rule", "regulation", "request" only when the title says so;
 * no counting, hype, reader-advice, input-talk or commenters'-stance words (opening.py's lists), "the most
@@ -54,8 +54,9 @@ def clean_title(title: str) -> str:
 
 
 def card(top: dict) -> str:
-    return _CFG["card"].format(title=clean_title(top["title"]), agency=top["agency"], code=top["code"],
+    text = _CFG["card"].format(title=clean_title(top["title"]), agency=top["agency"], code=top["code"],
                                docket=top["docket"])
+    return text + ("\nAbout (the digest's own text): " + top["about"] if top.get("about") else "")
 
 
 def cut(s: str, n: int) -> str:

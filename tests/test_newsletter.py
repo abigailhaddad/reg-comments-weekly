@@ -96,9 +96,9 @@ def test_rendered_email_from_a_committed_digest():
     assert DIGEST.read_text().splitlines()[2].startswith("35,704 comments were posted")
     top = body.split("## Top item", 1)[1].split("\n## ", 1)[0]
     assert "**[EBSA-2026-0331](https://www.regulations.gov/docket/EBSA-2026-0331)** · Electronic Disclosure" in top
-    more = body.split("## Also drawing the most comments", 1)[1].split("\n## ", 1)[0]
+    more = body.split("## " + report.T["email_more_heading"], 1)[1].split("\n## ", 1)[0]
     assert "[CMS-2026-3631](" in more and "[USCIS-2026-0397](" in more   # "U.S. Citizenship ..." has a ". " in it
-    also = body.split("## Also moving", 1)[1]
+    also = body.split("## " + report.T["also_heading"], 1)[1]
     assert also.count("\n- [") == 7 and "- [IRS-2026-1354](https://www.regulations.gov/docket/IRS-2026-1354) · " in also
     assert "The numbers" not in body and "| Docket |" not in body
     assert "[The week's page](https://reg-comments-weekly.abigailhaddad.com/2026-11-16.html)" in body
@@ -124,7 +124,7 @@ def test_new_format_digest():
     check_house_rules(subject, body)
     assert "**[C-1](https://www.regulations.gov/docket/C-1)** · C title" in body.split("## Top item")[1]
     assert "[B-1](" in body and "[G-1](" in body
-    also = body.split("## Also moving", 1)[1]
+    also = body.split("## " + report.T["also_heading"], 1)[1]
     assert "- [A-1](https://www.regulations.gov/docket/A-1) · A new rule / with a pipe (Agency A): new" in also
     assert "- [D-1](" in also
     assert not checks.footer_problems(body, HOW_URL, REPO_URL, claude=True)
@@ -218,7 +218,7 @@ def test_the_email_says_how_many_dockets_it_leaves_out():
     assert len(rows) == 297 and "across 297 dockets" in f.read_text()   # the same total, two routes
     assert "These 3 drew the most comments posted this week, of 297 dockets with any." in body
     assert N.also_left(f.read_text()) == 1
-    also = body.split("## Also moving", 1)[1]
+    also = body.split("## " + report.T["also_heading"], 1)[1]
     assert also.count("\n- [") == 5 and "1 more docket new, jumping or closing soon is not listed here." in also
 
 
