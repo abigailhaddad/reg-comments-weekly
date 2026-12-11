@@ -112,7 +112,7 @@ def parse(md: str) -> tuple[list[dict], list[str]]:
             block = "featured"
             featured.append({"title": line[4:].strip(), "paras": []})
         elif line.startswith("## "):
-            block = "also" if line[3:].strip() == T["also_heading"] else None
+            block = "also" if line[3:].strip() in (T["also_heading"], T["also_heading_old"]) else None
         elif line.startswith("# ") or line.startswith("---"):
             block = None
         elif block == "featured" and line.strip():
@@ -138,7 +138,16 @@ def top_item(featured: list[dict], rows: list[dict], names: dict) -> dict | None
         return None
     d = featured_docket(featured[0], rows, names)
     code = next(r["agency"] for r in rows if r["docket_id"] == d)
-    return {"title": featured[0]["title"], "agency": names.get(code, code), "code": code, "docket": d}
+    return {"title": featured[0]["title"], "agency": names.get(code, code), "code": code, "docket": d,
+            "about": about(featured[0])}
+
+
+def about(f: dict, limit: int = 1500) -> str:
+    """What the featured docket is about, in the digest's own words (its abstract and the sampled-comment summary),
+    for the subject call. Links, count lines and the sample-count line are left out."""
+    keep = [p for p in f["paras"] if not POSTED.search(p) and not p.startswith("In a random sample")]
+    text = re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)(?:, \[[^\]]*\]\([^)]*\))*\)", "", " ".join(keep))
+    return " ".join(text.split())[:limit]
 
 
 def featured_entry(f: dict, rows: list[dict], names: dict) -> list[str]:
