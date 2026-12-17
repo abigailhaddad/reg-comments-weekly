@@ -1,0 +1,1426 @@
+{
+ "week_start": "2026-12-07",
+ "sample_size": 25,
+ "results": [
+  {
+   "docket_id": "BLM-2026-0298",
+   "sample_size": 25,
+   "total_posted": 17517,
+   "comment_ids": [
+    "BLM-2026-0298-21280",
+    "BLM-2026-0298-21873",
+    "BLM-2026-0298-29009",
+    "BLM-2026-0298-13820",
+    "BLM-2026-0298-17800",
+    "BLM-2026-0298-22468",
+    "BLM-2026-0298-17220",
+    "BLM-2026-0298-24638",
+    "BLM-2026-0298-18239",
+    "BLM-2026-0298-22636",
+    "BLM-2026-0298-14173",
+    "BLM-2026-0298-17495",
+    "BLM-2026-0298-18438",
+    "BLM-2026-0298-27939",
+    "BLM-2026-0298-24373",
+    "BLM-2026-0298-13535",
+    "BLM-2026-0298-15294",
+    "BLM-2026-0298-24936",
+    "BLM-2026-0298-26979",
+    "BLM-2026-0298-14917",
+    "BLM-2026-0298-15589",
+    "BLM-2026-0298-17652",
+    "BLM-2026-0298-20061",
+    "BLM-2026-0298-26610",
+    "BLM-2026-0298-17793"
+   ],
+   "no_text": [],
+   "readable_ids": [
+    "BLM-2026-0298-21280",
+    "BLM-2026-0298-21873",
+    "BLM-2026-0298-29009",
+    "BLM-2026-0298-13820",
+    "BLM-2026-0298-17800",
+    "BLM-2026-0298-22468",
+    "BLM-2026-0298-17220",
+    "BLM-2026-0298-24638",
+    "BLM-2026-0298-18239",
+    "BLM-2026-0298-22636",
+    "BLM-2026-0298-14173",
+    "BLM-2026-0298-17495",
+    "BLM-2026-0298-18438",
+    "BLM-2026-0298-27939",
+    "BLM-2026-0298-24373",
+    "BLM-2026-0298-13535",
+    "BLM-2026-0298-15294",
+    "BLM-2026-0298-24936",
+    "BLM-2026-0298-26979",
+    "BLM-2026-0298-14917",
+    "BLM-2026-0298-15589",
+    "BLM-2026-0298-17652",
+    "BLM-2026-0298-20061",
+    "BLM-2026-0298-26610",
+    "BLM-2026-0298-17793"
+   ],
+   "text_sha256": {
+    "BLM-2026-0298-21280": "a735f82f8045f755d5e567c2eae1cdabe4c4db5aa9aa782cdf51824d2f0837cb",
+    "BLM-2026-0298-21873": "523c42c65770ef4526dae6b08fa7ce57083520ad88b7450a4ac2d3e798509afe",
+    "BLM-2026-0298-29009": "d060d22ee5353e2a594b5bcc7a48d8af34ccc830d536aebb195718105d8339f3",
+    "BLM-2026-0298-13820": "e3b46517aa8103b31e22e6695710a8cb2021498367d0e6bf09b68c1159f38daa",
+    "BLM-2026-0298-17800": "699990d82430ff631d26be2fe6c6fd9cb2e45ae0d7349468a3935b772ed17725",
+    "BLM-2026-0298-22468": "c3abae39c712e1cef0c834bdee48e1fb753f829701114d2a098f5f4d3f15efcc",
+    "BLM-2026-0298-17220": "195de0a1255ab7b1ace458210d4b1c3a22566238c4ed195695bf5bb1c74481eb",
+    "BLM-2026-0298-24638": "ac1d484948df3fc106d5128e05d12d0669f4403cc7e26e9425c28895e232940e",
+    "BLM-2026-0298-18239": "6dd32b795c19f9232b66d631a7ae230b5f6302a8355a288b7e702f397590d930",
+    "BLM-2026-0298-22636": "42e174f5a9c61c5f70c1227f99831cc1abd6709f4e2d5b3de613849ea6d5d9b6",
+    "BLM-2026-0298-14173": "7d0013fcf3841938838853459fbe77c286436ad6050c9f14ad8ea40f2b7ebd8a",
+    "BLM-2026-0298-17495": "2d93afceda0eebf60d612f8f311f6cf25ed7a8b5f44886b7874b123a762047f9",
+    "BLM-2026-0298-18438": "4efaf0df3e00c92f3aabaaf93504b3edff47b9ba36e58384a04d8553ab2c67f2",
+    "BLM-2026-0298-27939": "8b53f31698bc9322a4ded2161beb407d2c481d5d8f04871f0b38f639513fa799",
+    "BLM-2026-0298-24373": "a37cf185f479fd337ee70129ea4a80e76bdf4e5499b27f7acc8f77e69df67bc7",
+    "BLM-2026-0298-13535": "bdeceacc2a943dc0c18738febf16c7d2b0c50783935089baf0708331536f5e45",
+    "BLM-2026-0298-15294": "7a822c75a5fccd3ba4fed43023571097164dc86821fa8b3e460a02f98cc61c1d",
+    "BLM-2026-0298-24936": "db91c5efacfdbf7ddeaf36b7f9634ca41d3c602f9ca46906621e2c333fb8f15b",
+    "BLM-2026-0298-26979": "45492c60537bead7b1ecb59141fc478a03af71a55dd774dabb73ef8ce7e7cf53",
+    "BLM-2026-0298-14917": "db5d8b4f37e6a1021141e9995962f327da816a847e29487bf77e9c864a42ba59",
+    "BLM-2026-0298-15589": "115a1ce3490145ebe6f5e1224254c9359e70d330bdcea83119e010536a0b0eaa",
+    "BLM-2026-0298-17652": "44596727b1ef8d86a9e8c4987bb98ad7f00da7e9904e0f2a164e8c5151c9a8d9",
+    "BLM-2026-0298-20061": "8cf2635016958fdd83152bc679d5224a3a9b2edae82782bd40d61157905b49fb",
+    "BLM-2026-0298-26610": "72cc4d4e3d58f29a15504afbf821190a11cf1baedee0edacca33acf2e1ea59ae",
+    "BLM-2026-0298-17793": "e9154b520217e14f2986f394f4b828aa3ede83bb59a51720cc4a0b727e5ea7b3"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Every commenter in this sample opposes the proposal, and nearly all of them submit the same form letter objecting to reduced public involvement in BLM land use planning and weaker protections for Areas of Critical Environmental Concern. They argue that land use plans shape decisions on public lands for decades, so the public, Tribes, local governments, hunters, recreationists and conservation groups should keep a meaningful role in them. They say that cutting the public out weakens oversight and accountability and gives more power to companies that want to drill and mine on public lands. They also object to narrowing the alternatives the agency must evaluate, such as conservation, recreation and wildlife habitat options, and say streamlining should not be a vehicle for easier development and harder conservation. A few commenters add personal remarks, calling the change illegal or saying it amounts to shutting the public out, or speaking as a retired teacher and parent concerned about future generations.",
+   "summary_sentences": [
+    {
+     "sentence": "Every commenter in this sample opposes the proposal, and nearly all of them submit the same form letter objecting to reduced public involvement in BLM land use planning and weaker protections for Areas of Critical Environmental Concern.",
+     "cited": [
+      1,
+      3,
+      4
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "BLM-2026-0298-21280"
+      },
+      {
+       "number": 3,
+       "comment_id": "BLM-2026-0298-29009"
+      },
+      {
+       "number": 4,
+       "comment_id": "BLM-2026-0298-13820"
+      }
+     ]
+    },
+    {
+     "sentence": "They argue that land use plans shape decisions on public lands for decades, so the public, Tribes, local governments, hunters, recreationists and conservation groups should keep a meaningful role in them.",
+     "cited": [
+      1,
+      5,
+      9
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "BLM-2026-0298-21280"
+      },
+      {
+       "number": 5,
+       "comment_id": "BLM-2026-0298-17800"
+      },
+      {
+       "number": 9,
+       "comment_id": "BLM-2026-0298-18239"
+      }
+     ]
+    },
+    {
+     "sentence": "They say that cutting the public out weakens oversight and accountability and gives more power to companies that want to drill and mine on public lands.",
+     "cited": [
+      3,
+      8,
+      12
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 3,
+       "comment_id": "BLM-2026-0298-29009"
+      },
+      {
+       "number": 8,
+       "comment_id": "BLM-2026-0298-24638"
+      },
+      {
+       "number": 12,
+       "comment_id": "BLM-2026-0298-17495"
+      }
+     ]
+    },
+    {
+     "sentence": "They also object to narrowing the alternatives the agency must evaluate, such as conservation, recreation and wildlife habitat options, and say streamlining should not be a vehicle for easier development and harder conservation.",
+     "cited": [
+      6,
+      15,
+      25
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 6,
+       "comment_id": "BLM-2026-0298-22468"
+      },
+      {
+       "number": 15,
+       "comment_id": "BLM-2026-0298-24373"
+      },
+      {
+       "number": 25,
+       "comment_id": "BLM-2026-0298-17793"
+      }
+     ]
+    },
+    {
+     "sentence": "A few commenters add personal remarks, calling the change illegal or saying it amounts to shutting the public out, or speaking as a retired teacher and parent concerned about future generations.",
+     "cited": [
+      2,
+      23,
+      24
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 2,
+       "comment_id": "BLM-2026-0298-21873"
+      },
+      {
+       "number": 23,
+       "comment_id": "BLM-2026-0298-20061"
+      },
+      {
+       "number": 24,
+       "comment_id": "BLM-2026-0298-26610"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 15,
+    "dropped": 0,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0019,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 25,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "BLM-2026-0298-21280": "oppose",
+    "BLM-2026-0298-21873": "oppose",
+    "BLM-2026-0298-29009": "oppose",
+    "BLM-2026-0298-13820": "oppose",
+    "BLM-2026-0298-17800": "oppose",
+    "BLM-2026-0298-22468": "oppose",
+    "BLM-2026-0298-17220": "oppose",
+    "BLM-2026-0298-24638": "oppose",
+    "BLM-2026-0298-18239": "oppose",
+    "BLM-2026-0298-22636": "oppose",
+    "BLM-2026-0298-14173": "oppose",
+    "BLM-2026-0298-17495": "oppose",
+    "BLM-2026-0298-18438": "oppose",
+    "BLM-2026-0298-27939": "oppose",
+    "BLM-2026-0298-24373": "oppose",
+    "BLM-2026-0298-13535": "oppose",
+    "BLM-2026-0298-15294": "oppose",
+    "BLM-2026-0298-24936": "oppose",
+    "BLM-2026-0298-26979": "oppose",
+    "BLM-2026-0298-14917": "oppose",
+    "BLM-2026-0298-15589": "oppose",
+    "BLM-2026-0298-17652": "oppose",
+    "BLM-2026-0298-20061": "oppose",
+    "BLM-2026-0298-26610": "oppose",
+    "BLM-2026-0298-17793": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Public participation and democratic safeguards",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-21280",
+      "BLM-2026-0298-21873",
+      "BLM-2026-0298-29009",
+      "BLM-2026-0298-13820",
+      "BLM-2026-0298-17800",
+      "BLM-2026-0298-22468",
+      "BLM-2026-0298-17220",
+      "BLM-2026-0298-24638",
+      "BLM-2026-0298-18239",
+      "BLM-2026-0298-22636",
+      "BLM-2026-0298-14173",
+      "BLM-2026-0298-17495",
+      "BLM-2026-0298-18438",
+      "BLM-2026-0298-27939",
+      "BLM-2026-0298-24373",
+      "BLM-2026-0298-13535",
+      "BLM-2026-0298-15294",
+      "BLM-2026-0298-24936",
+      "BLM-2026-0298-26979",
+      "BLM-2026-0298-14917",
+      "BLM-2026-0298-15589",
+      "BLM-2026-0298-17652",
+      "BLM-2026-0298-20061",
+      "BLM-2026-0298-26610",
+      "BLM-2026-0298-17793"
+     ]
+    },
+    {
+     "label": "ACEC protections for wildlife, cultural and scenic areas",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-21280",
+      "BLM-2026-0298-21873",
+      "BLM-2026-0298-29009",
+      "BLM-2026-0298-13820",
+      "BLM-2026-0298-17800",
+      "BLM-2026-0298-22468",
+      "BLM-2026-0298-17220",
+      "BLM-2026-0298-24638",
+      "BLM-2026-0298-18239",
+      "BLM-2026-0298-22636",
+      "BLM-2026-0298-14173",
+      "BLM-2026-0298-17495",
+      "BLM-2026-0298-18438",
+      "BLM-2026-0298-27939",
+      "BLM-2026-0298-24373",
+      "BLM-2026-0298-13535",
+      "BLM-2026-0298-15294",
+      "BLM-2026-0298-24936",
+      "BLM-2026-0298-26979",
+      "BLM-2026-0298-14917",
+      "BLM-2026-0298-15589",
+      "BLM-2026-0298-17652",
+      "BLM-2026-0298-20061",
+      "BLM-2026-0298-26610",
+      "BLM-2026-0298-17793"
+     ]
+    },
+    {
+     "label": "Favoring drilling and mining companies over the public",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-21280",
+      "BLM-2026-0298-21873",
+      "BLM-2026-0298-29009",
+      "BLM-2026-0298-13820",
+      "BLM-2026-0298-17800",
+      "BLM-2026-0298-22468",
+      "BLM-2026-0298-17220",
+      "BLM-2026-0298-24638",
+      "BLM-2026-0298-18239",
+      "BLM-2026-0298-22636",
+      "BLM-2026-0298-14173",
+      "BLM-2026-0298-17495",
+      "BLM-2026-0298-18438",
+      "BLM-2026-0298-27939",
+      "BLM-2026-0298-24373",
+      "BLM-2026-0298-13535",
+      "BLM-2026-0298-15294",
+      "BLM-2026-0298-24936",
+      "BLM-2026-0298-26979",
+      "BLM-2026-0298-14917",
+      "BLM-2026-0298-15589",
+      "BLM-2026-0298-17652",
+      "BLM-2026-0298-20061",
+      "BLM-2026-0298-26610",
+      "BLM-2026-0298-17793"
+     ]
+    },
+    {
+     "label": "Narrowing alternatives and misuse of streamlining",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-21280",
+      "BLM-2026-0298-21873",
+      "BLM-2026-0298-29009",
+      "BLM-2026-0298-13820",
+      "BLM-2026-0298-17800",
+      "BLM-2026-0298-22468",
+      "BLM-2026-0298-17220",
+      "BLM-2026-0298-24638",
+      "BLM-2026-0298-18239",
+      "BLM-2026-0298-22636",
+      "BLM-2026-0298-14173",
+      "BLM-2026-0298-17495",
+      "BLM-2026-0298-18438",
+      "BLM-2026-0298-27939",
+      "BLM-2026-0298-24373",
+      "BLM-2026-0298-13535",
+      "BLM-2026-0298-15294",
+      "BLM-2026-0298-24936",
+      "BLM-2026-0298-26979",
+      "BLM-2026-0298-14917",
+      "BLM-2026-0298-15589",
+      "BLM-2026-0298-17652",
+      "BLM-2026-0298-20061",
+      "BLM-2026-0298-26610",
+      "BLM-2026-0298-17793"
+     ]
+    },
+    {
+     "label": "Planning should rely on best available science",
+     "indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "BLM-2026-0298-21280",
+      "BLM-2026-0298-21873",
+      "BLM-2026-0298-29009",
+      "BLM-2026-0298-13820",
+      "BLM-2026-0298-17800",
+      "BLM-2026-0298-22468",
+      "BLM-2026-0298-17220",
+      "BLM-2026-0298-24638",
+      "BLM-2026-0298-18239",
+      "BLM-2026-0298-22636",
+      "BLM-2026-0298-14173",
+      "BLM-2026-0298-17495",
+      "BLM-2026-0298-18438",
+      "BLM-2026-0298-27939",
+      "BLM-2026-0298-24373",
+      "BLM-2026-0298-13535",
+      "BLM-2026-0298-15294",
+      "BLM-2026-0298-24936",
+      "BLM-2026-0298-26979",
+      "BLM-2026-0298-14917",
+      "BLM-2026-0298-15589",
+      "BLM-2026-0298-17652",
+      "BLM-2026-0298-20061",
+      "BLM-2026-0298-26610",
+      "BLM-2026-0298-17793"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 25,
+   "check_n": 25,
+   "check_disagree": [],
+   "cost_usd": 0.046
+  },
+  {
+   "docket_id": "FWS-R7-ES-2026-4357",
+   "sample_size": 25,
+   "total_posted": 11681,
+   "comment_ids": [
+    "FWS-R7-ES-2026-4357-27957",
+    "FWS-R7-ES-2026-4357-26370",
+    "FWS-R7-ES-2026-4357-26864",
+    "FWS-R7-ES-2026-4357-31433",
+    "FWS-R7-ES-2026-4357-28869",
+    "FWS-R7-ES-2026-4357-34800",
+    "FWS-R7-ES-2026-4357-30696",
+    "FWS-R7-ES-2026-4357-28493",
+    "FWS-R7-ES-2026-4357-27829",
+    "FWS-R7-ES-2026-4357-30356",
+    "FWS-R7-ES-2026-4357-24979",
+    "FWS-R7-ES-2026-4357-23428",
+    "FWS-R7-ES-2026-4357-29951",
+    "FWS-R7-ES-2026-4357-28156",
+    "FWS-R7-ES-2026-4357-31389",
+    "FWS-R7-ES-2026-4357-23603",
+    "FWS-R7-ES-2026-4357-26671",
+    "FWS-R7-ES-2026-4357-27790",
+    "FWS-R7-ES-2026-4357-27031",
+    "FWS-R7-ES-2026-4357-29572",
+    "FWS-R7-ES-2026-4357-32216",
+    "FWS-R7-ES-2026-4357-24079",
+    "FWS-R7-ES-2026-4357-31458",
+    "FWS-R7-ES-2026-4357-23940",
+    "FWS-R7-ES-2026-4357-32805"
+   ],
+   "no_text": [],
+   "readable_ids": [
+    "FWS-R7-ES-2026-4357-27957",
+    "FWS-R7-ES-2026-4357-26370",
+    "FWS-R7-ES-2026-4357-26864",
+    "FWS-R7-ES-2026-4357-31433",
+    "FWS-R7-ES-2026-4357-28869",
+    "FWS-R7-ES-2026-4357-34800",
+    "FWS-R7-ES-2026-4357-30696",
+    "FWS-R7-ES-2026-4357-28493",
+    "FWS-R7-ES-2026-4357-27829",
+    "FWS-R7-ES-2026-4357-30356",
+    "FWS-R7-ES-2026-4357-24979",
+    "FWS-R7-ES-2026-4357-23428",
+    "FWS-R7-ES-2026-4357-29951",
+    "FWS-R7-ES-2026-4357-28156",
+    "FWS-R7-ES-2026-4357-31389",
+    "FWS-R7-ES-2026-4357-23603",
+    "FWS-R7-ES-2026-4357-26671",
+    "FWS-R7-ES-2026-4357-27790",
+    "FWS-R7-ES-2026-4357-27031",
+    "FWS-R7-ES-2026-4357-29572",
+    "FWS-R7-ES-2026-4357-32216",
+    "FWS-R7-ES-2026-4357-24079",
+    "FWS-R7-ES-2026-4357-31458",
+    "FWS-R7-ES-2026-4357-23940",
+    "FWS-R7-ES-2026-4357-32805"
+   ],
+   "text_sha256": {
+    "FWS-R7-ES-2026-4357-27957": "d9017388e9a938106a4c42c8544547a52faa7a298fb9b95e4acaa56c3b46e5f2",
+    "FWS-R7-ES-2026-4357-26370": "5d1a0362f995039af9507e6acf1a2765bcd67464c79a2787b9f99302d7ee3065",
+    "FWS-R7-ES-2026-4357-26864": "918e98ed393ed3d2e199c90cf89e68784492cbad5b3c3dc3e959d0ef2bb12820",
+    "FWS-R7-ES-2026-4357-31433": "a1d319ad65fba7858f2c33380eacbd2fb03c6d1cc7e23e7a66b59eb277398fc3",
+    "FWS-R7-ES-2026-4357-28869": "efa6e6b16496267c89f1819c070697c49952ce066b0f620cb969c9143a341457",
+    "FWS-R7-ES-2026-4357-34800": "a5319310054ce9078e226f15ecedc8e0b045c17378ec7a0a68f73299e5e0d2b0",
+    "FWS-R7-ES-2026-4357-30696": "3713818d12e0c019c058d327e0d5e99564d6616e34ffa95338f6c126092c9eef",
+    "FWS-R7-ES-2026-4357-28493": "295680c46b1435530a5d180b2361d900fda720cd66b8bd2d5cd2e62687f8e777",
+    "FWS-R7-ES-2026-4357-27829": "7215c4bc430cb50adae63efdcdafe8b2f510ac9483ac8bf63b96243b1d89a080",
+    "FWS-R7-ES-2026-4357-30356": "156c995a72c4149f4e9a840df7b86ac2a2ff7f468840efdfa3eb54c1f2164a51",
+    "FWS-R7-ES-2026-4357-24979": "c603f03e34c08dcd7c1b5653cb10b5ca94c7647d385f861225711d0339c27ad4",
+    "FWS-R7-ES-2026-4357-23428": "9d9f803055ff55103ab75f985414dd9a2dbc59b8dc606df51be03c4616c2474c",
+    "FWS-R7-ES-2026-4357-29951": "c3e01bea0797a7e2a01fabcc8f882beac19c0eb22080f9dffc9400f75a26492d",
+    "FWS-R7-ES-2026-4357-28156": "93ce0f35a96f214621690e20b124395f940de8d4debde3163799980199d01ea7",
+    "FWS-R7-ES-2026-4357-31389": "4f2a9b1845249668e1a2e4375f182eeeb66bd887f968397affd1a2d3773c8e6a",
+    "FWS-R7-ES-2026-4357-23603": "47411eb93711ef751cf017e86b2c8418511dc407712e78d4622626938bde586a",
+    "FWS-R7-ES-2026-4357-26671": "af60163e31073937e803da90e377e26fecc88d7d43cd2ee494db66e23cd38271",
+    "FWS-R7-ES-2026-4357-27790": "e3a1cd267dcf74dcb50064ef05a43b5b94a3063bdcad57f28905c3194bb08467",
+    "FWS-R7-ES-2026-4357-27031": "440f9701ddc7640dbb2949cd53e4a70a3cccf0fde8f6a53a679441072578450b",
+    "FWS-R7-ES-2026-4357-29572": "e4564138c307bf2c7b8179fce4331c97bd95da2dd5ae06ec6e09321f53ccab3c",
+    "FWS-R7-ES-2026-4357-32216": "73a20f3c316d1ec767eee3f2fb49ee845cb2a31ef395b7864297c15919f749cc",
+    "FWS-R7-ES-2026-4357-24079": "36bbce07c83c297a989c0543c0c42d370df7e67e0984da5a73fa81cfd9df03bf",
+    "FWS-R7-ES-2026-4357-31458": "e0867eb3f6db17c168fa636aa7a7b40f763a3f686b03d16403bb6038faf162b4",
+    "FWS-R7-ES-2026-4357-23940": "393bea44d8a9509275a5164435c4f82161ff022c3ca60da31259b610d16b748b",
+    "FWS-R7-ES-2026-4357-32805": "eb533de6a9e3933e50141cb0f007cc9a6db4037d6d40f60205780c3da996838b"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     5,
+     13,
+     15,
+     16
+    ],
+    [
+     2,
+     3,
+     8,
+     9,
+     11,
+     12,
+     14,
+     17,
+     18,
+     19,
+     20,
+     22
+    ],
+    [
+     21,
+     25
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "All of the commenters in this sample oppose the authorization and ask the Fish and Wildlife Service to deny it or reject seismic exploration on the Coastal Plain of the Arctic Refuge. The central argument is that seismic work threatens denning polar bears in the declining Southern Beaufort Sea population, with dens at risk of being crushed or abandoned and aerial infrared surveys missing more than half of dens. Many commenters say that heavy vehicles scar fragile tundra and damage permafrost-protecting vegetation, and that seismic testing is the first step toward oil and gas drilling and industrialization of the Refuge. Several raise harms to the Porcupine Caribou Herd, migratory birds and the Gwich'in people, including subsistence, cultural and spiritual interests, and one comment adds a faith-based stewardship argument. One commenter asks, at a minimum, for a cumulative impacts assessment, consultation with Indigenous communities and seasonal safeguards, while another criticizes the recent narrowing of the Endangered Species Act definition of harm.",
+   "summary_sentences": [
+    {
+     "sentence": "All of the commenters in this sample oppose the authorization and ask the Fish and Wildlife Service to deny it or reject seismic exploration on the Coastal Plain of the Arctic Refuge.",
+     "cited": [
+      6,
+      10,
+      24
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 6,
+       "comment_id": "FWS-R7-ES-2026-4357-34800"
+      },
+      {
+       "number": 10,
+       "comment_id": "FWS-R7-ES-2026-4357-30356"
+      },
+      {
+       "number": 24,
+       "comment_id": "FWS-R7-ES-2026-4357-23940"
+      }
+     ]
+    },
+    {
+     "sentence": "The central argument is that seismic work threatens denning polar bears in the declining Southern Beaufort Sea population, with dens at risk of being crushed or abandoned and aerial infrared surveys missing more than half of dens.",
+     "cited": [
+      1,
+      10,
+      23
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "FWS-R7-ES-2026-4357-27957"
+      },
+      {
+       "number": 10,
+       "comment_id": "FWS-R7-ES-2026-4357-30356"
+      },
+      {
+       "number": 23,
+       "comment_id": "FWS-R7-ES-2026-4357-31458"
+      }
+     ]
+    },
+    {
+     "sentence": "Many commenters say that heavy vehicles scar fragile tundra and damage permafrost-protecting vegetation, and that seismic testing is the first step toward oil and gas drilling and industrialization of the Refuge.",
+     "cited": [
+      2,
+      21
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-26370"
+      },
+      {
+       "number": 21,
+       "comment_id": "FWS-R7-ES-2026-4357-32216"
+      }
+     ]
+    },
+    {
+     "sentence": "Several raise harms to the Porcupine Caribou Herd, migratory birds and the Gwich'in people, including subsistence, cultural and spiritual interests, and one comment adds a faith-based stewardship argument.",
+     "cited": [
+      23,
+      2
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 23,
+       "comment_id": "FWS-R7-ES-2026-4357-31458"
+      },
+      {
+       "number": 2,
+       "comment_id": "FWS-R7-ES-2026-4357-26370"
+      }
+     ]
+    },
+    {
+     "sentence": "One commenter asks, at a minimum, for a cumulative impacts assessment, consultation with Indigenous communities and seasonal safeguards, while another criticizes the recent narrowing of the Endangered Species Act definition of harm.",
+     "cited": [
+      24,
+      21
+     ],
+     "dropped": [
+      {
+       "number": 21,
+       "comment_id": "FWS-R7-ES-2026-4357-32216",
+       "reason": "check model: The comment criticizes the change to the ESA definition of harm, but it does not ask for a cumulative impacts assessment, Indigenous consultation, or seasonal safeguards as a minimum; the sentence's first half is not supported by this comment."
+      }
+     ],
+     "kept": [
+      {
+       "number": 24,
+       "comment_id": "FWS-R7-ES-2026-4357-23940"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 11,
+    "dropped": 1,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0011,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 0,
+    "oppose": 25,
+    "mixed": 0,
+    "unclear": 0,
+    "off_topic": 0
+   },
+   "labels": {
+    "FWS-R7-ES-2026-4357-27957": "oppose",
+    "FWS-R7-ES-2026-4357-26370": "oppose",
+    "FWS-R7-ES-2026-4357-26864": "oppose",
+    "FWS-R7-ES-2026-4357-31433": "oppose",
+    "FWS-R7-ES-2026-4357-28869": "oppose",
+    "FWS-R7-ES-2026-4357-34800": "oppose",
+    "FWS-R7-ES-2026-4357-30696": "oppose",
+    "FWS-R7-ES-2026-4357-28493": "oppose",
+    "FWS-R7-ES-2026-4357-27829": "oppose",
+    "FWS-R7-ES-2026-4357-30356": "oppose",
+    "FWS-R7-ES-2026-4357-24979": "oppose",
+    "FWS-R7-ES-2026-4357-23428": "oppose",
+    "FWS-R7-ES-2026-4357-29951": "oppose",
+    "FWS-R7-ES-2026-4357-28156": "oppose",
+    "FWS-R7-ES-2026-4357-31389": "oppose",
+    "FWS-R7-ES-2026-4357-23603": "oppose",
+    "FWS-R7-ES-2026-4357-26671": "oppose",
+    "FWS-R7-ES-2026-4357-27790": "oppose",
+    "FWS-R7-ES-2026-4357-27031": "oppose",
+    "FWS-R7-ES-2026-4357-29572": "oppose",
+    "FWS-R7-ES-2026-4357-32216": "oppose",
+    "FWS-R7-ES-2026-4357-24079": "oppose",
+    "FWS-R7-ES-2026-4357-31458": "oppose",
+    "FWS-R7-ES-2026-4357-23940": "oppose",
+    "FWS-R7-ES-2026-4357-32805": "oppose"
+   },
+   "themes": [
+    {
+     "label": "Harm to denning polar bears and a declining population",
+     "indices": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-27957",
+      "FWS-R7-ES-2026-4357-26370",
+      "FWS-R7-ES-2026-4357-26864",
+      "FWS-R7-ES-2026-4357-28869",
+      "FWS-R7-ES-2026-4357-28493",
+      "FWS-R7-ES-2026-4357-27829",
+      "FWS-R7-ES-2026-4357-30356",
+      "FWS-R7-ES-2026-4357-24979",
+      "FWS-R7-ES-2026-4357-23428",
+      "FWS-R7-ES-2026-4357-29951",
+      "FWS-R7-ES-2026-4357-28156",
+      "FWS-R7-ES-2026-4357-31389",
+      "FWS-R7-ES-2026-4357-23603",
+      "FWS-R7-ES-2026-4357-26671",
+      "FWS-R7-ES-2026-4357-27790",
+      "FWS-R7-ES-2026-4357-27031",
+      "FWS-R7-ES-2026-4357-29572",
+      "FWS-R7-ES-2026-4357-32216",
+      "FWS-R7-ES-2026-4357-24079",
+      "FWS-R7-ES-2026-4357-31458",
+      "FWS-R7-ES-2026-4357-32805"
+     ]
+    },
+    {
+     "label": "Tundra and permafrost damage from heavy seismic vehicles",
+     "indices": [
+      1,
+      2,
+      3,
+      8,
+      9,
+      11,
+      12,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-27957",
+      "FWS-R7-ES-2026-4357-26370",
+      "FWS-R7-ES-2026-4357-26864",
+      "FWS-R7-ES-2026-4357-28493",
+      "FWS-R7-ES-2026-4357-27829",
+      "FWS-R7-ES-2026-4357-24979",
+      "FWS-R7-ES-2026-4357-23428",
+      "FWS-R7-ES-2026-4357-28156",
+      "FWS-R7-ES-2026-4357-26671",
+      "FWS-R7-ES-2026-4357-27790",
+      "FWS-R7-ES-2026-4357-27031",
+      "FWS-R7-ES-2026-4357-29572",
+      "FWS-R7-ES-2026-4357-32216",
+      "FWS-R7-ES-2026-4357-24079",
+      "FWS-R7-ES-2026-4357-31458",
+      "FWS-R7-ES-2026-4357-32805"
+     ]
+    },
+    {
+     "label": "Impacts on caribou, birds and Gwich'in/Indigenous communities",
+     "indices": [
+      2,
+      3,
+      8,
+      9,
+      11,
+      12,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-26370",
+      "FWS-R7-ES-2026-4357-26864",
+      "FWS-R7-ES-2026-4357-28493",
+      "FWS-R7-ES-2026-4357-27829",
+      "FWS-R7-ES-2026-4357-24979",
+      "FWS-R7-ES-2026-4357-23428",
+      "FWS-R7-ES-2026-4357-28156",
+      "FWS-R7-ES-2026-4357-26671",
+      "FWS-R7-ES-2026-4357-27790",
+      "FWS-R7-ES-2026-4357-27031",
+      "FWS-R7-ES-2026-4357-29572",
+      "FWS-R7-ES-2026-4357-32216",
+      "FWS-R7-ES-2026-4357-24079",
+      "FWS-R7-ES-2026-4357-31458",
+      "FWS-R7-ES-2026-4357-23940",
+      "FWS-R7-ES-2026-4357-32805"
+     ]
+    },
+    {
+     "label": "Seismic testing as first step to drilling and industrialization",
+     "indices": [
+      2,
+      3,
+      8,
+      9,
+      11,
+      12,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-26370",
+      "FWS-R7-ES-2026-4357-26864",
+      "FWS-R7-ES-2026-4357-28493",
+      "FWS-R7-ES-2026-4357-27829",
+      "FWS-R7-ES-2026-4357-24979",
+      "FWS-R7-ES-2026-4357-23428",
+      "FWS-R7-ES-2026-4357-28156",
+      "FWS-R7-ES-2026-4357-26671",
+      "FWS-R7-ES-2026-4357-27790",
+      "FWS-R7-ES-2026-4357-27031",
+      "FWS-R7-ES-2026-4357-29572",
+      "FWS-R7-ES-2026-4357-32216",
+      "FWS-R7-ES-2026-4357-24079",
+      "FWS-R7-ES-2026-4357-31458",
+      "FWS-R7-ES-2026-4357-32805"
+     ]
+    },
+    {
+     "label": "Preserving a wild, untouched refuge",
+     "indices": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      10,
+      13,
+      15,
+      16,
+      21,
+      25
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-27957",
+      "FWS-R7-ES-2026-4357-31433",
+      "FWS-R7-ES-2026-4357-28869",
+      "FWS-R7-ES-2026-4357-34800",
+      "FWS-R7-ES-2026-4357-30696",
+      "FWS-R7-ES-2026-4357-30356",
+      "FWS-R7-ES-2026-4357-29951",
+      "FWS-R7-ES-2026-4357-31389",
+      "FWS-R7-ES-2026-4357-23603",
+      "FWS-R7-ES-2026-4357-32216",
+      "FWS-R7-ES-2026-4357-32805"
+     ]
+    },
+    {
+     "label": "Infrared den surveys miss many dens",
+     "indices": [
+      1,
+      5,
+      10,
+      13,
+      15,
+      16,
+      23
+     ],
+     "comment_ids": [
+      "FWS-R7-ES-2026-4357-27957",
+      "FWS-R7-ES-2026-4357-28869",
+      "FWS-R7-ES-2026-4357-30356",
+      "FWS-R7-ES-2026-4357-29951",
+      "FWS-R7-ES-2026-4357-31389",
+      "FWS-R7-ES-2026-4357-23603",
+      "FWS-R7-ES-2026-4357-31458"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 25,
+   "check_n": 25,
+   "check_disagree": [],
+   "cost_usd": 0.0391
+  },
+  {
+   "docket_id": "FNA-2026-0859",
+   "sample_size": 25,
+   "total_posted": 4102,
+   "comment_ids": [
+    "FNA-2026-0859-1776",
+    "FNA-2026-0859-2715",
+    "FNA-2026-0859-0378",
+    "FNA-2026-0859-3028",
+    "FNA-2026-0859-4117",
+    "FNA-2026-0859-0408",
+    "FNA-2026-0859-3871",
+    "FNA-2026-0859-3168",
+    "FNA-2026-0859-1517",
+    "FNA-2026-0859-1635",
+    "FNA-2026-0859-0655",
+    "FNA-2026-0859-1927",
+    "FNA-2026-0859-2337",
+    "FNA-2026-0859-0853",
+    "FNA-2026-0859-0429",
+    "FNA-2026-0859-1894",
+    "FNA-2026-0859-1569",
+    "FNA-2026-0859-2514",
+    "FNA-2026-0859-3675",
+    "FNA-2026-0859-1089",
+    "FNA-2026-0859-2903",
+    "FNA-2026-0859-1602",
+    "FNA-2026-0859-0980",
+    "FNA-2026-0859-4142",
+    "FNA-2026-0859-1695"
+   ],
+   "no_text": [
+    "FNA-2026-0859-3675"
+   ],
+   "readable_ids": [
+    "FNA-2026-0859-1776",
+    "FNA-2026-0859-2715",
+    "FNA-2026-0859-0378",
+    "FNA-2026-0859-3028",
+    "FNA-2026-0859-4117",
+    "FNA-2026-0859-0408",
+    "FNA-2026-0859-3871",
+    "FNA-2026-0859-3168",
+    "FNA-2026-0859-1517",
+    "FNA-2026-0859-1635",
+    "FNA-2026-0859-0655",
+    "FNA-2026-0859-1927",
+    "FNA-2026-0859-2337",
+    "FNA-2026-0859-0853",
+    "FNA-2026-0859-0429",
+    "FNA-2026-0859-1894",
+    "FNA-2026-0859-1569",
+    "FNA-2026-0859-2514",
+    "FNA-2026-0859-1089",
+    "FNA-2026-0859-2903",
+    "FNA-2026-0859-1602",
+    "FNA-2026-0859-0980",
+    "FNA-2026-0859-4142",
+    "FNA-2026-0859-1695"
+   ],
+   "text_sha256": {
+    "FNA-2026-0859-1776": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-2715": "94e258582574ad80ff5bd1a65af9015393f746de9a2aa3e3ec81cbe278c4b326",
+    "FNA-2026-0859-0378": "525ad00286a0e0a8dc73c820a46f9d3e2af380514c7c16067fe2ed5a8a384f26",
+    "FNA-2026-0859-3028": "60b9d61567c90cfd08321e38653144687828bc1af16aa934cca32c87581314c3",
+    "FNA-2026-0859-4117": "3ad6509d6a88adb7d1ba87b5ba7428a08d8bb8702edf3bdd9de4d6175f630d88",
+    "FNA-2026-0859-0408": "f4d70b5d5850efcaf1820901bafa44fa5bd51999000f4820bf2baea409369dd4",
+    "FNA-2026-0859-3871": "e12b6d4e63dfe2e420de26d6afbf1444b76f2b14193bc5884530b4d625476850",
+    "FNA-2026-0859-3168": "e6279825a8f2211afe0da8494eab0f409b8fa5577d59f061a246de998c77fd6a",
+    "FNA-2026-0859-1517": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-1635": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-0655": "a8506425edda45e67adb231063f09f674c30ed848cb463a6048c17e1a0df0336",
+    "FNA-2026-0859-1927": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-2337": "46d1c1ccedcaa8f4ffbf7f953192ee389a183426fec03b7fe22733038da4aef9",
+    "FNA-2026-0859-0853": "42bd352fd2edb0a73432f6caa760b2c39bdb03a9a0a05fa1362540b0d3b5021d",
+    "FNA-2026-0859-0429": "cd6afc01357ec2da55db1764de5cdb0c38f272a84eca8af701606cc0af6cfe55",
+    "FNA-2026-0859-1894": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-1569": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-2514": "d97dd9d5c08328083ca02ea5d98058a3d8794621baf3942b32ede36d7a86ef10",
+    "FNA-2026-0859-1089": "7dccc11673d12efd832757fc263c894bbf53dbcb4a2e2c24eb61def5bceae3b9",
+    "FNA-2026-0859-2903": "84420641c913cb23659f55a2f911b944763ebf7721ff574fe5dbb0937f4c58f2",
+    "FNA-2026-0859-1602": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90",
+    "FNA-2026-0859-0980": "b36190fc7e14ee24d93375d82aa2da0dc20322bea4024034a55553f7aacbddd8",
+    "FNA-2026-0859-4142": "00b1075b399b4364edc94b86b38ff42065af5a637464a946186c68c9500ca400",
+    "FNA-2026-0859-1695": "6e1cf0cc9d62d0a1d6583df87b20303ec91bf1bc54f04c0a9f2e115d7d2ddb90"
+   },
+   "duplicate_groups": [
+    [
+     1,
+     2,
+     4,
+     5,
+     7,
+     9,
+     10,
+     12,
+     16,
+     17,
+     20,
+     21,
+     24
+    ],
+    [
+     6,
+     19
+    ]
+   ],
+   "model": "claude-sonnet-5-5",
+   "check_model": "claude-haiku-5-5",
+   "summary": "Many commenters, using a shared advocacy letter, back the added-sugar reductions and want sodium cut and whole grains increased, but ask USDA to revise the proposed saturated fat, protein and fruit and vegetable provisions, which they say favor the meat and dairy industries and are not backed by current nutrition research. Several commenters strongly support the section expanding access to nutritionally equivalent plant-based milk such as fortified soy milk, arguing that children should not need a parent's or doctor's note and citing lactose intolerance, food waste, and cultural, ethical and environmental values. A dairy-focused commenter welcomes the proposed protein requirement and whole milk, but asks that flavored milk and yogurt already within product-specific sugar limits be exempt from the weekly added-sugar cap, saying removal reduces milk consumption and school meal participation. School-side commenters worry about implementation, citing too little time, higher costs, insufficient funding, and a gap between large and small districts, and say students in rural or low-income schools may skip meals if offered unfamiliar or whole-grain-only foods. Some commenters say the 30-day comment period, which overlaps the holidays, is too short for a roughly 180-page rule with an estimated $8 billion cost and ask for an extension.",
+   "summary_sentences": [
+    {
+     "sentence": "Many commenters, using a shared advocacy letter, back the added-sugar reductions and want sodium cut and whole grains increased, but ask USDA to revise the proposed saturated fat, protein and fruit and vegetable provisions, which they say favor the meat and dairy industries and are not backed by current nutrition research.",
+     "cited": [
+      1,
+      9,
+      24
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 1,
+       "comment_id": "FNA-2026-0859-1776"
+      },
+      {
+       "number": 9,
+       "comment_id": "FNA-2026-0859-1517"
+      },
+      {
+       "number": 24,
+       "comment_id": "FNA-2026-0859-1695"
+      }
+     ]
+    },
+    {
+     "sentence": "Several commenters strongly support the section expanding access to nutritionally equivalent plant-based milk such as fortified soy milk, arguing that children should not need a parent's or doctor's note and citing lactose intolerance, food waste, and cultural, ethical and environmental values.",
+     "cited": [
+      6,
+      15,
+      19
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 6,
+       "comment_id": "FNA-2026-0859-0408"
+      },
+      {
+       "number": 15,
+       "comment_id": "FNA-2026-0859-0429"
+      },
+      {
+       "number": 19,
+       "comment_id": "FNA-2026-0859-1089"
+      }
+     ]
+    },
+    {
+     "sentence": "A dairy-focused commenter welcomes the proposed protein requirement and whole milk, but asks that flavored milk and yogurt already within product-specific sugar limits be exempt from the weekly added-sugar cap, saying removal reduces milk consumption and school meal participation.",
+     "cited": [
+      8
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 8,
+       "comment_id": "FNA-2026-0859-3168"
+      }
+     ]
+    },
+    {
+     "sentence": "School-side commenters worry about implementation, citing too little time, higher costs, insufficient funding, and a gap between large and small districts, and say students in rural or low-income schools may skip meals if offered unfamiliar or whole-grain-only foods.",
+     "cited": [
+      13,
+      18,
+      22,
+      23
+     ],
+     "dropped": [
+      {
+       "number": 13,
+       "comment_id": "FNA-2026-0859-2337",
+       "reason": "check model: The comment addresses only the point that students may skip meals when only whole grains are offered; it says nothing about time, cost, funding, or the large-small district gap."
+      }
+     ],
+     "kept": [
+      {
+       "number": 18,
+       "comment_id": "FNA-2026-0859-2514"
+      },
+      {
+       "number": 22,
+       "comment_id": "FNA-2026-0859-0980"
+      },
+      {
+       "number": 23,
+       "comment_id": "FNA-2026-0859-4142"
+      }
+     ]
+    },
+    {
+     "sentence": "Some commenters say the 30-day comment period, which overlaps the holidays, is too short for a roughly 180-page rule with an estimated $8 billion cost and ask for an extension.",
+     "cited": [
+      14,
+      22
+     ],
+     "dropped": [],
+     "kept": [
+      {
+       "number": 14,
+       "comment_id": "FNA-2026-0859-0853"
+      },
+      {
+       "number": 22,
+       "comment_id": "FNA-2026-0859-0980"
+      }
+     ]
+    }
+   ],
+   "citations": {
+    "kept": 12,
+    "dropped": 1,
+    "verify_model": "claude-haiku-5-5",
+    "verify_cost_usd": 0.0017,
+    "verify_error": null
+   },
+   "stances": {
+    "support": 5,
+    "oppose": 2,
+    "mixed": 16,
+    "unclear": 1,
+    "off_topic": 0
+   },
+   "labels": {
+    "FNA-2026-0859-1776": "mixed",
+    "FNA-2026-0859-2715": "mixed",
+    "FNA-2026-0859-0378": "support",
+    "FNA-2026-0859-3028": "mixed",
+    "FNA-2026-0859-4117": "mixed",
+    "FNA-2026-0859-0408": "support",
+    "FNA-2026-0859-3871": "mixed",
+    "FNA-2026-0859-3168": "mixed",
+    "FNA-2026-0859-1517": "mixed",
+    "FNA-2026-0859-1635": "mixed",
+    "FNA-2026-0859-0655": "support",
+    "FNA-2026-0859-1927": "mixed",
+    "FNA-2026-0859-2337": "oppose",
+    "FNA-2026-0859-0853": "unclear",
+    "FNA-2026-0859-0429": "support",
+    "FNA-2026-0859-1894": "mixed",
+    "FNA-2026-0859-1569": "mixed",
+    "FNA-2026-0859-2514": "oppose",
+    "FNA-2026-0859-1089": "support",
+    "FNA-2026-0859-2903": "mixed",
+    "FNA-2026-0859-1602": "mixed",
+    "FNA-2026-0859-0980": "mixed",
+    "FNA-2026-0859-4142": "mixed",
+    "FNA-2026-0859-1695": "mixed"
+   },
+   "themes": [
+    {
+     "label": "Keep sugar cuts but revise saturated fat, protein and produce provisions",
+     "indices": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      9,
+      10,
+      12,
+      16,
+      17,
+      20,
+      21,
+      24
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-1776",
+      "FNA-2026-0859-2715",
+      "FNA-2026-0859-3028",
+      "FNA-2026-0859-4117",
+      "FNA-2026-0859-3871",
+      "FNA-2026-0859-1517",
+      "FNA-2026-0859-1635",
+      "FNA-2026-0859-1927",
+      "FNA-2026-0859-1894",
+      "FNA-2026-0859-1569",
+      "FNA-2026-0859-2903",
+      "FNA-2026-0859-1602",
+      "FNA-2026-0859-1695"
+     ]
+    },
+    {
+     "label": "Expand plant-based milk access without notes",
+     "indices": [
+      3,
+      6,
+      11,
+      15,
+      19
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-0378",
+      "FNA-2026-0859-0408",
+      "FNA-2026-0859-0655",
+      "FNA-2026-0859-0429",
+      "FNA-2026-0859-1089"
+     ]
+    },
+    {
+     "label": "Need more funding and support for programs",
+     "indices": [
+      1,
+      9,
+      22,
+      23
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-1776",
+      "FNA-2026-0859-1517",
+      "FNA-2026-0859-0980",
+      "FNA-2026-0859-4142"
+     ]
+    },
+    {
+     "label": "Insufficient funding, time and cost concerns for implementation",
+     "indices": [
+      18,
+      22,
+      23
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-2514",
+      "FNA-2026-0859-0980",
+      "FNA-2026-0859-4142"
+     ]
+    },
+    {
+     "label": "Students may reject unfamiliar or whole-grain foods, lowering participation",
+     "indices": [
+      13,
+      23
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-2337",
+      "FNA-2026-0859-4142"
+     ]
+    },
+    {
+     "label": "Extend the short comment period",
+     "indices": [
+      14,
+      22
+     ],
+     "comment_ids": [
+      "FNA-2026-0859-0853",
+      "FNA-2026-0859-0980"
+     ]
+    }
+   ],
+   "themes_dropped": 0,
+   "check_agree": 24,
+   "check_n": 24,
+   "check_disagree": [],
+   "cost_usd": 0.0352
+  }
+ ],
+ "cost_usd": 0.1203
+}

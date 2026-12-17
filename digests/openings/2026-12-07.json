@@ -1,0 +1,101 @@
+{
+ "status": "dropped",
+ "text": "The docket with the most comments is a Bureau of Land Management proposal that would amend existing regulations that establish the procedures to prepare, revise, or amend land use plans under the Federal Land Policy and Management Act. A Forest Service proposal would update permit issuance, eligibility, and qualification provisions for grazing and livestock use on the National Forest System, and would establish a framework for adaptive response to drought, wildfire, and similar disturbance events. A National Oceanic and Atmospheric Administration proposal would amend Coastal Zone Management Act regulations so federal agencies have greater flexibility to consider financial constraints when making consistency determinations. A Department of Justice proposal would amend the national standards issued in 2012 under the Prison Rape Elimination Act of 2003 to eliminate gender ideology.",
+ "sources": [
+  {
+   "docket": "BLM-2026-0298",
+   "quote": "amend existing regulations that establish the procedures to prepare, revise, or amend land use plans"
+  },
+  {
+   "docket": "FS-2026-0199",
+   "quote": "establish a framework for adaptive response to drought, wildfire, and similar disturbance events"
+  },
+  {
+   "docket": "NOAA-NOS-2026-1718",
+   "quote": "provide federal agencies greater flexibility to consider financial constraints when making consistency determinations"
+  },
+  {
+   "docket": "DOJ-OAG-2026-0232",
+   "quote": "would amend the national standards to eliminate gender ideology"
+  }
+ ],
+ "problems": [
+  "too long (128 words)"
+ ],
+ "cost_usd": 0.0121,
+ "model": "claude-sonnet-5-5",
+ "facts": {
+  "week": {
+   "from": "2026-12-07",
+   "through": "2026-12-13"
+  },
+  "dockets": [
+   {
+    "id": "BLM-2026-0298",
+    "title": "Proposed Revision of Regulations for Planning, Programming, Budgeting",
+    "agency": "Bureau of Land Management",
+    "rank_by_comments_posted_this_week": 1,
+    "abstract": "The BLM proposes to amend existing regulations that establish the procedures to prepare, revise, or amend land use plans pursuant to the Federal Land Policy and Management Act, as amended (FLPMA). We solicit comment on all aspects of this proposed rule.",
+    "comment_period": "open until 2027-01-12",
+    "first_comment_posted": "2026-11-27"
+   },
+   {
+    "id": "FWS-R7-ES-2026-4357",
+    "title": "Marine Mammals; Proposed Incidental Harassment Authorization for the Southern Beaufort Sea Stock of Polar Bears During Exploration Activities in the Arctic National Wildlife Refuge 1002 Area Alaska; Draft Environmental Assessment",
+    "agency": "Fish and Wildlife Service",
+    "rank_by_comments_posted_this_week": 2,
+    "comment_period": "open until 2026-12-18",
+    "first_comment_posted": "2026-11-18"
+   },
+   {
+    "id": "FNA-2026-0859",
+    "title": "Child Nutrition Programs: Aligning Program Requirements with the 2025-2030 Dietary Guidelines for Americans",
+    "agency": "FOOD AND NUTRITION ADMINISTRATION",
+    "rank_by_comments_posted_this_week": 3,
+    "comment_period": "open until 2027-01-05",
+    "first_comment_posted": "2026-12-04"
+   },
+   {
+    "id": "FDA-2026-N-10738",
+    "title": "Improving patient access to deceased donor islet cells and cell products; Request for Information",
+    "agency": "Food and Drug Administration",
+    "rank_by_comments_posted_this_week": 5,
+    "comment_period": "ended 2026-11-10"
+   },
+   {
+    "id": "FS-2026-0199",
+    "title": "Rangeland Management",
+    "agency": "Forest Service",
+    "rank_by_comments_posted_this_week": 6,
+    "abstract": "The U.S. Department of Agriculture (USDA or Department) proposes to amend the regulations governing grazing and livestock use on the National Forest System to modernize grazing administration, improve clarity, codify existing policy, and expand opportunities for stewardship and access. The proposed amendments would update permit issuance, eligibility, and qualification provisions; establish a framework for adaptive response to drought, wildfire, and similar disturbance events; and expand authorities for stewardship-oriented livestock use, including adding the ability to implement stewardship projects (such as outcome-based grazing or targeted grazing) under a temporary grazing permit or livestock use permit. The proposed rule would revise grazing fee provisions to ensure consistent fee-setting across the national forests in the 16 contiguous Western States and the national grasslands, and establish a surcharge for authorized leasing of livestock by permittees. It would consolidate and renumber existing sections in subpart A for clarity and make conforming, technical, and administrative updates throughout part 222. The Department invites public comment on all aspects of the proposed rule.",
+    "comment_period": "ended 2026-12-15"
+   },
+   {
+    "id": "NOAA-NOS-2026-1718",
+    "title": "Amending the Coastal Zone Management Act Regulations Governing the Review of State Coastal Zone Management Programs and National Estuarine Research Reserves and Governing the Federal Consistency Requirement",
+    "agency": "National Oceanic and Atmospheric Administration",
+    "rank_by_comments_posted_this_week": 10,
+    "abstract": "NOAA proposes to amend its regulations governing its review of state coastal zone management programs and National Estuarine Research Reserves and its regulations governing the Federal consistency requirement of the Coastal Zone Management Act. Regarding review, the proposed amendments would remove certain regulatory language to streamline the procedural requirements imposed by regulation and replace certain inaccurate and outdated references. Regarding Federal consistency, the proposed amendments would reflect and restore a proper understanding of the statutory language of “consistent to the maximum extent practicable” and thereby provide federal agencies greater flexibility to consider financial constraints when making consistency determinations. These proposed amendments are intended to promote administrative flexibility and efficiency and to ensure fidelity to the text of the Coastal Zone Management Act.",
+    "comment_period": "open until 2027-01-01",
+    "first_comment_posted": "2026-12-02"
+   },
+   {
+    "id": "NPS-2026-0265",
+    "title": "Castle Mountains National Monument and Craters of the Moon National Monument; Hunting",
+    "agency": "National Park Service",
+    "rank_by_comments_posted_this_week": 11,
+    "comment_period": "open until 2026-12-17",
+    "first_comment_posted": "2026-11-17"
+   },
+   {
+    "id": "DOJ-OAG-2026-0232",
+    "title": "Removing Gender Ideology From National Standards To Prevent, Detect, and Respond to Prison Rape",
+    "agency": "Department of Justice",
+    "rank_by_comments_posted_this_week": 12,
+    "abstract": "The Department of Justice proposes to amend regulations setting forth national standards for adult prisons and jails, lockups, community confinement facilities, and juvenile facilities that were issued by the Department in 2012 pursuant to the Prison Rape Elimination Act of 2003. The proposed rule would amend the national standards to eliminate gender ideology; ensure the safety, privacy, dignity and well-being of all vulnerable inmates, including women, in correctional facilities; ensure uniformity of policy and definitions across state and federal correctional systems; and return limited discretion to correctional systems so that they can best protect and manage vulnerable populations.",
+    "comment_period": "open until 2027-01-05",
+    "first_comment_posted": "2026-12-03"
+   }
+  ]
+ }
+}
